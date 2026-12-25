@@ -28,3 +28,5 @@ The working paper is `paper/statistical-quorum-working-paper.tex` (PDF beside it
 - `statquorum.py` now also has the tempered-posterior credibility (`tempered_credibility`,
   of which random arrival and the 2018 formula are the cases `eta = 1` and `eta = c / K`)
   and Polkadot's adaptive quorum biasing curve.
+- `fig_vote_unfolding.py` draws Figure 2 (one simulated vote, fixed seed).
+  `python fig_vote_unfolding.py ../paper/figures/vote_unfolding.png`.

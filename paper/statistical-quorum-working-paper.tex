@@ -432,6 +432,29 @@ the tally after $t$ votes and $\mathcal F_t$ the information it carries. A \emph
 stopping time $T$ with respect to $(\mathcal F_t)$ together with a call, accept or reject,
 made at $T$. If no call is made before the last vote, the full count decides.
 
+Figure~\ref{fig:unfolding} follows one vote from both perspectives. In a community of
+$100$ with $60$ members in favour and votes arriving in random order, the credibility
+under random arrival first reaches $90\%$ at the 24th vote and the 2018 formula at the
+41st, while the non-voters' yes share that would overturn the result falls from just under
+one half to zero, which it reaches at the 84th vote when yes has an absolute majority. The
+rules differ in how early on that path they are willing to stop, and the rest of this
+section asks how often each is wrong.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/vote_unfolding.png}
+\caption{One vote unfolding: a community of $100$ with $60$ members in favour, votes
+arriving in one random order (a single simulated path, not an average). (a) Credibility of
+acceptance after each vote under random arrival and under the 2018 formula with $c=10$.
+(b) The tipping non-voter yes share $\xU^{*}$: the full result would be overturned only if
+the members who have not yet voted were less favourable than this; it is zero once yes
+has an absolute majority. Vertical lines mark the first vote at which each rule has quorum
+at the $90\%$ level: random arrival (vote 24), bounded correlation with $r=0.2$ (34), the
+2018 formula (41), the rule of Theorem~\ref{thm:every} (43) and absolute majority (84).
+Drawn by \texttt{code/fig\_vote\_unfolding.py}.}
+\label{fig:unfolding}
+\end{figure}
+
 \begin{theorem}[Calibration at any stopping time, on average over the prior]
 \label{thm:prior}
 Let the community and the order of arrival be drawn from any joint distribution $\Prob$,
@@ -728,7 +751,8 @@ All numbers and the figure are produced by the code in the repository:
 \texttt{code/statquorum.py} (credibilities, curves, tipping points; $17$ tests in
 \texttt{code/test\_statquorum.py}), \texttt{code/paper\_tables.py}
 (Tables~\ref{tab:tipping} and~\ref{tab:live} and the participation checks, all exact) and
-\texttt{code/fig\_quorum\_map.py} (Figure~\ref{fig:map}). The national figures are those
+\texttt{code/fig\_quorum\_map.py} and \texttt{code/fig\_vote\_unfolding.py}
+(Figures~\ref{fig:map} and~\ref{fig:unfolding}). The national figures are those
 used in the 2018 draft \citep{brexitresults,usaresults1,usaresults2}.
 
 \begin{thebibliography}{99}
