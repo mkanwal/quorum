@@ -5,6 +5,12 @@
 % Every number comes from code/attention.py (about 8 minutes; tests in
 % code/test_attention.py).
 
+% Text inside \ifsubmission\else ... \fi is left out of an anonymous submission. The
+% switch is defined here if the main file has not defined it (default: not a submission).
+\expandafter\ifx\csname ifsubmission\endcsname\relax
+  \expandafter\newif\csname ifsubmission\endcsname
+\fi
+
 \section{Attention as a fixed resource}\label{sec:att}
 
 A community has many proposals open at once, and its members will cast only so many votes
@@ -57,7 +63,9 @@ gives the claim; if $\xU^{*}<0$ the limit is $1$ and if $\xU^{*}>1$ it is $0$.
 We write $c_{\mathrm{rule}}(\Delta)$ for the smallest turnout at which a lead equal to
 $\Delta$ has $C_\infty\ge1-\alpha$: the share of a large community that has to vote before
 a proposal with margin $\Delta$, whose voters are typical, is decided. It has no closed
-form; Table~\ref{tab:att:cost} gives values. In a community of $100$ the mean number of
+form; Table~\ref{tab:att:cost} gives values. We have not proved that $C_\infty$ rises
+with the turnout at a fixed lead, which reading $c_{\mathrm{rule}}$ as a cost assumes; it
+did in every case we computed. In a community of $100$ the mean number of
 votes at the call under random arrival (Table~\ref{tab:live}) is $39.9$, $61.4$ and
 $78.0$ at margins of $20$, $10$ and $5$ points, against $38.6\%$, $59.8\%$ and $76.6\%$
 from the limit.
@@ -201,8 +209,8 @@ $W(n)\le\sum_{T_j\le n_q}T_j+J_>n=(J-J_>)\,n_q-S+J_>n$, which is at most $B$ whe
 $n\le n_q+S/J_>$. So $\ell\ge n_q+\lfloor S/J_>\rfloor$ unless everything is decided.
 \end{proof}
 
-In words: on the same number of votes the statistical quorum reaches every decision that
-the fixed quorum reaches with the rule's backing, none of them later, and it passes the
+In words: on the same number of votes the statistical quorum decides every proposal that
+the fixed quorum decides with the rule's backing, none of them later, and it passes the
 $S$ votes saved to the proposals that are still in doubt. The fixed quorum decides those
 too, at $n_q$ votes, but at a credibility below the level the community asked for. The
 statistical quorum decides them later or leaves them open, and what it leaves open has had
@@ -323,6 +331,7 @@ is about. The results above hold as long as the assumption about selection holds
 allocation used; whether a given way of steering keeps it is an empirical question.
 \end{remark}
 
+\ifsubmission\else
 \subsection{Status of this section}\label{sec:att:status}
 
 \paragraph{Proved.} Propositions~\ref{prop:att:rule}, \ref{prop:att:cost}
@@ -353,6 +362,7 @@ importance, for which the order of Proposition~\ref{prop:att:wait} becomes cost 
 importance \citep{smith1956}. A steering rule with a guarantee, and whether steering keeps
 voters typical. A measurement on the Wikipedia record of Section~\ref{sec:arr} of the
 share of votes cast after a candidacy had already reached quorum.
+\fi
 
 % ---------------------------------------------------------------------------------------
 % New references (not yet in the working paper). Checked 2026-12-25: motwani1994 and
