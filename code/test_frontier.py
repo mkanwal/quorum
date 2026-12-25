@@ -128,6 +128,10 @@ def test_waste_and_monotonicity(tables):
         assert fr.wasted(tables[name]) == 0 and fr.is_participation_monotone(tables[name])
     for name in ("fixed 30", "fixed 50"):
         assert fr.wasted(tables[name]) > 0 and not fr.is_participation_monotone(tables[name])
+    # the empty tally counts: a rule that accepts after a single vote against is not monotone
+    bad = fr.absolute_majority_table(100).copy()
+    bad[0, 1] = fr.ACCEPT
+    assert not fr.is_participation_monotone(bad)
 
 
 def _assumption(table, n, tau=0.5):

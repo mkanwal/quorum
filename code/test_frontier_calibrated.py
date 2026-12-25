@@ -1,0 +1,76 @@
+"""Checks for ``frontier_calibrated.py``: the rule in which every vote counts in full and
+the eagerness of one side is an explicit uncertainty. Run ``pytest test_frontier_calibrated.py``."""
+
+import numpy as np
+import pytest
+
+import frontier as fr
+import frontier_calibrated as fc
+
+N = 100
+
+
+@pytest.fixture(scope="module")
+def belief():
+    return fc.selection_credibility(N, fc.BELIEFS["2x"])
+
+
+def test_no_allowance_is_the_random_sample_rule():
+    C = fc.selection_credibility(N, (1.0,))
+    assert np.allclose(C, fr.credibility(N, N), atol=1e-9, equal_nan=True)
+
+
+def test_random_sample_rule_is_exactly_calibrated():
+    C = fr.credibility(N, N)
+    votes, stated, made = fc.stated_and_made(fc.calibrated_table(C, 0.10), C, (1.0,))
+    assert stated == pytest.approx(made, abs=1e-12)
+    assert made == pytest.approx(0.0706, abs=1e-4) and votes == pytest.approx(9.47, abs=0.01)
+
+
+def test_stated_and_made_agrees_with_the_evaluator(belief):
+    table = fc.calibrated_table(belief, 0.10)
+    votes, _, made = fc.stated_and_made(table, belief, fc.BELIEFS["2x"])
+    a, e = fr.performance(table, fc.BELIEFS["2x"])
+    assert votes == pytest.approx(a, abs=1e-9) and made == pytest.approx(e, abs=1e-12)
+
+
+def test_calibration_in_the_assumed_world(belief):
+    world = fc.BELIEFS["2x"]
+    votes, stated, made = fc.stated_and_made(fc.calibrated_table(belief, 0.10), belief, world)
+    assert (votes, stated, made) == pytest.approx((15.71, 0.0798, 0.0717), abs=2e-3)
+    assert 0.85 < made / stated < 1.0
+    _, stated, made = fc.stated_and_made(fc.calibrated_table(belief, 0.01), belief, world)
+    assert (stated, made) == pytest.approx((0.0072, 0.0060), abs=1e-4)
+
+
+def test_current_rule_is_not_calibrated():
+    C = fr.credibility(N, 10.0)
+    table = fr.level_table(C, 0.10)
+    _, stated, made = fc.stated_and_made(table, C, (1.0,))
+    assert stated == pytest.approx(0.0904, abs=1e-4) and made == pytest.approx(0.0031, abs=1e-4)
+    _, stated, made = fc.stated_and_made(table, C, fc.BELIEFS["8x"])
+    assert stated == pytest.approx(0.092, abs=1e-3) and made == pytest.approx(0.0923, abs=1e-3)
+
+
+def test_misspecification(belief):
+    table = fc.calibrated_table(belief, 0.10)
+    _, stated, made = fc.stated_and_made(table, belief, (1.0,))          # milder: cautious
+    assert made == pytest.approx(0.0442, abs=1e-3) and made < stated
+    _, stated, made = fc.stated_and_made(table, belief, (2.0,))          # one-sided
+    assert made == pytest.approx(0.1004, abs=1e-3) and made > stated
+    _, stated, made = fc.stated_and_made(table, belief, fc.BELIEFS["4x"])  # harsher
+    assert made == pytest.approx(0.1319, abs=1e-3) and made > stated
+
+
+def test_a_vote_against_never_helps(belief):
+    for alpha in (0.3, 0.1, 0.03, 0.01, 0.001):
+        table = fc.calibrated_table(belief, alpha)
+        assert fr.is_participation_monotone(table) and fr.wasted(table) == 0
+
+
+def test_fewer_votes_than_the_current_rule_at_equal_error(belief):
+    world = fc.BELIEFS["2x"]
+    ours = fr.performance(fr.level_table(fr.credibility(N, 10.0), 0.10), world)
+    new = fr.performance(fc.calibrated_table(belief, 0.0333), world)
+    assert new[1] == pytest.approx(ours[1], rel=0.01)
+    assert ours[0] - new[0] == pytest.approx(9.5, abs=0.2)

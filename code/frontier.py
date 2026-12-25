@@ -376,13 +376,13 @@ def reachable(table: np.ndarray) -> np.ndarray:
 
 
 def is_participation_monotone(table: np.ndarray, tau: float = 0.5) -> bool:
-    """Among the tallies the rule can arrive at: a vote against never moves a tally into
-    acceptance, a vote in favour never moves one into rejection, and the rule has called
-    by the time the full result is certain."""
+    """Among the tallies the rule can arrive at, the empty tally included: a vote against
+    never moves a tally into acceptance, a vote in favour never moves one into rejection,
+    and the rule has called by the time the full result is certain."""
     N = table.shape[0] - 1
     certain = absolute_majority_table(N, tau)
     R = reachable(table)
-    for n in range(1, N):
+    for n in range(0, N):
         y = np.arange(n + 1)
         here = table[y, n - y]
         live = R[y, n - y]
