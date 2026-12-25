@@ -1,0 +1,487 @@
+% Appendix of the submission version. Appendices D and E are the full sections on
+% arrivals and attention, shared with the long working paper.
+
+\section{Proofs and details for Sections~\ref{sec:two} to~\ref{sec:live}}\label{app:proofs}
+
+\subsection{The gap as a correlation, and weighted votes}
+
+The gap can be expressed through a correlation. Let $R_i=1$ if $i\in V$ and $0$ otherwise,
+let $\sigma^2=\frac1N\sum_i(x_i-\mu)^2$, and let $\rho$ be the correlation between $R_i$ and
+$x_i$ when $i$ is drawn uniformly from the $N$ members. \citet{meng2018} calls $\rho$ the
+\emph{data defect correlation}: it measures how strongly having voted is associated with
+the opinion held.
+
+\begin{lemma}[\citealp{meng2018}]\label{lem:meng}
+If $\sigma>0$ then $\xbar-\mu=\rho\,\sigma\sqrt{(1-f)/f}$, and hence
+$\delta=\rho\,\sigma/\sqrt{f(1-f)}$.
+\end{lemma}
+\begin{proof}
+$\Cov(R,x)=\frac1N\sum_iR_ix_i-f\mu=f(\xbar-\mu)$ and $\Var(R)=f(1-f)$, so
+$\rho=f(\xbar-\mu)/\bigl(\sigma\sqrt{f(1-f)}\bigr)$. The second claim follows from
+Lemma~\ref{lem:identity}.
+\end{proof}
+
+\begin{lemma}\label{lem:variance}
+$\sigma^2\le\mu(1-\mu)$, with equality if and only if every $x_i\in\{0,1\}$.
+\end{lemma}
+\begin{proof}
+$x_i^2\le x_i$ on $[0,1]$, so $\sigma^2=\frac1N\sum_ix_i^2-\mu^2\le\mu-\mu^2$. This is
+the bound of \citet{bhatia2000} for the interval $[0,1]$.
+\end{proof}
+
+Lemma~\ref{lem:variance} is why yes/no votes are the hardest case: for a given full result,
+score votes have less spread, so the same correlation moves the tally less.
+
+\begin{remark}[Weighted votes]\label{rem:weights}
+If member $i$ carries voting weight $w_i>0$, as with tokens or shares, define $\mu$,
+$\xbar$, $\xU$, $\sigma$ and $\rho$ as weighted quantities and $f$ as the share of total
+weight that has voted. The three lemmas, and every later statement that does not count
+whole votes, hold unchanged.
+\end{remark}
+
+\subsection{The two readings are one rule}
+
+\begin{proof}[Proof of Proposition~\ref{prop:tipping}]
+By Lemma~\ref{lem:identity}, $\mu>\tau$ iff $(1-f)\delta<\xbar-\tau$. Since
+$\xU^{*}=(\tau N-Y)/K$, it is negative iff $Y>\tau N$, and $\xU\ge0$. If $Y\le\tau N$,
+let every silent member vote $0$; then $\mu=Y/N\le\tau$.
+\end{proof}
+
+Write $m=\xbar-\tau$ for the \emph{lead}.
+
+\begin{proposition}[The two perspectives are one rule]\label{prop:duality}
+Fix a tally and a belief. The set of $d$ with $\Pi(\delta<d\mid n,Y)\ge1-\alpha$ is a ray
+unbounded to the right; let $q_\alpha$ be its left end, the $(1-\alpha)$ quantile of the
+believed gap. The vote has a statistical quorum for acceptance if $\delta^{*}>q_\alpha$
+and does not if $\delta^{*}<q_\alpha$. In terms of the lead, quorum is reached when
+$m>(1-f)\,q_\alpha$. If in addition $C(n,Y)$ is non-decreasing in $Y$ for each $n$, the
+tallies with quorum at a given turnout are exactly those whose lead is at or above a
+threshold $m_\alpha(f)$.
+\end{proposition}
+\begin{proof}
+$d\mapsto\Pi(\delta<d)$ is non-decreasing, and $C=\Pi(\delta<\delta^{*})$. The last
+claim is immediate, since at fixed $n$ the lead is increasing in $Y$.
+\end{proof}
+
+So the first perspective asks \emph{how likely is acceptance by the whole community}, and
+the second asks \emph{how different would non-voters have to be, and is that plausible}.
+The quantile $q_\alpha$ may itself depend on the tally, which is why the monotonicity
+condition is needed; it holds for the rule of
+Definition~\ref{def:rule} by Proposition~\ref{prop:rulemonotone}. The boundary
+$m_\alpha(f)$ between quorum and no quorum is then a curve in the plane of turnout and
+lead, which we call the \emph{quorum curve}. Different beliefs give
+different curves, and a rule that was not designed from a belief can be read backwards
+as the belief whose curve it is.
+
+\subsection{Rules that hold for certain}
+
+\begin{theorem}[Lead needed under three assumptions]\label{thm:curves}
+Let $\xbar>\tau$ and $0<f<1$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{No assumption.} The proposal passes in full for all possible votes of the
+  non-voters if and only if $Y>\tau N$, that is, $m>\tau(1-f)/f$.
+\item \emph{Bounded correlation.} If the data defect correlation satisfies $\rho\le r$ for
+  some $r\in[0,1]$, and
+  \[
+    m>r\,\sqrt{\tau(1-\tau)}\,\sqrt{\frac{1-f}{f}},
+  \]
+  then the proposal passes in full. For yes/no votes the bound cannot be improved, up to
+  rounding to whole votes, wherever it lies below both unanimity and the curve of
+  part~(a).
+\item \emph{Early bloc.} Suppose a bloc of $\kappa N$ members, $\kappa<f$, has voted and
+  all voted yes, and among the other members voters and non-voters have the same mean.
+  Then the proposal passes in full if and only if
+  \[
+    m>\frac{\kappa(1-\tau)}{1-\kappa}\cdot\frac{1-f}{f}.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) is Proposition~\ref{prop:tipping}, since $Y>\tau N$ iff $\xbar>\tau/f$.
+
+(b) Suppose $\mu\le\tau$. If $\sigma=0$ all votes are equal and $\xbar=\mu\le\tau$, a
+contradiction. Otherwise Lemmas~\ref{lem:meng} and~\ref{lem:variance} give
+$\xbar\le g(\mu)$ with $g(u)=u+k\sqrt{u(1-u)}$ and $k=r\sqrt{(1-f)/f}$. The function $g$
+is concave on $[0,1]$, increasing up to $u^\circ=\tfrac12+\tfrac12(1+k^2)^{-1/2}$ and
+decreasing after it, with $g(1)=1$. If $\tau\le u^\circ$ then $\xbar\le g(\mu)\le g(\tau)$,
+contradicting the hypothesis $\xbar>g(\tau)$. If $\tau>u^\circ$ then $g(\tau)\ge g(1)=1$
+and the hypothesis $\xbar>g(\tau)$ cannot hold. For tightness, take yes/no votes with
+$\mu=\tau$ and let the voters' mean be $g(\tau)$. This is possible up to rounding when
+$g(\tau)\le1$ and $f\,g(\tau)\le\tau$, the second condition keeping the non-voters'
+mean non-negative. Then $\sigma^2=\tau(1-\tau)$ and Lemma~\ref{lem:meng} gives $\rho=r$,
+while the proposal does not pass in full.
+
+(c) Let $p$ be the mean among the $(1-\kappa)N$ members outside the bloc. Then
+$\mu=\kappa+(1-\kappa)p$ and $\xbar=\bigl(\kappa+(f-\kappa)p\bigr)/f$, so
+$\xbar-\mu=a(1-\mu)$ with $a=\kappa(1-f)/\bigl((1-\kappa)f\bigr)<1$. Hence
+$\xbar=a+(1-a)\mu$ is increasing in $\mu$, and $\mu>\tau$ iff $\xbar-\tau>a(1-\tau)$.
+\end{proof}
+
+Each part can be inverted to describe a tally. The \emph{tipping correlation} is the
+smallest correlation between voting and opinion that could overturn the result, and the
+\emph{tipping bloc} is the smallest early bloc that could have manufactured the lead:
+\[
+  \rho^{*}=\frac{m}{\sqrt{\tau(1-\tau)}\sqrt{(1-f)/f}},\qquad
+  \kappa^{*}=\frac{b}{1-\tau+b}\quad\text{with } b=\frac{mf}{1-f}.
+\]
+Table~\ref{tab:tipping} reports them for six tallies.
+
+\begin{table}[t]
+\centering
+\caption{Tipping points and credibilities of six tallies. The first four are in a
+community of $100$; the last two use the registered electorate (United Kingdom) and the
+voting-eligible population (United States; two-candidate popular vote, shown only as an
+illustration of scale). ``To overturn'' columns give the non-voters' yes share, the gap,
+the correlation between voting and opinion, and the early bloc (as a share of all members)
+at which the full result would flip. Credibility is the probability of acceptance in full
+under the rule of Definition~\ref{def:rule} with $c=10$ (``Ours) and under the
+random-sample rule (``Sample).}
+\label{tab:tipping}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{To overturn the result} & \multicolumn{2}{c}{Credibility}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Tally & Turnout & Yes share & $\xU^{*}$ & $\delta^{*}$ & $\rho^{*}$ & $\kappa^{*}$ & Ours & Sample\\
+\midrule
+35 to 0   & 35.0\% & 100.0\% & 0.231 & 0.769 & 0.734 & 0.350 & 0.998 & 1.0000\\
+15 to 5   & 20.0\% & 75.0\%  & 0.438 & 0.313 & 0.250 & 0.111 & 0.775 & 0.993\\
+21 to 10  & 31.0\% & 67.7\%  & 0.420 & 0.257 & 0.238 & 0.138 & 0.793 & 0.989\\
+41 to 39  & 80.0\% & 51.3\%  & 0.450 & 0.063 & 0.050 & 0.091 & 0.572 & 0.618\\
+UK referendum 2016 & 72.2\% & 51.9\% & 0.451 & 0.068 & 0.061 & 0.089 & 0.650 & 1.000\\
+US popular vote 2016 & 55.9\% & 51.1\% & 0.486 & 0.025 & 0.025 & 0.027 & 0.549 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Fixed participation quorum]\label{ex:fixed}
+A fixed quorum $q$ declares the result valid when $f\ge q$, whatever the lead. Its quorum
+curve is a vertical line. Read as a belief, it holds that for $f\ge q$ the non-voters are
+no less favourable than the voters ($\delta\le0$, since any positive lead suffices), and
+that for $f<q$ nothing can be concluded from any tally, not even a unanimous one. Neither
+half follows from a consistent bound on the gap.
+\end{example}
+
+\begin{example}[Polkadot's adaptive quorum biasing]\label{ex:aqb}
+In Polkadot's first governance system a public referendum passed when
+$\text{aye}\times\sqrt{f}>\text{nay}$, with $f$ the turnout
+\citep{burdges2020,polkadotwiki}; votes there are weighted by stake, and we read the rule
+for one member, one vote. The yes share needed is $1/(1+\sqrt f)$: two thirds at
+$25\%$ turnout, falling to one half at full turnout. This is a quorum curve with lead
+$m(f)=\frac{1}{1+\sqrt f}-\frac12$, and dividing by $1-f$ gives its tipping gap in closed
+form,
+\[
+  \delta^{*}(f)=\frac{1}{2\,(1+\sqrt f)^{2}} .
+\]
+The rule is therefore the assumption that non-voters' support is below voters' by less
+than $1/\bigl(2(1+\sqrt f)^2\bigr)$: at most $22$ points at $25\%$ turnout and $12.5$
+points near full turnout. It was introduced with the rationale that results at low turnout
+are noisy; the identity shows which amount of noise it protects against.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/quorum_map.png}
+\caption{The full quorum map: the lead over one half that a proposal needs at each
+turnout, under each assumption about the silent members, for a community of $100$
+deciding by simple majority, on a logarithmic axis and without smoothing. A tally above a
+curve has quorum under that curve's assumption. The rule of Definition~\ref{def:rule}
+($c=10$) and the random-sample rule are drawn at $90\%$ credibility and move in steps
+because votes are whole numbers; the bounded-correlation and no-assumption curves are
+those of Theorem~\ref{thm:curves}; the Polkadot curve is Example~\ref{ex:aqb}; the
+vertical line is a fixed $30\%$ quorum. Filled circles are tallies in a community of
+$100$, open diamonds are two national votes placed by their own turnout and lead.}
+\label{fig:fullmap}
+\end{figure}
+
+\subsection{Guarantees when the tally is watched after every vote}
+
+Let $(Y_t,Z_t)$ be the tally after $t$ votes and $\mathcal F_t$ the information it
+carries. A \emph{rule} is a stopping time $T$ with respect to $(\mathcal F_t)$ together
+with a call, accept or reject, made at $T$. If no call is made before the last vote, the
+full count decides.
+
+
+Figure~\ref{fig:unfolding} follows one vote from both readings. In a community of
+$100$ with $60$ members in favour and votes arriving in random order, the credibility
+under random arrival first reaches $90\%$ at the 24th vote and under the rule of
+Definition~\ref{def:rule} at the 45th, while the non-voters' yes share that would overturn the result falls from just under
+one half to zero, which it reaches at the 83rd vote, when yes holds half of all members,
+one vote before the absolute majority at the 84th. The
+rules differ in how early on that path they are willing to stop, and the rest of this
+section asks how often each is wrong.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/vote_unfolding.png}
+\caption{One vote unfolding: a community of $100$ with $60$ members in favour, votes
+arriving in one random order (a single simulated path, not an average). (a) Credibility of
+acceptance after each vote under random arrival and under the rule of
+Definition~\ref{def:rule} with $c=10$.
+(b) The tipping non-voter yes share $\xU^{*}$: the full result would be overturned only if
+the members who have not yet voted were less favourable than this; it reaches zero when yes
+holds half of all members (vote 83). Vertical lines mark the first vote at which each rule has quorum
+at the $90\%$ level: random arrival (vote 24), bounded correlation with $r=0.2$ (34), the
+rule of Theorem~\ref{thm:every} (43), the rule of Definition~\ref{def:rule} (45) and
+absolute majority (84).}
+\label{fig:unfolding}
+\end{figure}
+
+\begin{theorem}[Calibration at any stopping time, on average over the prior]
+\label{thm:prior}
+Let the community and the order of arrival be drawn from any joint distribution $\Prob$,
+and let $C_t=\Prob(\mu>\tau\mid\mathcal F_t)$. For any stopping time $T$ and any rule that
+calls accept at $T$ only when $C_T\ge1-\alpha$,
+\[
+  \Prob(\mu\le\tau\mid\text{the rule calls accept})\le\alpha ,
+\]
+and symmetrically for reject.
+\end{theorem}
+\begin{proof}
+Let $A$ be the event that the rule calls accept. For each $t$, $A\cap\{T=t\}\in\mathcal
+F_t$, so $\Prob(\mu\le\tau,\,A)=\sum_t\E\bigl[\mathbf 1_{A\cap\{T=t\}}(1-C_t)\bigr]\le
+\alpha\,\Prob(A)$.
+\end{proof}
+
+With Proposition~\ref{prop:random}, the rule that stops the first time the random-arrival
+credibility is at least $0.9$ or at most $0.1$ is wrong in at most $10\%$ of its calls when the community is drawn from the
+uniform prior and votes arrive at random. The exact figure for $N=100$ is $7.1\%$ of the calls made before the last vote.
+
+\begin{proof}[Proof of Theorem~\ref{thm:every}]
+
+Fix the true $M$ and let $L_t(M')$ be the probability of the observed sequence of the first
+$t$ votes when $M'$ members favour the proposal. Then
+$\pi_0(M)/\pi_t(M)=\sum_{M'}\pi_0(M')L_t(M')\big/L_t(M)$ is the ratio of a mixture likelihood to
+the true one, hence a non-negative supermartingale under the true $M$ with initial value
+$1$ (a martingale unless the mixture gives weight to sequences that are impossible under
+$M$, as when all members agree); this is the prior-posterior ratio of
+\citet{waudbysmith2020}. By Ville's inequality for non-negative supermartingales
+\citep[see][]{howard2021}, the probability that it ever reaches $1/\alpha$ is at most
+$\alpha$. A wrong call requires $\pi_t(M)\le\alpha\,\pi_0(M)$ at the time of the call.
+\end{proof}
+
+
+\begin{table}[t]
+\centering
+\caption{Exact probability of a wrong call and mean number of votes at the call, for a
+community of $100$ with $M$ members in favour, simple majority, $\alpha=0.1$, the tally
+checked after every vote. ``Sample'' is the random-sample rule, which stops when the
+credibility under random arrival is at least $0.9$ or at most $0.1$; ``Ours'' does the
+same with the rule of Definition~\ref{def:rule}, $c=10$; ``Audit'' is the rule of
+Theorem~\ref{thm:every}. If a
+rule never calls, the full count decides and is counted as correct. Values below $1\%$
+are given to two decimals. In the lower panel
+each member in favour is twice as likely as each member against to cast the next vote.
+Computed by dynamic programming.}
+\label{tab:live}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Wrong call (\%)} & \multicolumn{3}{c}{Mean votes at call}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$M$ & Sample & Ours & Audit & Sample & Ours & Audit\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Random arrival}}\\
+30 & 3.4 & 0.00 & 0.05 & 8.3 & 38.4 & 26.6\\
+40 & 11.4 & 0.00 & 0.43 & 14.7 & 58.1 & 53.2\\
+45 & 20.9 & 0.02 & 1.1 & 20.2 & 74.0 & 74.8\\
+49 & 36.0 & 2.9 & 2.8 & 25.2 & 90.3 & 90.2\\
+50 & 42.5 & 12.8 & 3.8 & 25.9 & 93.4 & 92.6\\
+51 & 44.7 & 11.4 & 3.6 & 25.9 & 93.3 & 92.6\\
+55 & 26.0 & 0.07 & 1.2 & 21.8 & 78.0 & 79.3\\
+60 & 14.6 & 0.00 & 0.44 & 16.0 & 61.4 & 56.8\\
+70 & 4.6 & 0.00 & 0.05 & 9.1 & 39.9 & 27.9\\
+\addlinespace
+\multicolumn{7}{@{}l}{\emph{Members in favour twice as likely to vote next}}\\
+40 & 57.6 & 0.85 & 8.4 & 22.7 & 80.2 & 78.3\\
+45 & 81.2 & 19.3 & 26.6 & 17.8 & 84.4 & 75.8\\
+49 & 91.3 & 85.6 & 64.0 & 13.1 & 65.8 & 58.6\\
+55 & 4.3 & 0.00 & 0.05 & 9.3 & 44.8 & 31.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Proposition~\ref{prop:impossible}]
+Let the members who have not voted at that tally all be against, and let the members who
+have voted arrive first in the order that produces it.
+\end{proof}
+
+If instead the data defect correlation satisfies $\rho\le r$ at every moment, the rule
+that accepts when the lead exceeds the curve of Theorem~\ref{thm:curves}(b) is never
+wrong, at any stopping time, because that theorem is a statement about every tally and
+involves no probability.
+
+
+\section{Variants of the rule}\label{app:variants}
+
+The rule of Definition~\ref{def:rule} is one member of a family. In the appendices the
+silent members are called non-voters, and the random-sample rule is the credibility under
+random arrival.
+
+\begin{definition}[Tempered-posterior belief]\label{def:tempered}
+Fix a learning rate $\eta>0$ and prior parameters $a,b>0$ (we use $a=b=1$). Let
+$\theta\sim\Beta(a+\eta Y,\;b+\eta Z)$ and, given $\theta$, $S\sim\Bin(K,\theta)$; that is,
+$S\sim\BetaBin(K;\,a+\eta Y,\,b+\eta Z)$. The credibility is
+$C_\eta(Y,Z)=\Prob(Y+S>\tau N)$.
+\end{definition}
+
+Each vote cast is counted as $\eta$ independent draws from the non-voters. The rule is the
+case $\eta=c/N$. Two other members matter.
+
+\begin{proposition}[Random arrival is $\eta=1$]\label{prop:random}
+Suppose the number of members who favour the proposal is uniformly distributed on
+$\{0,\dots,N\}$ and votes arrive in uniformly random order. Then, given the tally, $S$ has
+exactly the distribution $\BetaBin(K;\,1+Y,\,1+Z)$, so $C_1$ is the exact posterior
+probability that the proposal passes in full.
+\end{proposition}
+\begin{proof}
+Draw $\theta$ uniformly on $[0,1]$ and then $N$ independent votes with yes probability
+$\theta$. The number of yes votes is uniform on $\{0,\dots,N\}$, and given that number
+every arrangement is equally likely, which is the model in the statement. In this
+representation the first $n$ votes are independent given $\theta$, so $\theta$ has
+posterior $\Beta(1+Y,1+Z)$ and the remaining $K$ votes are independent with yes
+probability $\theta$.
+\end{proof}
+
+\begin{proposition}[A variant whose weight grows during the vote]\label{prop:legacy}
+Predict the outstanding votes with $\BetaBin(K;\,1+cY/K,\,1+cZ/K)$ for a constant $c$.
+This is the tempered-posterior belief with $\eta=c/K$: the $n$ votes cast are counted as
+$\eta n=c\,f/(1-f)$ random draws in total, whatever the size of the community.
+\end{proposition}
+
+The variant divides by the number of votes outstanding where the rule divides by the
+number of members, so the weight of every vote already cast rises as the vote proceeds.
+It reaches quorum a little sooner: with $c=10$ it gives the six tallies of
+Table~\ref{tab:tipping} credibilities of $0.9998$, $0.804$, $0.838$, $0.607$, $0.759$ and
+$0.572$ where the rule gives $0.998$, $0.775$, $0.793$, $0.572$, $0.650$ and $0.549$, and
+in a community of $100$ split $45$ to $55$ and watched after every vote it calls the
+result after $64$ votes on average and is wrong in $0.34\%$ of votes, where the rule waits
+for $74$ and is wrong in $0.02\%$. We recommend the rule of Definition~\ref{def:rule}
+because it is simpler to state, the evidence weight of a vote being the same from the
+first vote to the last, and because the changing weight costs the variant the property of
+Section~\ref{sec:participation} (Remark~\ref{rem:legacy}).
+
+\paragraph{What a learning rate assumes.} At an even tally the believed yes rate $\theta$
+of the non-voters has variance $1/\bigl(4(3+\eta n)\bigr)$, and the believed non-voter mean
+$S/K$ has variance $\tfrac14\bigl(1/(3+\eta n)+1/K\bigr)$ up to a term of order
+$1/\bigl(K(3+\eta n)\bigr)$. With $\delta=\rho\sigma/\sqrt{f(1-f)}$ and $\sigma$ held at
+$\tfrac12$, this corresponds to a correlation between voting and opinion of
+root-mean-square size
+\begin{equation}\label{eq:implied}
+  \rho_\eta\approx\sqrt{f(1-f)\Bigl(\frac{1}{3+\eta n}+\frac1K\Bigr)} .
+\end{equation}
+This is a first-order statement at an even tally and not a theorem. The root-mean-square
+correlation computed from the belief without holding $\sigma$ fixed is somewhat larger
+when the votes cast count as few draws: for the rule with $c=10$ in a large community it
+is $0.215$, $0.184$ and $0.121$ at turnouts of $20\%$, $50\%$ and $80\%$, where the
+formula gives $0.179$, $0.177$ and $0.121$. For $\eta=1$ the formula gives about
+$1/\sqrt N$, in agreement with the exact value $\E[\rho^2]=1/(N-1)$ for a simple random
+sample \citep{meng2018}. For $\eta=c/N$ in a large community it gives~\eqref{eq:rulecorr}.
+For the growing-weight variant $\eta n=c\,f/(1-f)$, and it gives about $0.14$ at half turnout for
+$c=10$; without the prior's $3$ this would be $(1-f)/\sqrt c$, an upper bound.
+
+\begin{remark}[Score votes]\label{rem:score}
+Lemmas~\ref{lem:identity} to~\ref{lem:variance}, Propositions~\ref{prop:tipping}
+and~\ref{prop:duality} and Theorem~\ref{thm:curves} hold as stated for votes in $[0,1]$.
+For the rule we use the effective counts $Y$ and $Z$ as Beta pseudo-counts. By Lemma~\ref{lem:variance} yes/no votes have the largest variance for
+a given mean, which suggests that this convention overstates the uncertainty for score
+votes. We have not proved a statement of that kind.
+\end{remark}
+
+\section{No reward for staying home: proofs and other rules}\label{app:participation}
+
+
+\begin{definition}\label{def:monotone}
+A rule given by a set $\mathcal A$ of yes/no tallies $(Y,Z)$ at which the proposal is
+accepted is \emph{participation-monotone} if a vote against never creates acceptance,
+$(Y,Z)\notin\mathcal A\Rightarrow(Y,Z+1)\notin\mathcal A$, and a vote in favour never
+destroys it, $(Y,Z)\in\mathcal A\Rightarrow(Y+1,Z)\in\mathcal A$.
+\end{definition}
+
+\begin{theorem}[Tempered posteriors with a fixed learning rate]\label{thm:participation}
+For every fixed $\eta>0$ and $a,b>0$, and every tally with $Y+Z<N$,
+\[
+  C_\eta(Y,Z+1)\;\le\;C_\eta(Y,Z)\;\le\;C_\eta(Y+1,Z).
+\]
+Hence every rule that accepts when $C_\eta\ge1-\alpha$ is participation-monotone. In
+particular this holds for the rule of Definition~\ref{def:rule} ($\eta=c/N$) and under
+random arrival ($\eta=1$).
+\end{theorem}
+\begin{proof}
+We use two standard facts: $\Beta(a,b)$ is stochastically increasing in $a$ and decreasing
+in $b$, and $\Bin(k,\theta)$ is stochastically increasing in $\theta$ and in $k$. Write
+$\theta\sim\Beta(a+\eta Y,b+\eta Z)$ and $S\sim\Bin(K,\theta)$.
+
+\emph{A vote against.} The new belief has $\theta'\sim\Beta(a+\eta Y,b+\eta Z+\eta)$,
+which is stochastically below $\theta$, and $S'\sim\Bin(K-1,\theta')$, which is
+stochastically below $\Bin(K-1,\theta)$ and hence below $S$. The count $Y$ and the
+threshold $\tau N$ are unchanged, so $\Prob(Y+S'>\tau N)\le\Prob(Y+S>\tau N)$.
+
+\emph{A vote in favour.} The new belief has $\theta''\sim\Beta(a+\eta Y+\eta,b+\eta Z)$,
+stochastically above $\theta$, and $S''\sim\Bin(K-1,\theta'')$. Write $S=S_{K-1}+B$ with
+$S_{K-1}\sim\Bin(K-1,\theta)$ and $B\in\{0,1\}$. Then $Y+S\le Y+1+S_{K-1}$, which is
+stochastically below $Y+1+S''$. So $\Prob(Y+S>\tau N)\le\Prob(Y+1+S''>\tau N)$.
+\end{proof}
+
+\begin{theorem}[Rules with a concave boundary]\label{thm:concave}
+Let $h:[0,N]\to[0,\infty)$ be concave with $h(N)\ge\tau N$, and let the rule accept at a
+tally with $n=Y+Z$ votes when $Y>\tau N$ or $Y>h(n)$. Then the rule is
+participation-monotone. This covers the bounded-correlation rule, with
+$h(n)=\tau n+r\sqrt{\tau(1-\tau)}\sqrt{n(N-n)}$, the early-bloc rule, with
+$h(n)=\tau n+\frac{\kappa(1-\tau)}{1-\kappa}(N-n)$, the absolute-majority rule, with
+$h\equiv\tau N$, and for $\tau=\tfrac12$ Polkadot's rule of Example~\ref{ex:aqb}, with
+$h(n)=n/(1+\sqrt{n/N})$.
+\end{theorem}
+\begin{proof}
+\emph{A vote against.} If $(Y,Z)$ is not accepted then $Y\le\tau N$ and $Y\le h(n)$.
+Since $n+1$ lies between $n$ and $N$ and $h$ is concave,
+$h(n+1)\ge\min\{h(n),h(N)\}\ge\min\{h(n),\tau N\}\ge Y$, so $(Y,Z+1)$ is not accepted.
+
+\emph{A vote in favour.} Let $(Y,Z)$ be accepted. If $Y>\tau N$ then $Y+1>\tau N$.
+Otherwise $Z<\ell(n)$, where $\ell(n)=n-h(n)$ is convex with $\ell(0)\le0$. As $Z\ge0$ we
+have $\ell(n)>0$ and $n\ge1$, and convexity gives
+$\ell(n)\le\frac{n}{n+1}\ell(n+1)+\frac{1}{n+1}\ell(0)\le\frac{n}{n+1}\ell(n+1)$. So
+$\ell(n+1)>\ell(n)>Z$, that is, $Y+1>h(n+1)$. The first three rules have the stated $h$
+by Theorem~\ref{thm:curves}, after multiplying the lead by $n$. Polkadot's rule accepts
+when $Y\sqrt{n/N}>n-Y$, that is $Y>n/(1+\sqrt{n/N})$; this $h$ is concave and increasing
+with $h(N)=N/2$, so an absolute majority already lies above it.
+\end{proof}
+
+The clause $Y>\tau N$ is needed. At high turnout the bounded-correlation curve lies above
+the absolute-majority curve (Figure~\ref{fig:fullmap}), and used alone it is not monotone:
+with $N=100$ and $r=0.3$ it does not accept $51$ to $47$ but accepts $51$ to $48$.
+
+A fixed quorum corresponds to $h(n)=\infty$ for $n<qN$ and $h(n)=\tau n$ after it, which
+is not concave, and the theorem's conclusion fails for it.
+
+\begin{remark}[The growing-weight variant is not participation-monotone]\label{rem:legacy}
+The variant of Proposition~\ref{prop:legacy} has a learning rate $\eta=c/K$ that grows as
+votes come in, so each new vote reweights all earlier ones and the proof of
+Theorem~\ref{thm:participation} does not apply. The property in fact fails. With $c=1$ and
+$N=150$, a tally of $75$ to $14$ has credibility $0.999658493$ and $75$ to $15$ has
+$0.999658501$: the fifteenth vote against raises the credibility of acceptance. For
+$c=10$ an example occurs at $N=2000$, where a sixth vote against a tally of $994$ to $5$
+lowers the probability of rejection from $7.04584\times10^{-22}$ to
+$7.04505\times10^{-22}$. The violations are small. In every violating tally we found for
+$c=1$ and $N\in\{150,200,300\}$ the credibility is within $0.0006$ of $0$ or $1$ and rises
+by less than $10^{-6}$, so no decision at a level $\alpha\ge0.001$ is affected there. The
+rule of Definition~\ref{def:rule} keeps the weight fixed during the vote and is covered by
+Theorem~\ref{thm:participation}.
+\end{remark}
+
+
+\input{arrivals}
+
+\input{attention}
+
+\section{Reproducibility}\label{app:code}
+
+All numbers and figures are produced by the code in the anonymous supplementary archive.
+The module \texttt{statquorum.py} computes credibilities, curves and tipping points
+($21$ tests); \texttt{paper\_tables.py} computes Tables~\ref{tab:tipping} and~\ref{tab:live}, the
+participation checks and the counterexamples of Remark~\ref{rem:legacy}, all exact up to
+double precision; \texttt{fig\_story.py} computes and draws
+Figures~\ref{fig:idea} to~\ref{fig:attention} ($5$ tests of the numbers behind them);
+\texttt{arrivals.py} and its companions replay the Wikipedia record ($36$ tests); and
+\texttt{attention.py} computes Appendix~\ref{sec:att} ($10$ tests). The national figures
+are from \citet{brexitresults,usaresults1,usaresults2}.
