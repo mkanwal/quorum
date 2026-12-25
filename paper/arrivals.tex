@@ -279,8 +279,43 @@ Part (ii) is a participation floor that the rule produces without being told to:
 \subsection{Two processes: when one side arrives late}
 \label{sec:arr:two}
 
-Assumption (A3) says that the two sides share a clock.
-Section~\ref{sec:arr:data} shows that in at least one large community they do not, so we state the general case.
+Assumption (A3) says that when a member votes has nothing to do with how the member votes.
+It is the random-sample assumption of the full-membership theory, moved from who votes to when, and it can fail for the same reason: who people are affects both when they vote and how they vote, so the members who come early need not lean the way the latecomers do.
+A familiar case from public elections is the count of a United States presidential election, in which the ballots counted after election day have tended to favour the Democratic candidate since 2004 \citep{foley2020}: the votes that enter a tally late are not a random sample of the votes.
+
+A full account would give each group of members its own clock.
+A tally does not record who the voters are; it records the side each one took.
+The next proposition says that nothing is lost by this: however many groups there are, what they produce in the tally is one arrival process for each side.
+
+\begin{proposition}[Groups seen through the tally]
+\label{prop:arr:groups}
+Let the members fall into groups $j = 1, \dots, J$, unseen by the tally.
+Let group $j$ follow the shared arrival model of Definition~\ref{def:arr:model} with its own scale $\Lambda_j$ and arrival curve $G_j$, independently of the other groups, and let each of its votes be a yes with probability $\theta_j$, independently.
+Then, given the scales and the yes rates, the yes votes and the no votes of the whole community arrive as two independent Poisson processes with mean measures $\Lambda_y G_y$ and $\Lambda_z G_z$, where
+\begin{align*}
+  \Lambda_y &= \sum_j \theta_j \Lambda_j, &
+  G_y &= \frac{1}{\Lambda_y}\sum_j \theta_j \Lambda_j\, G_j , \\
+  \Lambda_z &= \sum_j (1-\theta_j) \Lambda_j, &
+  G_z &= \frac{1}{\Lambda_z}\sum_j (1-\theta_j) \Lambda_j\, G_j .
+\end{align*}
+The two sides share a clock, $G_y = G_z$, if the groups share a clock or share a yes rate, and in general not otherwise.
+\end{proposition}
+
+\begin{proof}
+Within group $j$, marking each point of a Poisson process independently as yes with probability $\theta_j$ gives two independent Poisson processes, with mean measures $\theta_j \Lambda_j G_j$ and $(1-\theta_j)\Lambda_j G_j$.
+Sums of independent Poisson processes are Poisson processes, with the mean measures added, and the yes processes of all groups are independent of the no processes of all groups.
+If $G_j = G$ for all $j$ then $G_y = G_z = G$, and if $\theta_j = \theta$ for all $j$ then both curves equal $\sum_j \Lambda_j G_j / \sum_j \Lambda_j$.
+\end{proof}
+
+So a clock for each side is not a further assumption laid on top of the single clock.
+It is what any number of groups with their own clocks look like when only the side of each vote is recorded, and the single clock is the special case in which timing and opinion are unrelated.
+Each side's curve is an average of the group curves, weighted by how much of that side each group supplies.
+Definition~\ref{def:arr:two} below adds to this only its priors on the sizes of the two sides.
+The proposition also says what to expect of the side curves.
+They are fixed from vote to vote only as far as the make-up of the two sides is; where the same kind of member tends to be early on every proposal, the past shows which side runs late, and where the early groups change sides from one proposal to the next, so does the late side.
+The model therefore earns its place in a community only if past votes show two things: that the sides differ in timing, and that the difference is stable enough to be learned.
+Section~\ref{sec:arr:data} finds both on Wikipedia, in the direction of the difference though not in its size, and it finds the first without the second on Polkadot, where the lateness of a side can only be bounded as in Section~\ref{sec:arr:tipping}.
+The data show the difference in timing and not its cause.
 
 \begin{definition}[Two arrival processes]
 \label{def:arr:two}
@@ -550,7 +585,7 @@ The shared-clock rule claims information that it does not have; the two-clock ru
 \label{sec:arr:status}
 
 \paragraph{Proved.}
-Propositions~\ref{prop:arr:forecast}, \ref{prop:arr:average}, \ref{prop:arr:ident} and~\ref{prop:arr:burst}; Theorems~\ref{thm:arr:clock}, \ref{thm:arr:tipping} and~\ref{thm:arr:two}, the two normal approximations with an error bound of order $1/\sqrt{n}$ that holds for every tally; Corollary~\ref{cor:arr:ratio}; the exact parts of Corollary~\ref{cor:arr:any}, including (ii); Proposition~\ref{prop:arr:bloc}(ii).
+Propositions~\ref{prop:arr:forecast}, \ref{prop:arr:average}, \ref{prop:arr:groups}, \ref{prop:arr:ident} and~\ref{prop:arr:burst}; Theorems~\ref{thm:arr:clock}, \ref{thm:arr:tipping} and~\ref{thm:arr:two}, the two normal approximations with an error bound of order $1/\sqrt{n}$ that holds for every tally; Corollary~\ref{cor:arr:ratio}; the exact parts of Corollary~\ref{cor:arr:any}, including (ii); Proposition~\ref{prop:arr:bloc}(ii).
 Corollary~\ref{cor:arr:curve}, Corollary~\ref{cor:arr:any}(i) and Proposition~\ref{prop:arr:bloc}(i) are normal approximations and are stated as such.
 
 \paragraph{Checked.}
