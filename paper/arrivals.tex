@@ -285,7 +285,7 @@ A familiar case from public elections is the count of a United States presidenti
 
 A full account would give each group of members its own clock.
 A tally does not record who the voters are; it records the side each one took.
-The next proposition says that nothing is lost by this: however many groups there are, what they produce in the tally is one arrival process for each side.
+The next proposition says what the groups look like through it: however many there are, on a given proposal they produce one arrival process for each side.
 
 \begin{proposition}[Groups seen through the tally]
 \label{prop:arr:groups}
@@ -298,21 +298,31 @@ Then, given the scales and the yes rates, the yes votes and the no votes of the 
   \Lambda_z &= \sum_j (1-\theta_j) \Lambda_j, &
   G_z &= \frac{1}{\Lambda_z}\sum_j (1-\theta_j) \Lambda_j\, G_j .
 \end{align*}
-The two sides share a clock, $G_y = G_z$, if the groups share a clock or share a yes rate, and in general not otherwise.
+With $\Lambda = \sum_j \Lambda_j$, $w_j = \Lambda_j/\Lambda$ and $\theta = \sum_j w_j\theta_j$ the overall yes rate, the two clocks differ at time $t$ by
+\[
+  G_y(t) - G_z(t) \;=\; \frac{\sum_j w_j\,(\theta_j - \theta)\,G_j(t)}{\theta(1-\theta)} ,
+\]
+the covariance across groups of yes rate and clock, weighted by size and divided by $\theta(1-\theta)$.
+The two sides share a clock exactly when yes rate and clock are uncorrelated across groups at every time, in particular when the groups share a clock or share a yes rate.
 \end{proposition}
 
 \begin{proof}
 Within group $j$, marking each point of a Poisson process independently as yes with probability $\theta_j$ gives two independent Poisson processes, with mean measures $\theta_j \Lambda_j G_j$ and $(1-\theta_j)\Lambda_j G_j$.
 Sums of independent Poisson processes are Poisson processes, with the mean measures added, and the yes processes of all groups are independent of the no processes of all groups.
-If $G_j = G$ for all $j$ then $G_y = G_z = G$, and if $\theta_j = \theta$ for all $j$ then both curves equal $\sum_j \Lambda_j G_j / \sum_j \Lambda_j$.
+For the difference, $\Lambda_y = \theta\Lambda$ and $\Lambda_z = (1-\theta)\Lambda$, so
+$G_y - G_z = \sum_j w_j G_j \bigl(\theta_j/\theta - (1-\theta_j)/(1-\theta)\bigr) = \sum_j w_j G_j (\theta_j - \theta)/(\theta(1-\theta))$.
 \end{proof}
 
-So a clock for each side is not a further assumption laid on top of the single clock.
-It is what any number of groups with their own clocks look like when only the side of each vote is recorded, and the single clock is the special case in which timing and opinion are unrelated.
-Each side's curve is an average of the group curves, weighted by how much of that side each group supplies.
-Definition~\ref{def:arr:two} below adds to this only its priors on the sizes of the two sides.
-The proposition also says what to expect of the side curves.
-They are fixed from vote to vote only as far as the make-up of the two sides is; where the same kind of member tends to be early on every proposal, the past shows which side runs late, and where the early groups change sides from one proposal to the next, so does the late side.
+So a clock for each side is not an arbitrary layer on top of the single clock.
+On any one proposal it is what groups with their own clocks look like when only the side of each vote is recorded, and the single clock is the special case in which timing and opinion are uncorrelated across groups.
+The statement is exact when each group's votes arrive as a Poisson process and are cast independently; it does not need the number of groups to be fixed or the groups to be the same on every proposal.
+With a fixed membership it is the same large-membership approximation as (A1).
+
+The proposition is conditional on the sizes and yes rates of the groups, and these change with every proposal and are not known.
+Definition~\ref{def:arr:two} below therefore adds two simplifications: it takes the side curves as known from past votes, and it gives the two sides independent sizes.
+Neither holds exactly under the group picture.
+The side curves move with the mix of groups on the proposal at hand, the sizes of the two sides are related through the groups that feed both, and the times at which a side's votes arrived then say something about its late votes that its count alone does not.
+How much this matters in a community is an empirical question, and the mixture over the side curves of past votes (Remark~\ref{rem:arr:pairs}) is the allowance the rule makes for it.
 The model therefore earns its place in a community only if past votes show two things: that the sides differ in timing, and that the difference is stable enough to be learned.
 Section~\ref{sec:arr:data} finds both on Wikipedia, in the direction of the difference though not in its size, and it finds the first without the second on Polkadot, where the lateness of a side can only be bounded as in Section~\ref{sec:arr:tipping}.
 The data show the difference in timing and not its cause.
