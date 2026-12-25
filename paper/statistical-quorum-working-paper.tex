@@ -58,8 +58,12 @@ vote against a proposal never helps it pass under two families of rules: tempere
 posteriors whose learning rate is fixed during the vote, and rules with a concave
 acceptance boundary that also accept on an absolute majority. The 2018 formula is in
 neither family and fails the property, by a margin too small to change a decision in the
-cases we examined. A companion part on the arrival
-of votes over time and an empirical evaluation are in preparation.
+cases we examined. A second part changes
+the target to the members who vote by the deadline, forecasts the votes still to come from
+the pace of the vote, and tests the rules on $615$ Wikipedia adminship votes. Called at
+$90\%$ after one day, a rule that assumes yes and no votes share one arrival curve is wrong
+on $24$ of $560$ calls; giving each side its own curve, which the record supports, it is
+wrong on $4$ of $446$.
 \end{abstract}
 
 \section{Introduction}
@@ -112,9 +116,11 @@ assumed, and the contribution of a quorum rule is to say what is assumed.
   $0$ or $1$.
 \end{enumerate}
 
-\paragraph{Scope of this draft.} The target here is the full membership. A second part,
-in preparation, replaces it by the members who will have voted by a deadline and models the
-arrival of votes over time; an empirical part will evaluate both on open voting records.
+\paragraph{Scope of this draft.} In Sections~\ref{sec:setting}
+to~\ref{sec:participation} the target is the full membership. Section~\ref{sec:arr}
+replaces it by the members who will have voted by a deadline, models the arrival of votes
+over time, and evaluates the resulting rules on Wikipedia adminship votes; a replay on
+Polkadot referenda is still to come.
 Vote delegation is left to a separate paper. Section~\ref{sec:status} lists what is proved,
 what is verified only numerically, and what is still open.
 
@@ -583,7 +589,7 @@ all three probabilistic rules call acceptance most or much of the time, includin
 that is safe for every community under random arrival. A guarantee is always conditional
 on a bound on selection, and the honest form of a quorum rule states that bound. Estimating
 it from the arrival of votes, and from past votes of the same community, is the subject of
-the second part.
+Section~\ref{sec:arr}.
 
 \section{No reward for staying home}\label{sec:participation}
 
@@ -680,6 +686,8 @@ by Theorem~\ref{thm:participation}. By~\eqref{eq:implied} it corresponds to a co
 of about $\sqrt{(1-f)/c}$ in a large community.
 \end{remark}
 
+\input{arrivals}
+
 \section{Related work}\label{sec:related}
 
 \paragraph{Quorum rules in referendums.} That no yes/no rule can represent the membership
@@ -752,6 +760,8 @@ and~\ref{prop:impossible}; Theorems~\ref{thm:curves}, \ref{thm:prior}, \ref{thm:
 tables and the numbers quoted in the text, and led to the corrections recorded in
 Remark~\ref{rem:legacy}, in the proof of Theorem~\ref{thm:every} and in the statement of
 Proposition~\ref{prop:duality}. The proofs have not yet been read by the co-authors.
+Section~\ref{sec:arr} was written after that check and is not covered by it; its own
+status is in Section~\ref{sec:arr:status}.
 
 \paragraph{Not proved.} The implied correlation~\eqref{eq:implied} is a large-sample
 approximation. The conservativeness of effective counts for score votes
@@ -765,10 +775,9 @@ formula as it stands or the fixed-rate variant $\eta=c/N$ of Remark~\ref{rem:leg
 selection that is less demanding than the deterministic curve of
 Theorem~\ref{thm:curves}(b); the natural candidate combines the confidence sequence of
 Theorem~\ref{thm:every} with an allowance for an early bloc. (ii) Competing proposals, by
-applying the framework to pairwise differences. (iii) The arrival of votes over time, with
-the target changed to the members who will have voted by the deadline. (iv) The empirical
-part: how large the voter/non-voter gap and the early/late gap are in open voting records,
-and how the rules would have performed. Survey evidence on the opinions of non-voters
+applying the framework to pairwise differences. (iii) For the arrival of votes over time, the items listed in
+Section~\ref{sec:arr:status}. (iv) The empirical part beyond Wikipedia: Polkadot referenda,
+and the size of the voter/non-voter gap, which no voting record reveals. Survey evidence on the opinions of non-voters
 exists for Swiss referenda \citep{leininger2017} and is a candidate source for the size of
 the gap. (v) Stress tests against votes that follow earlier votes.
 
@@ -956,6 +965,12 @@ I.~Waudby-Smith and A.~Ramdas.
 \newblock Confidence sequences for sampling without replacement.
 \newblock In \emph{Advances in Neural Information Processing Systems 33}, 2020.
 \newblock arXiv:2006.04347.
+
+\bibitem[West et~al.(2014)West, Paskov, Leskovec, and Potts]{west2014}
+R.~West, H.~S. Paskov, J.~Leskovec, and C.~Potts.
+\newblock Exploiting social network structure for person-to-person sentiment analysis.
+\newblock \emph{Transactions of the Association for Computational Linguistics}, 2:297--310, 2014.
+\newblock Data: \url{https://snap.stanford.edu/data/wiki-RfA.html}.
 
 \bibitem[Xia and Conitzer(2011)]{xia2011}
 L.~Xia and V.~Conitzer.
