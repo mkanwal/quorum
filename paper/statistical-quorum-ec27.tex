@@ -59,9 +59,10 @@ quorum rule is an assumption about how the members who have not voted differ fro
 who have, and it places fixed quorums, absolute majorities and deployed rules on one map.
 We recommend a rule with one parameter under which a vote against never helps a proposal,
 give error guarantees for a tally that is watched after every vote, and extend the rule to
-votes with a deadline. On $615$ Wikipedia adminship votes, letting supporters and
-opponents arrive on different clocks cuts wrong first-day calls from $24$ of $560$ to $2$
-of $377$. Across many proposals, the rule moves a community's attention from votes that
+votes with a deadline. On $615$ Wikipedia adminship votes, a rule that gives supporters and
+opponents one clock makes ten times the wrong first-day calls that its stated confidence
+implies ($24$ of $560$), and a rule that gives each side its own clock makes fewer than
+it implies ($2$ of $377$). Across many proposals, the rule moves a community's attention from votes that
 are settled to votes that are in doubt.
 \end{abstract}
 \newpage
@@ -134,7 +135,8 @@ read as a summary of the paper.
   many are still to come. The clock then replaces turnout, and a community without a
   member list can run the rule. In $615$ Wikipedia adminship votes, opposition arrives
   later than support. A rule that gives both sides one clock gets $24$ of $560$ first-day
-  calls wrong. A rule that gives each side its own clock gets $2$ of $377$ wrong.
+  calls wrong, ten times what its own stated confidence implies. A rule that gives each
+  side its own clock gets $2$ of $377$ wrong, fewer than its confidence implies.
 \item \emph{Attention} (Section~\ref{sec:attention}, Figure~\ref{fig:attention}). With
   many proposals open, closing settled votes early passes the votes saved to the proposals
   still in doubt. Give a community of $100$ with $20$ open proposals the $1000$ votes that
@@ -405,11 +407,22 @@ $8.4\%$ and $0.85\%$ of the time. In closer votes all three fail.}
 \label{fig:live}
 \end{figure}
 
+\paragraph{How to read an error rate.} A rule run at the $90\%$ level says that its calls
+hold with probability at least $0.9$. It has allowed itself one wrong call in ten, and its
+wrong calls should be judged against that allowance and not against zero. A rate near
+$10\%$ is the rule keeping its word. A rate well above it is overconfidence. A rate well
+below it is caution, and caution is paid for in votes.
+
 \paragraph{A guarantee on average.} If the community is drawn from the distribution that
-the belief assumes, a credibility threshold keeps its promise however often it is checked:
+the belief assumes, a credibility threshold keeps its word however often it is checked:
 among the calls made at level $1-\alpha$, at most a fraction $\alpha$ are wrong
-(Theorem~\ref{thm:prior}). For the random-sample rule with $N=100$ and $\alpha=0.1$ the
-exact figure is $7.1\%$. But the average hides the communities that matter. When $45$ of
+(Theorem~\ref{thm:prior}). Over the $101$ communities of $100$ members, taken as equally
+likely, the random-sample rule at $\alpha=0.1$ is wrong in $7.1\%$ of votes and calls
+after $9$ votes on average: it is close to calibrated, because random order is what it
+assumes. The audit rule and our rule are wrong in $0.3\%$ and wait for $31$ and $40$
+votes. Under random order they are cautious by a wide margin, and the margin is what they
+hold in reserve against voters who are not a random sample. But the average hides the
+communities that matter. When $45$ of
 $100$ members favour a proposal, the random-sample rule calls acceptance $21\%$ of the
 time, and when $51$ do it calls rejection $45\%$ of the time (Figure~\ref{fig:live}a).
 Close votes are where a quorum rule is needed, and there a guarantee on average says
@@ -588,14 +601,16 @@ votes, or from a stated bound.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/story_4_time.png}
-\caption{\textbf{Opposition arrives late, and a rule that knows it stops erring.}
+\caption{\textbf{Opposition arrives late, and a rule that knows it stops being
+overconfident.}
 Wikipedia requests for adminship. \textbf{(a)} Share of a candidacy's eventual support and
 oppose votes cast by each day, averaged over the $281$ earlier candidacies with at least ten votes on each side, from which the two
 curves are learned: after one day $46\%$ of the support is in and $34\%$ of the opposition.
 \textbf{(b, c)} Early calls on $615$ later candidacies, at a threshold of $70\%$ support
 and the $90\%$ level. With one clock for both sides the rule calls $560$ results after one
 day and gets $24$ wrong ($4.3\%$). With a clock for each side it calls $377$ and gets $2$
-wrong ($0.5\%$). The rule with no assumption about how late voters vote is never wrong and has
+wrong ($0.5\%$). By their own stated credibilities the two rules expected $2.5$ and $11.6$
+wrong calls, so the first is overconfident and the second cautious. The rule with no assumption about how late voters vote is never wrong and has
 called only $49$ results by day four.}
 \label{fig:time}
 \end{figure}
@@ -619,13 +634,18 @@ on average, and the two-clock weighting reduces that to $0.4$.
 Figure~\ref{fig:time}b and~c replay the later candidacies against the threshold of $70\%$
 support near which adminship is conventionally granted. After one day the one-clock rule
 calls $560$ of the $615$ results at the $90\%$ level and is wrong on $24$. The two-clock
-rule calls $377$ and is wrong on $2$. A rule that bounds the gap by its $95$th percentile
+rule calls $377$ and is wrong on $2$. Both counts are within the one in ten that the level
+allows, so the count of wrong calls alone does not say which rule to trust. The test is
+whether a rule is wrong as often as it said it would be. The credibilities that the
+one-clock rule attached to its $560$ calls add up to $2.5$ expected wrong calls, and it
+made $24$: it is overconfident roughly tenfold. Those of the two-clock rule add up to
+$11.6$, and it made $2$: it is cautious, and pays for it by calling $183$ fewer results on
+the first day. A rule that bounds the gap by its $95$th percentile
 in past candidacies calls $383$ and is wrong on $4$. The rule with no assumption about
 how late voters vote makes no call on the first day and no wrong call on any day, and its calls
-begin in earnest on day five. Read as probabilities, the one-clock credibilities are
-overconfident: of the $506$ results it puts above $0.99$ after one day, $97.0\%$ hold.
-The two-clock credibilities are not overconfident in any range and are somewhat cautious
-in the middle. Speed is again bought with an assumption, and here the record says which
+begin in earnest on day five. Group by group the picture is the same: of the $506$ results that the
+one-clock rule puts above $0.99$ after one day, $97.0\%$ hold, and the two-clock
+credibilities are not overconfident in any range and are somewhat cautious in the middle. Speed is again bought with an assumption, and here the record says which
 assumption is false. Appendix~\ref{sec:arr} reports the data handling, the calibration
 and the treatment of bursts of votes.
 
@@ -763,7 +783,11 @@ is finite, and an unsettled proposal stays open instead of being forced to a lab
 \paragraph{Limitations.} The parameter $c$ is a choice and not an estimate. It states how
 far a community trusts its voters to speak for its silent members, and no voting record
 can settle it, because no record shows how the silent members would have voted. Surveys
-that ask non-voters, as in Switzerland \citep{leininger2017}, are the natural source. We
+that ask non-voters, as in Switzerland \citep{leininger2017}, are the natural source. For
+the same reason the calibration of the full-membership credibility cannot be tested on any
+voting record. What we can test, and do, is the calibration of the deadline credibility on
+Wikipedia, and the exact error rates of each rule under stated models of who votes
+early. We
 assume that a member's vote does not depend on when it is cast. With a public running
 tally this can fail: voters may wait for the last minute or follow the interim majority
 \citep{yaish2024,zou2015}, and a rule that closes votes early changes those incentives.
