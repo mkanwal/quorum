@@ -581,24 +581,90 @@ dimensions are worse than the tally). The method finds structure when it is ther
 slowly: by its design a pair of members in this control shares about $16$ past votes at the
 first test vote and about $32$ at the last, which is little to estimate a link from.
 
+\paragraph{A second test, with declared delegations.} Polkadot's referenda record every
+direct vote with its time and, when a referendum closes, which accounts were delegating
+to whom. All $1{,}985$ referenda were downloaded from Subsquare: $210{,}305$ vote calls by
+$7{,}869$ accounts. A member's vote is their last plain aye or nay call ($1.4\%$ of
+members changed side within a referendum), and everything counts accounts, one account
+one vote, although Polkadot itself weighs votes by tokens. In $1{,}759$ referenda with at
+least $30$ such votes the same replay was run with nothing changed, $\Lambda=M=1$, and the
+$453$ referenda from 2025 on as the test: $23{,}440$ later votes predicted. The share of
+ayes by head count is between $0.3$ and $0.7$ in $501$ of the referenda, so many of its votes are
+contested. The columns are those of the table above; the last is explained below.
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Prediction for a later voter & Brier score & Share error & Bias & Lost leads \\
+\midrule
+early share for everyone (tally alone)   & $0.182$ & $0.146$ & $+0.047$ & $0$ of $51$ \\
+early share plus the member's own lean   & $0.165$ & $0.139$ & $+0.032$ & $0$ of $51$ \\
+learned links, base the early share      & $0.167$ & $0.134$ & $+0.025$ & $6$ of $51$ \\
+learned links, base with the lean        & $0.160$ & $0.130$ & $+0.021$ & $8$ of $51$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here links help. Alone they come close to the lean, and added to the lean they improve it by
+$0.0046$ (interval $0.0025$ to $0.0068$ from a bootstrap over referenda), where on
+Wikipedia they made it worse by $0.0025$ ($0.0017$ to $0.0033$). Links with the lean beat
+the lean alone in every variant tried. Of the $51$ referenda in which the ayes led after
+the first quarter of the voters and did not have a majority at the end, the tally and the
+lean flag none, because both move every prediction with the early share; links flag $6$
+and links with the lean $8$. The head count ends on the other side of one half from the
+prediction in $72$ referenda for the tally and $62$ for links with the lean. Positions in
+two to ten dimensions again do not beat the lean ($0.173$ to $0.174$ against $0.170$ on
+the same fixed split).
+
+\paragraph{Trust in a chosen delegate, measured.} The same data give a first estimate of
+the trust $\gamma$ of Definition~\ref{def:belief}. A sample of $250$ referenda with their
+delegating accounts, made by the project's data search, shows $991$ links from $888$
+members to $194$ delegates. Take every referendum in which both ends of such a link voted
+directly: $9{,}807$ cases, $325$ members, $90$ delegates. The member agrees with the
+delegate in $82.8\%$ of them, where the share of the other voters on the delegate's side
+gives $73.5\%$ by chance. Agreement beyond chance, the estimator of
+Section~\ref{sec:trust}, is
+\[
+  \hat\gamma = 0.35 \quad\text{(interval $0.21$ to $0.47$, bootstrap over members)},
+\]
+and $0.42$ ($0.29$ to $0.52$) on contested referenda. For the same members and
+referenda against delegates they never chose it is $-0.02$ ($-0.07$ to $0.03$). So a
+chosen delegate is a real and partial guess: far from the full trust that binding
+delegation assumes, and clearly not nothing. Three cautions. A link is seen only as the
+state at the close of a sampled referendum, so ``chosen'' means chosen at some time, on
+some track. The cases are those in which the member voted in person, which may be when
+they disagree with the delegate, so the estimate may be too low; a member may also have
+chosen the delegate after seeing agreement, which pushes it up. And it is not stable: it
+is $0.41$ before 2025 and $0.13$ ($-0.13$ to $0.36$) from 2025 on.
+
+\paragraph{Chosen against learned.} In the test referenda there are $206$ later voters,
+$35$ members, whose chosen delegate was among the early voters. Predicting them from that
+delegate's vote with the trust learned before 2025 scores $0.191$, the same as the tally
+alone; the lean scores $0.172$, learned links $0.170$ and links with the lean $0.160$. In
+these few cases the declared link carried less than the learned ones. It is a hint and no
+more: thirty-five members, in the period where the measured trust is lowest.
+
 \paragraph{Reading.}
 \begin{enumerate}[leftmargin=*]
-\item The record helps, in this data, through each member's own tendency and not through
-  who resembles whom. This is one dataset, in which positions in a few dimensions found
-  little structure, with the simplest estimators, and none of it has been checked
-  independently. A community with factions is the fair next test.
+\item On Wikipedia the record helps through each member's own tendency and not through
+  who resembles whom. On Polkadot, where votes are contested, links add to the lean and
+  are the only predictor that sees a lead about to be lost. Two datasets, the simplest
+  estimators, and none of it checked independently.
 \item A lean has a property links lack: only a member's own record changes the prediction
   for that member. Nobody can become another member's stand-in by mirroring their votes.
   It is the learned counterpart of the one-way choice of Section~\ref{sec:bp}.
-\item The largest error is not about who votes but when. Later voters were $7.5$ points
-  less supportive than the first quarter, and leans remove about a fifth of that and
-  links none. It is the subject of the first paper's arrivals section, and it has to be
-  combined with delegation, not replaced by it.
+\item A large error is not about who votes but when. On Wikipedia later voters were
+  $7.5$ points less supportive than the first quarter, and leans remove about a fifth of
+  that and links none. On Polkadot the gap is $4.7$ points, and links with the lean
+  remove a little more than half of it. Timing is the subject of the first paper's
+  arrivals section, and it has to be combined with delegation, not replaced by it.
 \item Pairwise links have $N^2$ weights and each is learned from the few votes two members
   share. Either the record is long, or the structure has to be low-dimensional, and the
-  low-dimensional version did not help here.
+  low-dimensional version did not help in either dataset.
 \item The test knows who the later voters turn out to be. In a community with a fixed
-  membership the non-voters are known; on Wikipedia they are not.
+  membership the non-voters are known; on Wikipedia and Polkadot they are not. Both tests
+  also predict only members who did vote in the end, so they say nothing direct about
+  members who never vote.
 \end{enumerate}
 The literature review names the closest precedent, the elicitation of preferences in
 small groups by \citet{naamani2014}, who predict each unasked member's rating from rating
@@ -613,7 +679,7 @@ Max's plan for the second paper is to take each result of the first paper and as
 delegation does to it. Table~\ref{tab:map} is the state of that plan.
 
 \begin{table}[!ht]
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}p{2.3cm}XXX@{}}
 \toprule
 First paper & Known (this note) & Expected & To prove or test \\
@@ -633,7 +699,8 @@ The certain curves; chains through silent delegates in closed form. \\
 \addlinespace
 The rule &
 Definition~\ref{def:rule}: the first paper's rule at zero trust, binding delegation at
-full trust. One more parameter. &
+full trust. One more parameter, measured once: about $0.35$ on Polkadot
+(Section~\ref{sec:learned}). &
 A reading of trust as an assumed correlation, as for $c$. &
 That reading. \\
 \addlinespace
@@ -653,12 +720,14 @@ messages limit this to the member's own prediction. &
 Monotonicity of the credibility in each vote and in each declaration. \\
 \addlinespace
 Arrivals over time &
-On Wikipedia later voters are $7.5$ points less supportive than early ones, and learned
-predictions remove little of it (Section~\ref{sec:learned}). &
+Later voters are less supportive than early ones, by $7.5$ points on Wikipedia and $4.7$
+on Polkadot. Learned predictions remove little of it on Wikipedia and about half on
+Polkadot (Section~\ref{sec:learned}). &
 The timing of delegates matters most: a delegate's vote settles $1+g_j$ members at once,
 so forecasts of votes to come should be weighted by delegated weight. The target has to
 be fixed: with predictions, the full membership is the natural one. &
-A model of when delegates vote; data with delegations and timestamps. \\
+A model of when delegates vote. Polkadot has the timestamps; the dates of delegations
+are not in the open data found so far. \\
 \addlinespace
 Attention across proposals &
 With the right trust a decision took $31$ votes in place of $46$
@@ -750,8 +819,11 @@ fixed.
 the member votes in person, with both recorded. Governance of blockchains built on the
 Cosmos SDK works this way according to its documentation \citep{cosmosgov}: a delegator
 who does not vote inherits the vote of the validators they stake with and can override it
-by voting. The review found no published override rates, and whether the per-vote records
-are open and complete enough has not been checked. \citet{kaushik2026} measure agreement
+by voting. The review found no published override rates, and the project's data search could not
+download its per-vote records. Polkadot's referenda are the open data used in
+Section~\ref{sec:learned}: every direct vote is timed and delegations are recorded, but
+a member cannot override a delegate on a single referendum, only withdraw the delegation
+for a whole track, and the dates of delegations were not found. \citet{kaushik2026} measure agreement
 between delegators and delegates in five decentralised organisations. The 2018 draft also
 cites Yamakawa et al.\ (2007), which the review could not locate.
 
@@ -779,8 +851,9 @@ cites Yamakawa et al.\ (2007), which the review could not locate.
   bloc.
 \item \emph{Learning.} The trust estimator of Section~\ref{sec:trust} is tested only on
   data generated by the model, and the selection problem is open. Learned links did
-  little on Wikipedia (Section~\ref{sec:learned}); they need a test on a community with
-  factions, and on one with declared delegations.
+  little on Wikipedia and helped on Polkadot (Section~\ref{sec:learned}). The measured
+  trust of $0.35$ comes from members who voted in person and changes over time; it needs
+  data with dated delegations, weighting by tokens, and an independent check.
 \end{enumerate}
 
 \begin{thebibliography}{99}

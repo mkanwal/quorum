@@ -102,7 +102,8 @@ def elections(v: pd.DataFrame) -> list[dict]:
 
 
 def replay(els: list[dict], n_active: int, lam=LAMBDA, m=M, early=EARLY,
-           chance_rule: str = "directional", ordered: bool = False) -> pd.DataFrame:
+           chance_rule: str = "directional", ordered: bool = False,
+           is_test=None, detail: list | None = None) -> pd.DataFrame:
     """Replay the votes in time order; learn links from the past, predict later voters.
 
     chance_rule "directional": the chance that i matches j is the chance of j's own side,
@@ -111,7 +112,11 @@ def replay(els: list[dict], n_active: int, lam=LAMBDA, m=M, early=EARLY,
     supporter is weak). The link from i to j then differs from the link from j to i.
     chance_rule "symmetric": pi_t^2 + (1 - pi_t)^2 for every pair.
     ordered: learn the link from i to j only from past votes in which j voted before i.
+    is_test: which votes are predicted (default: first timestamp in TEST_FROM or later).
+    detail: if a list is given, the predictions for every later voter are appended to it.
     """
+    if is_test is None:
+        is_test = lambda e: e["start"].year >= TEST_FROM
     num = np.zeros((n_active, n_active), dtype=np.float32)   # sum of agree - chance
     den = np.zeros((n_active, n_active), dtype=np.float32)   # sum of 1 - chance
     lean_sum = np.zeros(n_active)
@@ -141,7 +146,7 @@ def replay(els: list[dict], n_active: int, lam=LAMBDA, m=M, early=EARLY,
             else:
                 still.append(p)
         pending = still + [e]
-        if e["start"].year < TEST_FROM:
+        if not is_test(e):
             continue
         n = len(e["yes"])
         k = int(round(early * n))
@@ -166,6 +171,8 @@ def replay(els: list[dict], n_active: int, lam=LAMBDA, m=M, early=EARLY,
         p_tally = np.full(len(L_idx), xbar)
         p_links = (wy + m * xbar) / (w + m)
         p_both = (wy + m * base_lean) / (w + m)
+        if detail is not None:
+            detail.append(dict(eid=e["eid"], k=k, y=L_y, tally=p_tally, lean=base_lean, links=p_links, both=p_both))
         rows.append(dict(
             eid=e["eid"], year=e["start"].year, n=n, early=k, xbar=xbar, late=L_y.mean(), final=e["yes"].mean(),
             coverage=float((w / (w + m)).mean()),

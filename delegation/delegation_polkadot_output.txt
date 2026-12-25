@@ -1,0 +1,66 @@
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+check against the final votes of the 250 sampled referenda: 0.9193 of final direct voters have a timed call, and the last call has the final side in 0.9994 of them
+links seen in the sample: 991 (888 members, 194 delegates)
+== 1. trust: does a chosen delegate predict the member's own direct vote? ==
+  chosen delegate, all referenda: cases 9807, members 325, delegates 90 | agree 0.828, chance 0.735, with the majority 0.786 | trust 0.351 [0.207, 0.471]
+  chosen delegate, contested (aye share 0.3 to 0.7): cases 2953, members 243, delegates 68 | agree 0.730, chance 0.537, with the majority 0.613 | trust 0.416 [0.288, 0.524]
+  chosen delegate voted before the member: cases 5765, members 272, delegates 75 | agree 0.832, chance 0.736, with the majority 0.794 | trust 0.363 [0.173, 0.510]
+  chosen delegate voted after the member: cases 4042, members 234, delegates 71 | agree 0.822, chance 0.733, with the majority 0.774 | trust 0.335 [0.155, 0.479]
+  control: delegates the member never chose, same member and referendum: cases 492667, members 325, delegates 194 | agree 0.721, chance 0.726, with the majority 0.793 | trust -0.017 [-0.074, 0.029]
+  control, contested: cases 145377, members 243, delegates 193 | agree 0.529, chance 0.529, with the majority 0.619 | trust -0.001 [-0.021, 0.019]
+  chosen delegate, referenda before 2025 (used in part 3): cases 7926, members 284, delegates 78 | agree 0.843, chance 0.736, with the majority 0.794 | trust 0.406 [0.261, 0.521]
+  chosen delegate, referenda from 2025: cases 1881, members 106, delegates 33 | agree 0.766, chance 0.731, with the majority 0.751 | trust 0.127 [-0.128, 0.357]
+== 2. learned links ==
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.527, between 0.3 and 0.7 in 501 referenda
+== first 25% of direct voters known, LAMBDA = 1.0, M = 1.0, directional chance, referenda from 2025: 453 test votes, 23440 later votes predicted ==
+  mean coverage of a later voter by learned links: 0.495
+  tally: later share off by 0.1461 on average (bias +0.0473), Brier score per vote 0.1821, final result on the wrong side of 0.5 in 72 votes
+  lean : later share off by 0.1392 on average (bias +0.0321), Brier score per vote 0.1647, final result on the wrong side of 0.5 in 71 votes
+  links: later share off by 0.1342 on average (bias +0.0248), Brier score per vote 0.1674, final result on the wrong side of 0.5 in 64 votes
+  both : later share off by 0.1302 on average (bias +0.0210), Brier score per vote 0.1601, final result on the wrong side of 0.5 in 62 votes
+  votes that led above 0.5 after the first quarter and finished at or below it: 51
+    tally: predicted to finish at or below 0.5 in 0 of 51
+    lean : predicted to finish at or below 0.5 in 0 of 51
+    links: predicted to finish at or below 0.5 in 6 of 51
+    both : predicted to finish at or below 0.5 in 8 of 51
+== same, only referenda whose final aye share is between 0.3 and 0.7: 134 test votes, 7215 later votes predicted ==
+  mean coverage of a later voter by learned links: 0.485
+  tally: later share off by 0.2326 on average (bias +0.1307), Brier score per vote 0.3053, final result on the wrong side of 0.5 in 57 votes
+  lean : later share off by 0.2222 on average (bias +0.1151), Brier score per vote 0.2731, final result on the wrong side of 0.5 in 57 votes
+  links: later share off by 0.2187 on average (bias +0.0936), Brier score per vote 0.2817, final result on the wrong side of 0.5 in 54 votes
+  both : later share off by 0.2145 on average (bias +0.0899), Brier score per vote 0.2704, final result on the wrong side of 0.5 in 52 votes
+  votes that led above 0.5 after the first quarter and finished at or below it: 41
+    tally: predicted to finish at or below 0.5 in 0 of 41
+    lean : predicted to finish at or below 0.5 in 0 of 41
+    links: predicted to finish at or below 0.5 in 4 of 41
+    both : predicted to finish at or below 0.5 in 6 of 41
+== every variant tried (same test referenda); Brier score per later vote ==
+  {'chance_rule': 'symmetric'}: tally 0.1821, lean 0.1647, links 0.1695, both 0.1615; bias of links +0.0315, coverage 0.519
+  {'ordered': True}: tally 0.1821, lean 0.1647, links 0.1673, both 0.1594; bias of links +0.0245, coverage 0.491
+  {'lam': 0.5}: tally 0.1821, lean 0.1647, links 0.1683, both 0.1613; bias of links +0.0266, coverage 0.516
+  {'lam': 2.0}: tally 0.1821, lean 0.1647, links 0.1668, both 0.1589; bias of links +0.0232, coverage 0.466
+  {'lam': 5.0}: tally 0.1821, lean 0.1647, links 0.1663, both 0.1577; bias of links +0.0218, coverage 0.418
+  {'m': 0.5}: tally 0.1821, lean 0.1647, links 0.1671, both 0.1618; bias of links +0.0202, coverage 0.598
+  {'m': 2.0}: tally 0.1821, lean 0.1647, links 0.1693, both 0.1595; bias of links +0.0303, coverage 0.375
+  {'m': 5.0}: tally 0.1821, lean 0.1647, links 0.1734, both 0.1604; bias of links +0.0372, coverage 0.224
+  {'early': 0.5}: tally 0.1646, lean 0.1486, links 0.1505, both 0.1457; bias of links -0.0161, coverage 0.582
+  {'early': 0.1}: tally 0.2116, lean 0.1919, links 0.2004, both 0.1880; bias of links +0.0357, coverage 0.341
+== member positions in a few dimensions (fixed split at 2025) ==
+  rank 2, learned on 1306 votes, 23440 later votes predicted: Brier per vote: tally 0.1821, lean 0.1703, factors 0.1736
+  rank 5, learned on 1306 votes, 23440 later votes predicted: Brier per vote: tally 0.1821, lean 0.1703, factors 0.1739
+  rank 10, learned on 1306 votes, 23440 later votes predicted: Brier per vote: tally 0.1821, lean 0.1703, factors 0.1732
+== 3. chosen delegates against learned links ==
+  later voters whose chosen delegate had voted early: 206 cases, 35 members; member agrees with that delegate 0.738; trust used 0.406 (learned before 2025)
+  Brier score per vote: tally 0.1912, lean 0.1724, links 0.1698, both 0.1602, chosen 0.1909, chosen_lean 0.1760
+  cases per member: median 2, largest 26; without the largest member: tally 0.1973, lean 0.1743, links 0.1743, both 0.1630, chosen 0.1944, chosen_lean 0.1769
+== differences between predictors, bootstrap over votes (4000 draws) ==
+  Polkadot: Brier links minus tally: -0.0147 [-0.0172, -0.0122]
+  Polkadot: Brier lean minus tally: -0.0175 [-0.0194, -0.0155]
+  Polkadot: Brier both minus lean: -0.0046 [-0.0068, -0.0025]
+  Polkadot: Brier both minus links: -0.0074 [-0.0083, -0.0065]
+  Wikipedia: Brier links minus tally: -0.0051 [-0.0060, -0.0042]
+  Wikipedia: Brier lean minus tally: -0.0156 [-0.0170, -0.0143]
+  Wikipedia: Brier both minus lean: +0.0025 [+0.0017, +0.0033]
+  Wikipedia: Brier both minus links: -0.0081 [-0.0088, -0.0074]
