@@ -212,11 +212,37 @@ def test_two_processes_match_simulation():
     assert stats.norm.cdf(ar.score_two(yes, no, gy, gz)) == pytest.approx(held.mean(), abs=0.03)
 
 
-def test_two_processes_average_over_pairs():
-    pairs_y, pairs_z = [0.6, 0.5], [0.4, 0.5]
-    mix = ar.credibility_two(30, 20, pairs_y, pairs_z)
-    assert mix == pytest.approx(0.5 * (ar.credibility_two(30, 20, 0.6, 0.4) + ar.credibility_two(30, 20, 0.5, 0.5)))
+def test_two_processes_weight_pairs_by_marginal_likelihood():
+    # Under a Gamma(a_s, 0) prior on each side's scale the marginal likelihood
+    # of the tally given a pair of shares is proportional to (g_y g_z)^(-a_s).
+    pairs_y, pairs_z = np.array([0.6, 0.5, 0.3]), np.array([0.4, 0.5, 0.2])
+    each = np.array([ar.credibility_two(30, 20, gy, gz) for gy, gz in zip(pairs_y, pairs_z)])
+    w = (pairs_y * pairs_z) ** (-ar.SIDE_SHAPE)
+    assert ar.credibility_two(30, 20, pairs_y, pairs_z) == pytest.approx(float(each @ w / w.sum()))
+    # with side_shape 0 the weights are equal
+    each0 = np.array([ar.credibility_two(30, 20, gy, gz, side_shape=0.0) for gy, gz in zip(pairs_y, pairs_z)])
+    assert ar.credibility_two(30, 20, pairs_y, pairs_z, side_shape=0.0) == pytest.approx(each0.mean())
 
+
+def test_two_processes_use_every_pair():
+    rng = np.random.default_rng(3)
+    gy, gz = rng.uniform(0.2, 0.9, 200), rng.uniform(0.2, 0.9, 200)
+    each = np.array([ar.credibility_two(40, 25, a, b, 0.6) for a, b in zip(gy, gz)])
+    w = (gy * gz) ** (-ar.SIDE_SHAPE)
+    assert ar.credibility_two(40, 25, gy, gz, 0.6) == pytest.approx(float(each @ w / w.sum()))
+
+
+def test_forecast_can_be_supplied():
+    # exactly k votes to come: part 1's random-arrival credibility
+    yes, no, k = 30, 22, 17
+    ks = np.arange(0, k + 1)
+    pmf = (ks == k).astype(float)
+    need = (yes + no + k) // 2 - yes            # yes wins iff late yes > need
+    exact = stats.betabinom.sf(need, k, 1 + yes, 1 + no)
+    assert ar.credibility_same(yes, no, None, forecast=(ks, pmf)) == pytest.approx(exact)
+    # the pace-based forecast passed explicitly gives the default answer
+    assert ar.credibility_same(yes, no, None, forecast=ar.forecast_pmf(yes + no, 0.6)) == pytest.approx(
+        ar.credibility_same(yes, no, 0.6))
 
 
 def test_stated_credibility_matches_frequency_under_the_model():
@@ -244,3 +270,29 @@ def test_stated_credibility_matches_frequency_under_the_model():
     exact = np.array([ar.credibility_same(int(yes[i]), int(n[i] - yes[i]), g) for i in idx])
     approx = stats.norm.cdf(np.abs(lead_now[idx]) / np.sqrt(n[idx] * (1 - g)))
     assert np.abs(exact - approx).mean() < 0.01
+
+
+@pytest.mark.parametrize("n,g,tau", [(12, 0.3, 0.5), (40, 0.6, 0.5), (40, 0.6, 0.7), (25, 0.9, 0.7)])
+def test_score_error_is_within_the_proved_bound_for_every_tally(n, g, tau):
+    worst = 0.0
+    for yes in range(n + 1):
+        no = n - yes
+        c = ar.credibility_same(yes, no, g, tau)
+        m = (1 - tau) * yes - tau * no
+        p_yes = c if m > 0 else 1 - c
+        s = m / math.sqrt(((1 - tau) ** 2 * yes + tau ** 2 * no) * (1 - g))
+        worst = max(worst, abs(p_yes - stats.norm.cdf(s)))
+    assert worst <= ar.score_error_bound(n, g, tau)
+    assert worst * math.sqrt(n) < 0.7          # the observed constant is far smaller than the proved one
+
+
+def test_a_bloc_needs_votes_of_the_order_of_the_tally_without_assumptions():
+    # Tied tally of n votes plus a bloc of B yes votes; assumption-free rule.
+    # A quorum at any level above one half needs B > (n - 1)(1 - g) / (2g - 1).
+    for n, g in [(40, 0.7), (100, 0.6), (30, 0.9)]:
+        bound = (n - 1) * (1 - g) / (2 * g - 1)
+        b = 1
+        while ar.credibility_any(n // 2 + b, n // 2, g) <= 0.5:
+            b += 1
+        assert b > bound
+        assert b < bound + 0.2 * n + 5             # and the bound is of the right order
