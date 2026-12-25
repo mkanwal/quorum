@@ -1,0 +1,136 @@
+Frontier of quorum rules, community of 100, simple majority.
+Votes = mean number of votes at the call; wrong = probability of a wrong call.
+M uniform on 0..100. 'Selection': eagerness ratio uniform on 0.5, 0.707, 1, 1.41, 2.
+
+rule                       votes  wrong %    frontier wrong % at same votes  frontier votes at same wrong
+random-sample 90%           9.47    7.056                            6.7721                          9.11
+audit 90%                  30.69    0.339                            0.2588                         29.53
+ours c=10 90%              39.84    0.309                            0.0156                         29.96
+fixed 30%                  30.00    5.977                            0.3062                         10.61
+fixed 50%                  50.00    3.920                            0.0001                         14.39
+early closing 30%          20.98    5.977                            1.6470                         10.61
+early closing 50%          34.85    3.920                            0.0851                         14.39
+absolute majority          69.51    0.000                            0.0000                         52.50
+
+Under selection (mean over the five ratios; worst ratio in brackets):
+random-sample 90%           9.15   10.646   [14.121]
+audit 90%                  29.48    2.039   [3.968]
+ours c=10 90%              38.96    2.012   [3.694]
+fixed 30%                  30.00    9.932   [14.447]
+fixed 50%                  50.00    7.791   [11.580]
+early closing 30%          20.82    9.932   [14.447]
+early closing 50%          34.59    7.791   [11.580]
+absolute majority          69.11    0.000   [0.000]
+
+Waste (tallies at which the rule waits although its call is determined) and
+participation monotonicity:
+random-sample 90%        wasted tallies     0   monotone True
+audit 90%                wasted tallies     0   monotone True
+ours c=10 90%            wasted tallies     0   monotone True
+fixed 30%                wasted tallies   225   monotone False
+fixed 50%                wasted tallies   625   monotone False
+early closing 30%        wasted tallies     0   monotone True
+early closing 50%        wasted tallies     0   monotone True
+absolute majority        wasted tallies     0   monotone True
+
+Beliefs of our rule (c=10) coherent: False (N=30); random-sample rule: True
+
+Best rules found under selection (lower envelope; votes, wrong %):
+     1.00   25.471
+     2.87   17.618
+     3.09   16.937
+     3.11   16.892
+     5.76   13.184
+     8.95   10.676
+    17.38    5.970
+    25.18    3.068
+    31.49    1.504
+    36.09    0.763
+    39.38    0.417
+    42.01    0.234
+    44.12    0.136
+    46.20    0.074
+    47.75    0.044
+    49.10    0.027
+    50.48    0.015
+    51.53    0.009
+    52.60    0.006
+    53.41    0.004
+    54.35    0.002
+    55.16    0.001
+    55.92    0.001
+    56.60    0.000
+    57.24    0.000
+    57.82    0.000
+    58.28    0.000
+Our rule under selection: 38.96 votes, 2.012% wrong; best found at the same votes 0.461%, at the same wrong calls 29.44 votes
+
+Best rules found when the rule is told the eagerness ratio (votes, wrong %):
+     1.00   25.471
+     1.71   20.991
+     2.47   17.632
+     3.49   14.551
+     4.92   11.768
+     6.88    9.269
+    10.29    6.381
+    14.86    3.820
+    19.54    2.090
+    23.41    1.154
+    26.69    0.637
+    29.16    0.379
+    31.54    0.216
+    33.40    0.132
+    35.30    0.076
+    36.80    0.047
+    38.23    0.028
+    39.50    0.018
+    40.81    0.010
+    41.89    0.007
+    42.99    0.004
+    43.95    0.002
+    44.84    0.002
+    45.72    0.001
+    46.53    0.001
+    47.39    0.000
+    48.08    0.000
+    48.87    0.000
+
+20 proposals, 600 votes, our rule: most decided when every open proposal is promised a
+share of the votes it would hold under even attention (simulation, 20000 draws, costs known):
+  share 0.00: decided  17.21  (floor   0.0 votes)
+  share 0.05: decided  17.17  (floor   1.5 votes)
+  share 0.10: decided  17.10  (floor   3.6 votes)
+  share 0.15: decided  17.04  (floor   5.7 votes)
+  share 0.20: decided  16.96  (floor   7.8 votes)
+  share 0.25: decided  16.89  (floor   9.8 votes)
+  share 0.30: decided  16.81  (floor  11.8 votes)
+  share 0.35: decided  16.72  (floor  13.8 votes)
+  share 0.40: decided  16.62  (floor  15.9 votes)
+  share 0.45: decided  16.51  (floor  17.9 votes)
+  share 0.50: decided  16.39  (floor  20.2 votes)
+  share 0.55: decided  16.27  (floor  22.0 votes)
+  share 0.60: decided  16.13  (floor  24.1 votes)
+  share 0.65: decided  15.98  (floor  26.1 votes)
+  share 0.70: decided  15.80  (floor  28.1 votes)
+  share 0.75: decided  15.59  (floor  30.3 votes)
+  share 0.80: decided  15.34  (floor  32.3 votes)
+  share 0.85: decided  15.06  (floor  34.3 votes)
+  share 0.90: decided  14.67  (floor  36.3 votes)
+  share 0.95: decided  14.09  (floor  38.5 votes)
+  share 1.00: decided  12.84  (floor  40.9 votes)
+
+20 proposals, 600 votes, even attention, our rule at each level (simulation, 20000 draws):
+  level 0.98: decided   3.30  wrong  0.000
+  level 0.95: decided   7.46  wrong  0.000
+  level 0.90: decided  12.19  wrong  0.001
+  level 0.80: decided  18.34  wrong  0.138
+  level 0.70: decided  19.99  wrong  0.620
+
+Rules at our rule's attention (votes, wrong %):
+  audit 99%              random order:  40.04  0.0168  one side more eager:  38.90  0.5751  supporters twice as eager:  37.89  1.2798
+  random-sample 99.97%   random order:  39.32  0.0200  one side more eager:  38.19  0.7290  supporters twice as eager:  37.13  1.6161
+  curve r=0.3            random order:  35.01  0.0846  one side more eager:  33.85  1.3980  supporters twice as eager:  32.67  3.2923
+  ours c=10 90%          random order:  39.84  0.3088  one side more eager:  38.96  2.0122  supporters twice as eager:  38.23  3.6943
+  frontier at the votes of curve r=0.3: 0.0811% wrong
+
+Community of 400, random order: ours c=10 90% 159.3 votes, 0.0645% wrong; random-sample rule at alpha=1e-10 154.3 votes
