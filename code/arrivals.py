@@ -53,6 +53,7 @@ __all__ = [
     "tipping_votes",
     "score",
     "score_two",
+    "score_error_bound",
     "lead_required_same",
     "lead_required_any",
     "burst_pvalue",
@@ -61,8 +62,8 @@ __all__ = [
 
 PRIOR_SHAPE = 0.0   # a: scale-invariant prior on Lambda
 PRIOR_RATE = 0.0    # b
-SIDE_SHAPE = 0.5    # two processes: Jeffreys prior on each side's own scale
-MAX_MIXTURE = 60    # quantile points used when averaging over past-vote shares
+SIDE_SHAPE = 0.5    # a_s, two processes: Gamma(1/2, 0) (Jeffreys) prior on each side's own scale
+MAX_MIXTURE = 60    # one curve: past-vote shares are represented by this many quantile points
 _EPS = 1e-9         # guards integer comparisons against floating-point error
 _TAIL = 1e-8        # forecast mass ignored in the upper tail
 
@@ -171,17 +172,23 @@ def _betabinom_cdf(x: np.ndarray, k: np.ndarray, a, b) -> np.ndarray:
 
 
 def credibility_tempered(yes: float, no: float, g, eta=1.0, tau: float = 0.5,
-                         shape: float = PRIOR_SHAPE, rate: float = PRIOR_RATE) -> float:
+                         shape: float = PRIOR_SHAPE, rate: float = PRIOR_RATE,
+                         forecast=None) -> float:
     """Part 1's belief family averaged over the arrival forecast.
 
     Late yes votes S | K ~ BetaBinomial(K, 1 + eta Y, 1 + eta Z) and K is the
     forecast of votes to come.  ``eta`` is a number or a function of K
     (eta = 1 is random arrival, ``lambda k: c / k`` is the 2018 formula).
+    ``forecast`` replaces the pace-based forecast by a given one, a pair
+    (ks, pmf) with ks = 0, 1, ..., k_max; ``g`` is then ignored.
     Returns the probability that the side now ahead (yes iff its share
     exceeds tau) is still ahead at the deadline.
     """
     n = yes + no
-    ks, pk = _forecast_grid(n, g, shape, rate)
+    if forecast is None:
+        ks, pk = _forecast_grid(n, g, shape, rate)
+    else:
+        ks, pk = np.asarray(forecast[0], dtype=int), np.asarray(forecast[1], dtype=float)
     thr = np.floor(tau * (n + ks) - yes + _EPS)          # yes wins iff S > thr
     if callable(eta):
         e = np.array([eta(k) if k > 0 else 1.0 for k in ks], dtype=float)
@@ -194,12 +201,13 @@ def credibility_tempered(yes: float, no: float, g, eta=1.0, tau: float = 0.5,
 
 
 def credibility_same(yes: float, no: float, g, tau: float = 0.5,
-                     shape: float = PRIOR_SHAPE, rate: float = PRIOR_RATE) -> float:
+                     shape: float = PRIOR_SHAPE, rate: float = PRIOR_RATE,
+                     forecast=None) -> float:
     """Credibility when late voters are like early voters (random arrival).
 
     Exact Bayes under the model with a uniform prior on the yes rate.
     """
-    return credibility_tempered(yes, no, g, 1.0, tau, shape, rate)
+    return credibility_tempered(yes, no, g, 1.0, tau, shape, rate, forecast)
 
 
 def tipping_votes(yes: float, no: float, gap: float | None = None, tau: float = 0.5) -> float:
@@ -266,7 +274,10 @@ def credibility_two(yes: float, no: float, g_yes, g_no, tau: float = 0.5,
     scale and a Beta(a/2, a/2) prior on the yes rate.
 
     Arrays of equal length are read as pairs of shares, one pair per past
-    vote, and the result is averaged over the pairs.
+    vote.  The result is averaged over every pair with the weights the model
+    implies: the marginal likelihood of the tally given a pair is proportional
+    to (g_yes g_no)^(-side_shape), so the weights are equal only for
+    side_shape = 0.
     """
     gy = np.atleast_1d(np.asarray(g_yes, dtype=float))
     gz = np.atleast_1d(np.asarray(g_no, dtype=float))
@@ -276,9 +287,9 @@ def credibility_two(yes: float, no: float, g_yes, g_no, tau: float = 0.5,
     gy, gz = gy[ok], gz[ok]
     if len(gy) == 0 or np.any(gy > 1) or np.any(gz > 1):
         raise ValueError("shares must be in (0, 1]")
-    if len(gy) > MAX_MIXTURE:
-        idx = np.argsort(gy / gz)[np.linspace(0, len(gy) - 1, MAX_MIXTURE).round().astype(int)]
-        gy, gz = gy[idx], gz[idx]
+    logw = -side_shape * (np.log(gy) + np.log(gz))
+    w = np.exp(logw - logw.max())
+    w /= w.sum()
     yes_leads = _margin(yes, no, tau) > 0
     gy = np.minimum(gy, 1.0 - 1e-12)          # a finished curve leaves no votes to come
     gz = np.minimum(gz, 1.0 - 1e-12)
@@ -289,7 +300,7 @@ def credibility_two(yes: float, no: float, g_yes, g_no, tau: float = 0.5,
     pmf_yes = stats.nbinom.pmf(a[:, None], yes + side_shape, gy[None, :])
     cdf_no = stats.nbinom.cdf(b_max[:, None], no + side_shape, gz[None, :])
     p_yes = (pmf_yes * cdf_no).sum(axis=0) / pmf_yes.sum(axis=0)
-    return float(np.mean(p_yes if yes_leads else 1.0 - p_yes))
+    return float((p_yes if yes_leads else 1.0 - p_yes) @ w)
 
 
 # ---------------------------------------------------------------------------
@@ -325,6 +336,22 @@ def score_two(yes: float, no: float, g_yes: float, g_no: float, tau: float = 0.5
     if var == 0.0:
         return math.copysign(math.inf, mean)
     return mean / math.sqrt(var)
+
+
+def score_error_bound(n: int, g: float, tau: float = 0.5, shape: float = PRIOR_SHAPE) -> float:
+    """Upper bound on |credibility of acceptance - Phi(signed score)| for every
+    tally of n votes under random arrival (prior rate 0).
+
+    The constant of the paper's theorem "the clock replaces turnout" over
+    sqrt(n): a Berry-Esseen term, two terms for the centring and scaling of
+    the score, and one for the prior shape.  It is valid, not sharp.
+    """
+    lo, hi = min(tau, 1.0 - tau), max(tau, 1.0 - tau)
+    r = hi / lo
+    kappa = ((9.0 - 9.0 * g + g * g) / (1.0 - g)) ** 0.75
+    c = (0.8 * r * kappa + abs(1.0 - 2.0 * tau) * math.sqrt(1.0 - g) / (math.sqrt(2.0 * math.pi) * lo)
+         + r * r / 4.0 + abs(shape - 2.0) / math.sqrt(2.0))
+    return c / math.sqrt(n)
 
 
 def lead_required_same(n: float, g: float, z: float) -> float:

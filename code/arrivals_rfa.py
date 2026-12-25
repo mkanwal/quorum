@@ -9,7 +9,9 @@ the tables as CSV files to output_dir (default: current directory).
 Design
 ------
 * A candidacy is a (candidate, year, result) group of support/oppose votes
-  with parsed timestamps; neutral votes are dropped.
+  with a readable timestamp; neutral votes are dropped.  Records with no
+  date, or a date in neither of the two formats the data use, are dropped
+  and counted (see the first lines of the output).
 * Deadline D = 7 days after the first vote (the nominal RfA term).  Only
   candidacies that ran the full term are kept: at least 20 votes in the 7
   days and a last vote 6 to 10 days after the first.  Votes after day 7 are
@@ -18,6 +20,9 @@ Design
   test is run on candidacies from 2008 or later.
 * Truth for a call is the side of the threshold tau on which the 7-day tally
   falls (not the bureaucrats' decision).
+* The full-term filter looks at the whole candidacy, so it uses information
+  a live rule would not have: candidacies withdrawn or closed early are
+  not in the replay.
 """
 
 from __future__ import annotations
@@ -37,6 +42,9 @@ DEADLINE = 7.0
 CHECKPOINTS = np.array([0.5, 1, 2, 3, 4, 5, 6], dtype=float)
 CALL_DAYS = np.array([1, 2, 3, 4, 5, 6], dtype=float)
 LEVEL = 0.9
+# Gap-bound rule: the bound is this percentile of past gaps and the forecast
+# must clear the same level, so that the two error terms add up to 1 - LEVEL.
+GAP_LEVEL = 1 - (1 - LEVEL) / 2
 
 
 def load(path: str) -> list[dict]:
@@ -57,18 +65,26 @@ def load(path: str) -> list[dict]:
     rfa = pd.DataFrame(rows)
     for c in ("VOT", "RES", "YEA"):
         rfa[c] = rfa[c].astype(int)
-    rfa["t"] = pd.to_datetime(rfa.DAT.str.strip(), format="%H:%M, %d %B %Y", errors="coerce")
+    dat = rfa.DAT.fillna("").str.strip()
+    rfa["t"] = pd.to_datetime(dat, format="%H:%M, %d %B %Y", errors="coerce")
+    short = pd.to_datetime(dat, format="%H:%M, %d %b %Y", errors="coerce")     # "4 Mar 2005", common before 2006
+    rfa["t"] = rfa.t.fillna(short)
     rfa["eid"] = rfa.TGT + "|" + rfa.YEA.astype(str) + "|" + rfa.RES.astype(str)
-    print(f"vote records {len(rfa)} | with a parsed timestamp {int(rfa.t.notna().sum())}")
+    n_empty = int((dat == "").sum())
+    print(f"vote records {len(rfa)} | no date {n_empty} | date not readable {int(rfa.t.isna().sum()) - n_empty} | "
+          f"with a timestamp {int(rfa.t.notna().sum())} ({rfa.t.notna().mean():.3f})")
+    votes = rfa[rfa.VOT != 0]
+    untimed = votes[votes.t.isna()].groupby("eid").size()
     out = []
-    for eid, d in rfa[rfa.t.notna() & (rfa.VOT != 0)].groupby("eid"):
+    for eid, d in votes[votes.t.notna()].groupby("eid"):
         d = d.sort_values("t", kind="stable")
         days = (d.t - d.t.iloc[0]).dt.total_seconds().to_numpy() / 86400
         keep = days <= DEADLINE
         if keep.sum() < 20 or not 6.0 <= days[-1] <= 10.0:
             continue
         out.append(dict(eid=eid, year=int(d.YEA.iloc[0]), days=days[keep],
-                        yes=(d.VOT.to_numpy()[keep] == 1)))
+                        yes=(d.VOT.to_numpy()[keep] == 1),
+                        timed=len(d), untimed=int(untimed.get(eid, 0))))
     return out
 
 
@@ -92,43 +108,26 @@ def gap_against_leader(e: dict, day: float, tau: float):
     return (early - late) if early > tau else (late - early)
 
 
-def calibration(train: list[dict], test: list[dict], curve, outdir: str, tau: float = 0.7) -> None:
+def calibration(R: pd.DataFrame, outdir: str, tau: float = 0.7) -> None:
     """[5] Is the stated credibility right?  Credibility of the current leader
     against how often that leader held at the deadline, one curve against two."""
-    bins = [0.5, 0.7, 0.9, 0.99, 1.0000001]
-    rows = []
-    for t in (1.0, 2.0, 3.0):
-        sh = curve.shares(t)
-        py, pz = side_pairs(train, t)
-        for e in test:
-            m = e["days"] <= t
-            y = int(e["yes"][m].sum())
-            z = int(m.sum() - y)
-            if y + z == 0:
-                continue
-            held = ((1 - tau) * y - tau * z > 0) == (e["yes"].mean() > tau)
-            rows.append(dict(day=t, held=held, one=ar.credibility_same(y, z, sh, tau),
-                             two=ar.credibility_two(y, z, py, pz, tau)))
-    R = pd.DataFrame(rows)
+    bins = [0.0, 0.5, 0.7, 0.9, 0.99, 1.0000001]
+    R = R[R.tau == tau]
     out = []
     for rule in ("one", "two"):
-        for t, d in R.groupby("day"):
+        for t, d in R[R.day <= 3].groupby("day"):
             # below one half the model expects the current leader to lose
-            for lo, hi in zip([0.0] + bins[:-1], bins):
+            for lo, hi in zip(bins[:-1], bins[1:]):
                 b = d[(d[rule] >= lo) & (d[rule] < hi)]
                 if len(b):
+                    ci = stats.binomtest(int(b.held.sum()), len(b)).proportion_ci(method="wilson")
                     out.append(dict(rule=rule, day=t, bin=f"{lo:.2f}-{min(hi, 1):.2f}", n=len(b),
-                                    stated=b[rule].mean(), held=b.held.mean()))
+                                    stated=b[rule].mean(), held=b.held.mean(), lo95=ci.low, hi95=ci.high))
     tab = pd.DataFrame(out)
     print(f"\n[5] Stated credibility of the current leader against how often it held, tau = {tau}")
     print(tab.round(3).to_string(index=False))
-    pooled = tab.assign(w=tab.n).groupby(["rule", "bin"]).apply(
-        lambda d: pd.Series(dict(n=d.n.sum(), stated=(d.stated * d.n).sum() / d.n.sum(), held=(d.held * d.n).sum() / d.n.sum())),
-        include_groups=False)
-    print("pooled over days 1 to 3:")
-    print(pooled.round(3).to_string())
     tab.to_csv(os.path.join(outdir, "rfa_calibration.csv"), index=False)
-    R.to_csv(os.path.join(outdir, "rfa_credibilities.csv"), index=False)
+    R[["day", "held", "one", "two"]].to_csv(os.path.join(outdir, "rfa_credibilities.csv"), index=False)
 
 
 def main(path: str, outdir: str = ".") -> None:
@@ -137,6 +136,9 @@ def main(path: str, outdir: str = ".") -> None:
     train = [e for e in E if e["year"] <= 2007]
     test = [e for e in E if e["year"] >= 2008]
     print(f"full-term candidacies {len(E)} | train (<=2007) {len(train)} | test (>=2008) {len(test)}")
+    for lab, sub in (("all kept", E), ("train", train), ("test", test)):
+        u, k = sum(e["untimed"] for e in sub), sum(e["timed"] for e in sub)
+        print(f"support/oppose records without a timestamp in {lab} candidacies: {u} of {u + k} ({u / (u + k):.4f})")
 
     # ---- 1. arrival curve --------------------------------------------------
     curve = ar.ArrivalCurve(DEADLINE).fit([e["days"] for e in train])
@@ -246,42 +248,55 @@ def main(path: str, outdir: str = ".") -> None:
     tab.to_csv(os.path.join(outdir, "rfa_gap.csv"), index=False)
 
     # ---- 4. early calls ----------------------------------------------------
-    rows = []
+    recs = []
     for tau in (0.5, 0.7):
         truth = np.array([e["yes"].mean() > tau for e in test])
-        print(f"\n[4] Calls at {LEVEL:.0%} credibility, tau = {tau}; {len(test)} test candidacies, {truth.mean():.3f} pass at the deadline")
         for t in CALL_DAYS:
             g, sh = float(curve(t)), curve.shares(t)
             py, pz = side_pairs(train, t)
-            gb = float(np.percentile([x for x in (gap_against_leader(e, t, tau) for e in train) if x is not None], 90))
-            rec = {k: [] for k in ("one", "two", "gap90", "any", "fixed_average")}
-            for e, tr in zip(test, truth):
+            gb = float(np.percentile([x for x in (gap_against_leader(e, t, tau) for e in train) if x is not None],
+                                     100 * GAP_LEVEL))
+            # votes to come forecast from the past mean total alone, whatever the pace of this vote
+            ks = np.arange(int(stats.poisson.ppf(1 - 1e-9, lbar * (1 - g))) + 2)
+            past = (ks, stats.poisson.pmf(ks, lbar * (1 - g)))
+            for i, (e, tr) in enumerate(zip(test, truth)):
                 m = e["days"] <= t
                 y = int(e["yes"][m].sum())
                 z = int(m.sum() - y)
                 if y + z == 0:
                     continue
-                ok = ((1 - tau) * y - tau * z > 0) == tr
-                rec["one"].append((ar.credibility_same(y, z, sh, tau) >= LEVEL, ok))
-                rec["two"].append((ar.credibility_two(y, z, py, pz, tau) >= LEVEL, ok))
-                rec["gap90"].append((ar.credibility_gap(y, z, sh, gb, tau) >= LEVEL, ok))
-                rec["any"].append((ar.credibility_any(y, z, sh, tau) >= LEVEL, ok))
-                gfix = (y + z) / (y + z + max(lbar * (1 - g), 1e-9))   # votes to come fixed at the past average
-                rec["fixed_average"].append((ar.credibility_same(y, z, gfix, tau) >= LEVEL, ok))
-            for k, v in rec.items():
-                v = np.array(v)
-                called = v[:, 0].astype(bool)
-                wrong = int((~v[called, 1].astype(bool)).sum())
-                rows.append(dict(tau=tau, day=t, rule=k, gap_bound=gb, n=len(v), calls=int(called.sum()),
-                                 called=called.mean(), wrong=wrong, wrong_rate=wrong / max(1, called.sum())))
-        tab = pd.DataFrame([r for r in rows if r["tau"] == tau])
+                recs.append(dict(tau=tau, day=t, candidacy=i, yes=y, no=z, gap_bound=gb, n_pairs=len(py),
+                                 held=((1 - tau) * y - tau * z > 0) == tr,
+                                 one=ar.credibility_same(y, z, sh, tau),
+                                 two=ar.credibility_two(y, z, py, pz, tau),
+                                 gap=ar.credibility_gap(y, z, sh, gb, tau),
+                                 any=ar.credibility_any(y, z, sh, tau),
+                                 past_mean=ar.credibility_same(y, z, None, tau, forecast=past)))
+    R = pd.DataFrame(recs)
+    R.to_csv(os.path.join(outdir, "rfa_call_credibilities.csv"), index=False)
+    levels = dict(one=LEVEL, two=LEVEL, gap=GAP_LEVEL, any=LEVEL, past_mean=LEVEL)
+    rows = []
+    for (tau, t), d in R.groupby(["tau", "day"]):
+        for k, lev in levels.items():
+            called = d[k] >= lev
+            wrong = int((called & ~d.held).sum())
+            rows.append(dict(tau=tau, day=t, rule=k, level=lev, gap_bound=d.gap_bound.iloc[0], n=len(d),
+                             calls=int(called.sum()), called=called.mean(), wrong=wrong,
+                             wrong_rate=wrong / max(1, called.sum())))
+    calls = pd.DataFrame(rows)
+    for tau in (0.5, 0.7):
+        tab = calls[calls.tau == tau]
+        passed = np.mean([e["yes"].mean() > tau for e in test])
+        print(f"\n[4] Calls at {LEVEL:.0%} credibility, tau = {tau}; {len(test)} test candidacies, {passed:.3f} pass at the deadline")
+        print(f"(gap rule: bound at the {100 * GAP_LEVEL:.0f}th percentile of past gaps, forecast level {GAP_LEVEL})")
         print(tab.pivot(index="day", columns="rule", values="called").round(3).to_string())
         print("wrong calls / calls:")
         print(tab.assign(w=tab.wrong.astype(str) + "/" + tab.calls.astype(str)).pivot(index="day", columns="rule", values="w").to_string())
-        print("gap bound (90th percentile, training years):", tab.drop_duplicates("day").set_index("day").gap_bound.round(3).to_dict())
-    pd.DataFrame(rows).to_csv(os.path.join(outdir, "rfa_early_calls.csv"), index=False)
+        print("gap bound (training years):", tab.drop_duplicates("day").set_index("day").gap_bound.round(3).to_dict())
+        print("pairs of side curves averaged over:", R[R.tau == tau].drop_duplicates("day").set_index("day").n_pairs.to_dict())
+    calls.to_csv(os.path.join(outdir, "rfa_early_calls.csv"), index=False)
 
-    calibration(train, test, curve, outdir)
+    calibration(R, outdir)
 
 
 if __name__ == "__main__":
