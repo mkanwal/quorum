@@ -1,0 +1,44 @@
+== Draft example (members M1..M5; M1 and M3 voted) ==
+  trust 1.0: M2 guess d = 0.7417, coverage s = 0.9444, score scale at theta = 1/2: +0.5389
+  trust 1.0: M4 guess d = 0.4167, coverage s = 0.7778, score scale at theta = 1/2: +0.0556
+  trust 1.0: M5 guess d = 0.0000, coverage s = 0.0000, score scale at theta = 1/2: +0.0000
+  trust 1.0: delegated weight of M1, M3 = [1.1667 0.5556], covered G = 1.7222
+  trust 0.7: M2 guess d = 0.4847, coverage s = 0.6036, score scale at theta = 1/2: +0.3658
+  trust 0.7: M4 guess d = 0.2197, coverage s = 0.4490, score scale at theta = 1/2: -0.0096
+  trust 0.7: M5 guess d = 0.0000, coverage s = 0.0000, score scale at theta = 1/2: +0.0000
+  trust 0.7: delegated weight of M1, M3 = [0.7066 0.346 ], covered G = 1.0526
+  cycle example, full trust: coverage = [0.  0.7 0. ] guess = [0.  0.7 0. ]
+== Mean and variance given theta, one hop (formula against simulation) ==
+  shared = 0.0: mean 44.200 (sim 44.196), variance 13.59 (sim 13.64)
+  shared = 0.5: mean 44.200 (sim 44.196), variance 107.08 (sim 107.06)
+  silent delegate with 30 followers: mean 10.850 (sim 10.843), variance 86.50 (sim 86.54), without delegation 7.05
+== Example: N = 1000, c = 10, tally 120 yes to 80 no, level 0.9 ==
+  no delegation: paper rule 0.6230, this code exact 0.6230, normal 0.6230
+  common belief theta: mean 0.5500, sd 0.2225
+  40% of non-voters delegate, trust 0.5: covered G = 160 of 800, predicted full result 0.5680, sd from common belief 0.1424, credibility exact 0.6665, normal 0.6665
+  40% of non-voters delegate, trust 0.8: covered G = 256 of 800, predicted full result 0.5728, sd from common belief 0.1210, credibility exact 0.7035, normal 0.7035
+  80% of non-voters delegate, trust 0.8: covered G = 512 of 800, predicted full result 0.5856, sd from common belief 0.0641, credibility exact 0.8856, normal 0.8856
+  trust 0.5, 32 delegates of 10 followers (19 yes, 13 no), shared deviation 0.0: credibility 0.6635, sd of full result 0.1431
+  trust 0.5, 32 delegates of 10 followers (19 yes, 13 no), shared deviation 0.5: credibility 0.6637, sd of full result 0.1434
+  trust 0.5, 32 delegates of 10 followers (19 yes, 13 no), shared deviation 1.0: credibility 0.6635, sd of full result 0.1438
+  trust 0.5, 5 delegates of 64 followers (3 yes, 2 no), shared deviation 0.0: credibility 0.6655, sd of full result 0.1431
+  trust 0.5, 5 delegates of 64 followers (3 yes, 2 no), shared deviation 0.5: credibility 0.6660, sd of full result 0.1456
+  trust 0.5, 5 delegates of 64 followers (3 yes, 2 no), shared deviation 1.0: credibility 0.6643, sd of full result 0.1481
+  trust 0.8, 64 delegates of 10 followers (38 yes, 26 no), shared deviation 0.0: credibility 0.8749, sd of full result 0.0648
+  trust 0.8, 64 delegates of 10 followers (38 yes, 26 no), shared deviation 0.5: credibility 0.8727, sd of full result 0.0659
+  trust 0.8, 64 delegates of 10 followers (38 yes, 26 no), shared deviation 1.0: credibility 0.8723, sd of full result 0.0669
+  trust 0.8, 5 delegates of 128 followers (3 yes, 2 no), shared deviation 0.0: credibility 0.8845, sd of full result 0.0648
+  trust 0.8, 5 delegates of 128 followers (3 yes, 2 no), shared deviation 0.5: credibility 0.8710, sd of full result 0.0783
+  trust 0.8, 5 delegates of 128 followers (3 yes, 2 no), shared deviation 1.0: credibility 0.8498, sd of full result 0.0894
+== Trust from past agreement (30 past votes in person, 2000 members) ==
+  true trust 0.0: raw agreement rate 0.560, by chance 0.560, chance-corrected -0.000, posterior mean trust 0.134 (no history: 0.250)
+  true trust 0.6: raw agreement rate 0.826, by chance 0.560, chance-corrected 0.603, posterior mean trust 0.468 (no history: 0.250)
+== Watching the tally after every vote: N = 100, c = 10.0, level 0.9, 1000 communities each ==
+  true trust 0.6, rule trust 0.0: mean votes at the call  46.3, wrong calls 4 of 1000 (0.004, s.e. 0.002)
+  true trust 0.6, rule trust 0.3: mean votes at the call  39.7, wrong calls 6 of 1000 (0.006, s.e. 0.002)
+  true trust 0.6, rule trust 0.6: mean votes at the call  31.1, wrong calls 17 of 1000 (0.017, s.e. 0.004)
+  true trust 0.6, rule trust 0.95: mean votes at the call  22.2, wrong calls 62 of 1000 (0.062, s.e. 0.008)
+  true trust 0.0, rule trust 0.0: mean votes at the call  66.0, wrong calls 4 of 1000 (0.004, s.e. 0.002)
+  true trust 0.0, rule trust 0.3: mean votes at the call  59.6, wrong calls 18 of 1000 (0.018, s.e. 0.004)
+  true trust 0.0, rule trust 0.6: mean votes at the call  46.4, wrong calls 96 of 1000 (0.096, s.e. 0.009)
+  true trust 0.0, rule trust 0.95: mean votes at the call  28.5, wrong calls 266 of 1000 (0.266, s.e. 0.014)

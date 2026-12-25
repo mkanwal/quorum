@@ -1,0 +1,522 @@
+\documentclass[11pt]{article}
+
+% Model note for a second paper on delegation. Same preamble, macros and theorem names as
+% paper/statistical-quorum-working-paper.tex, so that text can move between the two.
+% Numbers come from delegation/delegation.py (numpy and scipy, about four minutes).
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\xbar}{\bar{x}}
+\newcommand{\xU}{\bar{x}_{U}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+\title{Delegation as a Prediction of How Non-Voters Would Vote\\[4pt]
+\large A model note for a second paper on statistical quorum}
+\author{}
+\date{Draft of 25 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\paragraph{What this note is.} The working paper \emph{Statistical Quorum} decides from a
+partial vote whether the whole community would agree, and it treats every member who has
+not voted in the same way: through one common belief about non-voters. Delegation says
+more about some of them. This note sets out a model in which a delegate's vote is a
+\emph{prediction} of how the delegating member would have voted, in the notation of the
+working paper, starting from the 2018 draft \texttt{delegation.tex}. It states what
+follows directly, checks it numerically, and lists what a second paper would have to
+prove. It is a foundation to react to, not a finished section.
+
+\paragraph{What is decided and what is proposed.} Two points were decided by Max on
+25~December 2026: a delegate's vote is a best guess of how the member would have voted,
+which the member can override by voting; and members choose their own delegation weights.
+Everything else here is a proposal: that the member remains a non-voter, the form of the
+trust parameter, and the use of past agreement to set it, which Max called another piece
+that could be added.
+
+\section{Setting}\label{sec:setting}
+
+We keep the notation of the working paper. There are $N$ members; a vote is
+$x_i\in[0,1]$; the full result is $\mu=\frac1N\sum_i x_i$ and the proposal passes in full
+if $\mu>\tau$. At some moment the set $V$ of $n$ members has voted in person and the set
+$U$ of the other $K=N-n$ has not; $f=n/N$, $Y=\sum_{i\in V}x_i$, $Z=n-Y$ and $\xbar=Y/n$.
+The working paper's rule holds one \emph{common belief} about non-voters: a yes rate
+$\theta\sim\Beta(1+wY,\,1+wZ)$ with $w=c/N$, and $S\sim\Bin(K,\theta)$ outstanding yes
+votes.
+
+Delegation adds two objects.
+\begin{itemize}[leftmargin=*]
+\item \emph{Delegation weights}, chosen by the members. Member $i$ places weight
+  $r_{ij}\ge0$ on member $j$, with $r_{ii}=0$ and $r_i=\sum_j r_{ij}\le1$. These are the
+  ratios $r_{i,j}$ of the 2018 draft. A member with $r_i=0$ does not delegate. Write $R$
+  for the matrix of weights, and $R_{UV}$, $R_{UU}$ for its blocks from non-voters to
+  voters and from non-voters to non-voters.
+\item \emph{Trust} $\gamma_i\in[0,1]$: how far the guess made from member $i$'s delegates
+  is believed. $\Gamma$ is the diagonal matrix of the $\gamma_i$, $i\in U$.
+  Section~\ref{sec:trust} discusses where it comes from.
+\end{itemize}
+
+A member who votes in person is in $V$, and that member's own delegations play no part.
+A member who has not voted is in $U$, whatever the delegates have done: nothing is added
+to the tally on the member's behalf.
+
+\begin{definition}[Delegation belief]\label{def:belief}
+Given the common yes rate $\theta$, each non-voter $i$ independently does one of two
+things. With probability $\gamma_i r_{ij}$ the member votes as member $j$ does,
+$x_i=x_j$, where $x_j$ is the vote cast if $j\in V$ and $j$'s own, still unknown, vote if
+$j\in U$. With the remaining probability $1-\gamma_i r_i$ the member's vote is a draw from
+the common belief, with mean $\theta$; for yes/no votes, yes with probability $\theta$.
+\end{definition}
+
+So $\gamma_i=0$ returns member $i$ to the common belief, and $\gamma_i=1$ with $r_i=1$
+says the member always votes as one of the delegates does. Following the chain of
+delegations from a non-voter, it ends either at a member who voted or at a draw from the
+common belief. We assume in the statements below that there is no cycle of delegations
+among non-voters; Remark~\ref{rem:cycles} covers cycles.
+
+\section{Predictions}\label{sec:prediction}
+
+Let $A=\sum_{k\ge0}(\Gamma R_{UU})^{k}\,\Gamma R_{UV}$. Its entry $a_{ij}$ is the
+probability that the chain of non-voter $i$ ends at voter $j$. For each non-voter $i$
+define the \emph{guess} $d_i=\sum_{j\in V}a_{ij}x_j$ and the \emph{coverage}
+$s_i=\sum_{j\in V}a_{ij}\in[0,1]$. For each voter $j$ define the \emph{delegated weight}
+$g_j=\sum_{i\in U}a_{ij}$, the expected number of non-voters who vote as $j$ did. Let
+\[
+  G=\sum_{j\in V}g_j=\sum_{i\in U}s_i,\qquad D=\sum_{j\in V}g_jx_j=\sum_{i\in U}d_i ,
+\]
+the \emph{covered} number of non-voters and the yes votes predicted among them.
+
+\begin{proposition}[Prediction]\label{prop:prediction}
+Under Definition~\ref{def:belief}, $\E[x_i\mid\theta]=d_i+(1-s_i)\,\theta$ for every
+non-voter $i$, and the expected full count is
+\[
+  \E[N\mu\mid\theta]=\sum_{j\in V}(1+g_j)\,x_j+(K-G)\,\theta .
+\]
+\end{proposition}
+\begin{proof}
+Write $p_i=\E[x_i\mid\theta]$. Conditioning on what member $i$ does,
+$p_i=\sum_{j\in V}\gamma_ir_{ij}x_j+\sum_{k\in U}\gamma_ir_{ik}p_k+(1-\gamma_ir_i)\theta$.
+Without cycles $\Gamma R_{UU}$ is nilpotent, so $I-\Gamma R_{UU}$ is invertible with
+inverse $\sum_k(\Gamma R_{UU})^k$ and the system has the unique solution
+$p=Ax_V+(I-\Gamma R_{UU})^{-1}(\mathbf 1-\Gamma R_{UV}\mathbf 1-\Gamma R_{UU}\mathbf 1)\,\theta$.
+Since $(I-\Gamma R_{UU})\mathbf 1=\mathbf 1-\Gamma R_{UU}\mathbf 1$, the coefficient of
+$\theta$ is $\mathbf 1-A\mathbf 1$, whose $i$th entry is $1-s_i$. Summing $p_i$ over $U$
+and adding $Y$ gives the count.
+\end{proof}
+
+Delegation therefore does two things to the prediction. The voters' votes are counted
+with weights $1+g_j$ in place of $1$, and the number of members about whom only the
+common belief speaks falls from $K$ to $K-G$. Three special cases:
+\begin{itemize}[leftmargin=*]
+\item \emph{No delegation, or no trust} ($R=0$ or $\Gamma=0$): $G=0$ and the working
+  paper's rule is recovered exactly. The current theory is the special case.
+\item \emph{Full trust and full coverage} ($\gamma_i=1$, $s_i=1$ for all $i\in U$):
+  $K-G=0$ and the predicted result is the delegated tally $\frac1N\sum_{j\in V}(1+g_j)x_j$
+  with certainty. This is binding delegation, as in liquid democracy with split
+  delegations.
+\item \emph{The 2018 draft} is the case of full trust in which the uncovered part of a
+  member's vote is not sent to the common belief (Section~\ref{sec:draft}).
+\end{itemize}
+
+\begin{example}[The network of the 2018 draft]\label{ex:draft}
+In the draft, $M_2$ delegates to $M_1$ and $M_4$ with weights $0.75$ and $0.25$; $M_3$ to
+$M_4$ with weight $1$; $M_4$ to $M_2$, $M_3$ and $M_5$ with weights $0.4$, $0.4$ and
+$0.2$; $M_1$ and $M_5$ do not delegate. $M_1$ and $M_3$ vote with scores $0.7$ and $-0.4$
+on $[-1,1]$, that is $x_1=0.85$ and $x_3=0.30$. With full trust the predictions are
+$p_2=0.742+0.056\,\theta$ and $p_4=0.417+0.222\,\theta$, with coverages $s_2=0.944$ and
+$s_4=0.778$, and $p_5=\theta$. The delegated weights are $g_1=1.17$ and $g_3=0.56$, so
+$G=1.72$ of the three non-voters are covered. With trust $0.7$ the coverages fall to
+$0.604$ and $0.449$ and $G=1.05$.
+\end{example}
+
+\begin{remark}[Cycles]\label{rem:cycles}
+The series defining $A$ converges for any weights and any trust, because its entries are
+absorption probabilities, so $d_i$, $s_i$ and $g_j$ are always defined and no step that
+removes cycles is needed. Members on a closed cycle in which nobody votes get coverage
+$0$ and fall back on the common belief: in the draft's singular example ($M_1$ and $M_3$
+delegate to each other, $M_2$ puts $0.3$ on $M_3$ and $0.7$ on $M_4$, only $M_4$ votes)
+the coverages are $0$, $0.7$ and $0$. If every $\gamma_i<1$ the matrix
+$I-\Gamma R_{UU}$ is invertible. What a cycle leaves open is the joint law of the votes
+on it, which Definition~\ref{def:belief} does not fix; a convention is needed (for
+example, one common draw for the cycle).
+\end{remark}
+
+\section{The two perspectives with delegation}\label{sec:two}
+
+The working paper rests on the identity $\mu=\xbar-(1-f)\delta$, where $\delta$ is the gap
+between voters and non-voters. The same accounting holds for any prediction of the
+non-voters.
+
+\begin{lemma}[Accounting identity with predictions]\label{lem:identity}
+Let $p_i\in[0,1]$, $i\in U$, be any predictions of the non-voters' votes. Put
+$\hat\mu=\frac1N\bigl(Y+\sum_{i\in U}p_i\bigr)$, the predicted full result, and
+$\delta_p=\frac1K\sum_{i\in U}(p_i-x_i)$, the mean error of the predictions. Then
+$\mu=\hat\mu-(1-f)\,\delta_p$, and the proposal passes in full if and only if
+$\delta_p<\delta_p^{*}=(\hat\mu-\tau)/(1-f)$.
+\end{lemma}
+\begin{proof}
+$N\mu=Y+\sum_{U}x_i=Y+\sum_Up_i-\sum_U(p_i-x_i)=N\hat\mu-K\delta_p$, and $K/N=1-f$.
+\end{proof}
+
+With no delegation the natural prediction is $p_i=\xbar$ for everyone; then
+$\hat\mu=\xbar$, $\delta_p=\delta$, and this is Lemma~1 of the working paper. With
+delegation, $p_i=d_i+(1-s_i)\xbar$ gives
+\[
+  \hat\mu=\xbar+\frac1N\sum_{j\in V}g_j\,(x_j-\xbar):
+\]
+the predicted result moves away from the voters' mean by the delegated weight of each
+voter times how far that voter is from the mean. Both perspectives carry over. The
+first asks how likely acceptance by the whole community is, now using individual
+predictions. The second asks how wrong the delegates' guesses would have to be, on
+average, to overturn the result, and whether that is plausible. The quantity an
+assumption has to bound is no longer the gap between voters and non-voters but the mean
+prediction error $\delta_p$.
+
+\section{Credibility}\label{sec:cred}
+
+\begin{definition}[The rule with delegation]\label{def:rule}
+Let $\theta\sim\Beta(1+wY,\,1+wZ)$ with $w=c/N$, where $Y$ and $Z$ count votes cast in
+person only. Given $\theta$, let the non-voters vote as in Definition~\ref{def:belief},
+and let $S=\sum_{i\in U}x_i$. The credibility of acceptance is
+$C_{\mathrm d}=\Prob(Y+S>\tau N)$, and the vote has a statistical quorum at level
+$1-\alpha$ when $C_{\mathrm d}\ge1-\alpha$ or $C_{\mathrm d}\le\alpha$.
+\end{definition}
+
+A delegate's vote enters twice, in two different roles. As evidence about the members
+nobody speaks for, it is one vote: the law of $\theta$ does not depend on how many members
+delegate to the voter. As a prediction for the members who named the delegate, it counts
+$g_j$ times. This keeps apart the two things that ``the weight of a vote'' could mean.
+
+\begin{proposition}[Where the uncertainty comes from]\label{prop:variance}
+Take yes/no votes and suppose every delegate named by a non-voter has voted
+($R_{UU}=0$). Then, given $\theta$, the outstanding votes are independent with
+$\Prob(x_i=1\mid\theta)=p_i(\theta)=d_i+(1-s_i)\theta$, and
+\[
+  \Var(N\mu)=(K-G)^2\,\Var(\theta)+\E\Bigl[\sum_{i\in U}p_i(\theta)\bigl(1-p_i(\theta)\bigr)\Bigr].
+\]
+Consequently
+$(1-f)\bigl(1-\tfrac GK\bigr)\,\mathrm{sd}(\theta)\le\mathrm{sd}(\mu)\le(1-f)\bigl(1-\tfrac GK\bigr)\,\mathrm{sd}(\theta)+\tfrac{1}{2\sqrt N}$.
+\end{proposition}
+\begin{proof}
+With $R_{UU}=0$ each non-voter copies a known vote or draws from the common belief,
+independently of the others, which gives the first claim. By
+Proposition~\ref{prop:prediction}, $\E[S\mid\theta]=D+(K-G)\theta$, and
+$\Var(S\mid\theta)=\sum_ip_i(1-p_i)\le K/4$. The law of total variance gives the display,
+and the bounds follow from $\sqrt a\le\sqrt{a+b}\le\sqrt a+\sqrt b$ and $K\le N$.
+\end{proof}
+
+Under the working paper's rule the common belief does not sharpen with the size of the
+community: $\mathrm{sd}(\theta)$ depends on the tally only through $c\,f$ and the yes share.
+Proposition~\ref{prop:variance} then says that in a large community delegation acts on
+the uncertainty about the full result through one number, the covered share $G/K$ of the
+non-voters, and multiplies that uncertainty by $1-G/K$.
+
+\begin{example}\label{ex:numbers}
+Take $N=1000$, $c=10$ and a tally of $120$ yes to $80$ no. Without delegation the
+predicted full result is $0.560$, the common belief has $\mathrm{sd}(\theta)=0.22$, and
+the credibility of acceptance is $0.623$. Now let a share of the $800$ non-voters each
+name one delegate who has voted, with the delegates' votes split $60$ to $40$ like the
+tally. The table gives the share of non-voters who delegate and the trust, the covered
+number $G$, the predicted full result, the standard deviation of the full result that
+comes from the common belief, $(1-f)(1-G/K)\,\mathrm{sd}(\theta)$, and the credibility.
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Delegating, trust & Covered $G$ & Predicted result & sd, common belief & Credibility \\
+\midrule
+none            & $0$   & $0.560$ & $0.178$ & $0.623$ \\
+$40\%$, $0.5$   & $160$ & $0.568$ & $0.142$ & $0.667$ \\
+$40\%$, $0.8$   & $256$ & $0.573$ & $0.121$ & $0.704$ \\
+$80\%$, $0.8$   & $512$ & $0.586$ & $0.064$ & $0.886$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The credibilities are exact for Definition~\ref{def:rule} up to a grid for $\theta$; a
+normal approximation agrees to four decimals.
+\end{example}
+
+\section{Members who share a delegate are wrong together}\label{sec:together}
+
+In Proposition~\ref{prop:variance} a delegate's followers deviate from the delegate
+independently of each other, so their errors average out. Two things break this, and
+both grow with the square of the number of followers.
+
+\begin{proposition}[Shared delegates]\label{prop:shared}
+Yes/no votes, common trust $\gamma$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item \emph{Shared deviation.} Suppose every delegating non-voter names one delegate who
+  has voted, delegate $j$ has $m_j$ followers, and the events ``follower votes as the
+  delegate'' have pairwise correlation $\varrho$ among followers of the same delegate.
+  Then
+  \[
+    \Var(S\mid\theta)=\sum_{i\in U}p_i(1-p_i)+\varrho\,\gamma(1-\gamma)\sum_{j\in V}(x_j-\theta)^2\,m_j(m_j-1).
+  \]
+\item \emph{A silent delegate.} Suppose a non-voter $u$ who names no delegate is the
+  only delegate of $m$ other non-voters. The mean of the $m+1$ votes is $(m+1)\theta$,
+  as without delegation, but their variance given $\theta$ is
+  $\theta(1-\theta)\bigl[(1+\gamma m)^2+m(1-\gamma^2)\bigr]$ in place of
+  $\theta(1-\theta)(m+1)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Write $x_i=\xi_i+B_i(x_j-\xi_i)$ with $B_i$ the indicator that $i$ votes as the
+delegate and $\xi_i$ the draw from the common belief. For two followers $i\ne k$ of $j$,
+$\Cov(x_i,x_k)=\Cov(B_i,B_k)\,\E[(x_j-\xi_i)(x_j-\xi_k)]=\varrho\gamma(1-\gamma)(x_j-\theta)^2$,
+and there are $m_j(m_j-1)$ ordered pairs.
+(b) If $k$ of the followers vote as $u$ does, the block's count is $(1+k)\xi_u$ plus
+$m-k$ independent draws, with variance $\theta(1-\theta)[(1+k)^2+m-k]$ and mean
+$(m+1)\theta$ for every $k$. Averaging over $k\sim\Bin(m,\gamma)$ gives
+$(1+\gamma m)^2+\gamma(1-\gamma)m+(1-\gamma)m$.
+\end{proof}
+
+Both formulas agree with simulation (code, \texttt{check\_moments}). Three consequences.
+
+\emph{Concentration is a measurable risk.} The extra variance is governed by
+$\sum_jg_j^2$, so the natural index is $H=\sum_jg_j^2/G^2$, and $1/H$ is the effective
+number of delegates. A few delegates holding most of the delegated weight means the
+guesses do not average out.
+
+\emph{How much it matters depends on coverage.} In Example~\ref{ex:numbers} with $40\%$
+delegating at trust $0.5$, let the $320$ delegating non-voters follow only $5$ delegates
+and deviate fully together ($\varrho=1$): the standard deviation of the full result rises
+only from $0.143$ to $0.148$, because the common belief about the uncovered members
+dominates. With $640$ non-voters delegating at trust $0.8$ to $5$ delegates, the same
+change raises it from $0.065$ to $0.089$ and the credibility falls from $0.885$ to
+$0.850$; spread over $64$ delegates it rises only to $0.067$. The risk from concentration
+appears exactly when delegation is doing most of the work. (Simulated, $200{,}000$ draws.)
+
+\emph{A silent delegate tells whose vote to ask for.} A delegate who has not voted makes
+the result harder to call, not easier, and the variance removed when that delegate votes
+is about $(1+\gamma m)^2\theta(1-\theta)$. If members are to be steered towards
+proposals, the model says to ask the non-voters with the largest delegated weight first.
+This is the link to the attention results of the first paper and to active learning.
+
+\section{Where the weights and the trust come from}\label{sec:trust}
+
+The weights $r_{ij}$ are chosen by the members and say who speaks for them. Trust says
+how far the resulting guess is believed. The simplest choice is one constant $\gamma$ for
+the community, a second parameter beside $c$. The addition is to learn $\gamma_i$ for each
+member from the proposals on which the member voted in person, by comparing the vote with
+the guess the delegates would have given. Members stay in control of who speaks for them;
+the record only says how well that has worked. Four facts shape how to do it.
+
+\begin{enumerate}[leftmargin=*]
+\item \emph{Only the mean of the trust matters.} If $\gamma_i$ is uncertain, independent
+  across members, then under the conditions of Proposition~\ref{prop:variance} everything
+  above holds with $\gamma_i$ replaced by its mean, because $p_i(\theta)$ is linear in
+  $\gamma_i$ and a yes/no vote is determined by its probability. A member with no history
+  simply gets the prior mean, which can be set low.
+\item \emph{Raw agreement overstates trust.} Under Definition~\ref{def:belief} a member
+  with one delegate agrees with the delegate with probability
+  $\gamma_i+(1-\gamma_i)\,q$, where $q$ is the chance that a draw from the common belief
+  lands on the delegate's side. On lopsided proposals $q$ is large for everyone. In a
+  simulation with thirty past votes, a member whose delegate carries no information
+  ($\gamma_i=0$) still agrees with the delegate $56\%$ of the time, and a member with
+  $\gamma_i=0.6$ agrees $83\%$ of the time. Subtracting chance agreement, as in
+  Cohen's kappa, recovers $0.00$ and $0.60$. The likelihood of one past vote is
+  $\gamma_i\,\mathbf 1[\text{agree}]+(1-\gamma_i)\,q'$, with $q'$ the common-belief
+  probability of the vote the member cast, and a Beta prior on $\gamma_i$ gives a
+  posterior mean by one-dimensional integration.
+\item \emph{The record is a selected sample.} Agreement is observed only on proposals
+  where the member chose to vote, and a member may vote in person exactly when they
+  disagree with their delegate. Learned trust is then too low, which is the safe
+  direction, but it is the first paper's problem again, one level down: the proposals a
+  member votes on may not be typical.
+\item \emph{Trust is the assumption that can fail.} Table~\ref{tab:seq} watches the
+  tally after every vote in communities generated by Definition~\ref{def:belief}
+  itself. When the rule's trust matches the truth ($0.6$), quorum is reached with a
+  third fewer votes, $31$ in place of $46$, and $1.7\%$ of calls are wrong, more than
+  without delegation but well inside the $10\%$ the level allows. When the rule trusts
+  delegations that carry no information, it calls early and is wrong on about $10\%$ of
+  calls at trust $0.6$ and $27\%$ at trust $0.95$.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{True trust $0.6$ (informative)} & \multicolumn{2}{c}{True trust $0$ (uninformative)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Trust used by the rule & Votes at call & Wrong calls & Votes at call & Wrong calls \\
+\midrule
+$0$ (no delegation) & $46.3$ & $4$ & $66.0$ & $4$ \\
+$0.3$               & $39.7$ & $6$ & $59.6$ & $18$ \\
+$0.6$               & $31.1$ & $17$ & $46.4$ & $96$ \\
+$0.95$              & $22.2$ & $62$ & $28.5$ & $266$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean number of votes at which the rule first calls the result at level $0.9$,
+and the number of calls that differ from the full result, in $1000$ simulated communities
+per column. $N=100$, $c=10$, each member names one earlier member as delegate, votes
+arrive in random order, and the yes rate $\theta$ is drawn between $0.35$ and $0.65$.
+The rule uses the normal approximation and treats non-voters as independent given
+$\theta$, which the simulated communities are not when delegates are silent. One
+simulation, meant as an illustration.}\label{tab:seq}
+\end{table}
+
+\section{Where this differs from the 2018 draft}\label{sec:draft}
+
+The draft computes a vote $V_i$ for every member who did not vote, by solving the linear
+system of the delegation network, and passes the computed votes to the quorum
+calculation as if the members had voted. A comment in its source already asks whether
+quorum should be computed from direct votes only, and another describes delegation as
+asking a delegate how they voted and then computing one's own vote, not as handing a vote
+over. The model here keeps the network, the weights and the linear system, and differs in
+five ways.
+
+\begin{enumerate}[leftmargin=*]
+\item \emph{A computed vote is a prediction, not a vote.} The draft counts $V_i$ as
+  cast. Here the member stays a non-voter and the computed vote is the mean of a
+  distribution, believed to degree $\gamma_i$. The draft is the limit of full trust.
+\item \emph{The missing part goes to the common belief, not to the other delegates.} When
+  part of a member's delegation leads to nobody who voted, the draft renormalises the
+  weights over the delegates whose votes can be computed, so one delegate holding a small
+  weight can end up speaking for the whole member. Here the uncovered share $1-s_i$ is
+  predicted by the common belief about non-voters. The draft's first, unnormalised system
+  is exactly this model with full trust and the common belief fixed at a neutral score:
+  it gives $M_2$ and $M_4$ scores $0.539$ and $0.056$, as
+  Proposition~\ref{prop:prediction} does at $\theta=\tfrac12$.
+\item \emph{No algorithm for cycles.} The draft's Algorithm~1 edits the matrix to remove
+  cycles in which nobody voted. Here $A$ is defined for every network
+  (Remark~\ref{rem:cycles}).
+\item \emph{Scores.} The draft uses scores on $[-1,1]$ with $0$ meaning both neutral and
+  missing. The working paper's scale is $[0,1]$ with $x=(v+1)/2$, and missing is kept
+  apart from neutral through the coverage $s_i$. The draft's $V_i$ is renamed, because
+  $V$ is the set of voters in the working paper.
+\item \emph{Abstentions are not yet covered.} The draft carries explicit abstentions
+  through the network and counts them towards quorum but not towards the result. The
+  working paper has no abstentions, and this note does not add them.
+\end{enumerate}
+
+Two things are kept from the draft unchanged. Delegations are standing, not chosen per
+proposal; per-topic delegations and per-topic trust are a natural later step. And the
+draft's planned evaluation, computing quorum with and without delegation on the same
+votes to see how much earlier it is reached, is the right first experiment.
+
+\section{Connections and data}\label{sec:related}
+
+A separate review of the delegation literature is under way, and the paragraph below is a
+map for it, not a survey. The works cited exist, and what is said about them comes from abstracts and
+summaries, not from reading them in full.
+
+Binding, transitive delegation is \emph{liquid} or \emph{fluid democracy}
+\citep{ford2002}; its algorithmic study centres on whether delegation improves decisions
+and on the harm done by concentrated weight \citep{kahng2021,halpern2023}, and
+concentration is observed in practice \citep{kling2015}. Our concentration term is the
+same concern, measured as variance of a prediction. \emph{Viscous democracy}
+\citep{boldi2011} multiplies a delegation's weight by a damping factor at each step of
+the chain, which is formally our $\gamma$ with a different meaning: there it is a design
+choice about power, here a probability that can be estimated. Splitting a delegation
+across several delegates, and what to do with cycles, is studied by
+\citet{bersetche2022} and in work on fractional delegation rules, including a random walk
+rule. The draft itself cites \citet{yamakawa2007}. What we have not found is delegation
+treated as evidence about non-voters inside a quorum rule; the first paper's review found
+no paper combining delegation with a statistical quorum.
+
+For data, the model needs votes in which a delegate's vote stands for a member unless the
+member votes in person, with both recorded. Governance of blockchains built on the Cosmos
+SDK works this way: according to its documentation, a delegator who does not vote
+inherits the vote of the validators they stake with, and can override it by voting
+\citep{cosmosgov}. Stake
+split across validators would give weights $r_{ij}$, and the records would give overrides and agreement between delegators and validators on the
+proposals where delegators voted. Whether the per-vote records are open and complete
+enough has not been checked.
+
+\section{What a second paper would have to settle}\label{sec:open}
+
+\begin{enumerate}[leftmargin=*]
+\item \emph{Guarantees.} Under what assumption on $\delta_p$ is the wrong-call rate
+  bounded when the tally is watched after every vote, and does a vote against a proposal
+  still never help it pass when the voter has followers? Neither is proved here.
+\item \emph{The joint law in general networks.} Proposition~\ref{prop:variance} covers
+  delegates who have voted. Chains through silent delegates, and cycles, need the
+  variance of a random forest; Proposition~\ref{prop:shared}(b) is the smallest case.
+\item \emph{Which model of shared deviation.} The correlation $\varrho$ is a free
+  parameter here. It could be estimated from past votes together with trust.
+\item \emph{Score votes and abstentions.} Proposition~\ref{prop:prediction} and
+  Lemma~\ref{lem:identity} hold for scores as written; the variance results are stated
+  for yes/no votes.
+\item \emph{Strategy.} A group that wants an early call can delegate to one member who
+  votes at once. With trust learned from past agreement this needs a record of real
+  agreement, but the attack should be analysed as the first paper analyses an early
+  bloc.
+\item \emph{Learning trust.} The estimator of Section~\ref{sec:trust} is tested only on
+  data generated by the model, and the selection problem is open.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem[Bersetche(2022)]{bersetche2022}
+F.~Bersetche.
+\newblock Generalizing liquid democracy to multi-agent delegation: A voting power measure
+  and equilibrium analysis.
+\newblock arXiv:2209.14128, 2022.
+
+\bibitem[Boldi et~al.(2011)]{boldi2011}
+P.~Boldi, F.~Bonchi, C.~Castillo, and S.~Vigna.
+\newblock Viscous democracy for social networks.
+\newblock \emph{Communications of the ACM}, 54(6):129--137, 2011.
+
+\bibitem[Cosmos SDK(2022)]{cosmosgov}
+Cosmos SDK.
+\newblock Governance module specification, version 0.46.
+\newblock \url{https://docs.cosmos.network/v0.46/modules/gov}, 2022.
+
+\bibitem[Ford(2002)]{ford2002}
+B.~Ford.
+\newblock Delegative democracy.
+\newblock Manuscript, 2002.
+
+\bibitem[Halpern et~al.(2023)]{halpern2023}
+D.~Halpern, J.~Y. Halpern, A.~Jadbabaie, E.~Mossel, A.~D. Procaccia, and M.~Revel.
+\newblock In defense of liquid democracy.
+\newblock In \emph{Proceedings of the 24th ACM Conference on Economics and Computation},
+  2023.
+\newblock \href{https://doi.org/10.1145/3580507.3597817}{doi:10.1145/3580507.3597817}.
+
+\bibitem[Kahng et~al.(2021)]{kahng2021}
+A.~Kahng, S.~Mackenzie, and A.~Procaccia.
+\newblock Liquid democracy: An algorithmic perspective.
+\newblock \emph{Journal of Artificial Intelligence Research}, 70:1223--1252, 2021.
+\newblock \href{https://doi.org/10.1613/jair.1.12261}{doi:10.1613/jair.1.12261}.
+
+\bibitem[Kling et~al.(2015)]{kling2015}
+C.~C. Kling, J.~Kunegis, H.~Hartmann, M.~Strohmaier, and S.~Staab.
+\newblock Voting behaviour and power in online democracy: A study of LiquidFeedback in
+  Germany's Pirate Party.
+\newblock arXiv:1503.07723, 2015.
+
+\bibitem[Yamakawa et~al.(2007)]{yamakawa2007}
+H.~Yamakawa, M.~Yoshida, and M.~Tsuchiya.
+\newblock Toward delegated democracy: Vote by yourself, or trust your network.
+\newblock \emph{International Journal of Human and Social Sciences}, 1(2):146--150, 2007.
+
+\end{thebibliography}
+
+\end{document}
