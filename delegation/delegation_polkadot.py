@@ -188,6 +188,19 @@ if __name__ == "__main__":
     trust_report(ctl[(ctl.pi > .3) & (ctl.pi < .7)], "control, contested", rng)
     gamma_train = trust_report(own[own.year < TEST_FROM], f"chosen delegate, referenda before {TEST_FROM} (used in part 3)", rng)
     trust_report(own[own.year >= TEST_FROM], f"chosen delegate, referenda from {TEST_FROM}", rng)
+    # Look-ahead: a link is known from a sampled referendum that may be later than the vote compared.
+    # First sighting = first vote of the earliest sampled referendum that lists the link.
+    ref_start = v.groupby("referendum").t.min()
+    seen = sample[sample.is_delegating == 1][["referendum", "account", "delegate"]].copy()
+    seen["seen"] = ref_start.reindex(seen.referendum).to_numpy()
+    first_seen = seen.groupby(["account", "delegate"]).seen.min().reset_index()
+    own = own.merge(first_seen, on=["account", "delegate"], how="left")
+    after = (ref_start.reindex(own.referendum).to_numpy() > own.seen.to_numpy())
+    print(f"  cases in referenda that began after the link was first seen: {int(after.sum())} of {len(own)}")
+    trust_report(own[~after], "votes in referenda up to the first sighting of the link", rng)
+    trust_report(own[after], "votes in referenda after the first sighting of the link", rng)
+    trust_report(own[after & (own.year < TEST_FROM)], f"after the first sighting, before {TEST_FROM}", rng)
+    trust_report(own[after & (own.year >= TEST_FROM)], f"after the first sighting, from {TEST_FROM}", rng)
 
     print("== 2. learned links ==")
     els, n_active = elections(v)
@@ -206,6 +219,12 @@ if __name__ == "__main__":
         print(f"  {kw}: " + ", ".join(f"{name} {float((r[f'brier_{name}'] * wts).sum() / wts.sum()):.4f}"
                                        for name in ("tally", "lean", "links", "both"))
               + f"; bias of links {float((r.share_links - r.late).mean()):+.4f}, coverage {r.coverage.mean():.3f}")
+    print("== the same replay with each member's first vote call in place of the last ==")
+    els_first, n_first = elections(load_calls(calls_path, keep="first"))
+    r = dl.replay(els_first, n_first)
+    wts = r.n - r.early
+    print("  first call: " + ", ".join(f"{name} {float((r[f'brier_{name}'] * wts).sum() / wts.sum()):.4f}"
+                                     for name in ("tally", "lean", "links", "both")))
     print(f"== member positions in a few dimensions (fixed split at {TEST_FROM}) ==")
     for rank in (2, 5, 10):
         dl.factor_test(els, n_active, rank=rank)

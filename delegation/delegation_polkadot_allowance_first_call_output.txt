@@ -1,0 +1,40 @@
+check, 20 members leaning on one early voter (weight 0.3, correlation 0.25): variance 12.054 by the formula, 12.073 simulated
+each member's first vote call
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.523, between 0.3 and 0.7 in 515 referenda
+== choosing on 394 referenda from 2024-07-01 to 2025-01-01 (log loss, lower is better) ==
+  no delegation: 0.2900
+  sparseness 0.0, strength 0.25: correlation 0.0: 0.3172, correlation 0.02: 0.3143, correlation 0.05: 0.3104, correlation 0.1: 0.3048, correlation 0.2: 0.2967, correlation 0.4: 0.2868, correlation 0.7: 0.2786, correlation 1.0: 0.2739
+  sparseness 0.0, strength 0.5: correlation 0.0: 0.3388, correlation 0.02: 0.3329, correlation 0.05: 0.3257, correlation 0.1: 0.3161, correlation 0.2: 0.3024, correlation 0.4: 0.2871, correlation 0.7: 0.2757, correlation 1.0: 0.2699
+  sparseness 0.0, strength 1.0: correlation 0.0: 0.3691, correlation 0.02: 0.3591, correlation 0.05: 0.3469, correlation 0.1: 0.3316, correlation 0.2: 0.3107, correlation 0.4: 0.2888, correlation 0.7: 0.2740, correlation 1.0: 0.2672
+  sparseness 1.0, strength 0.25: correlation 0.0: 0.2987, correlation 0.02: 0.2982, correlation 0.05: 0.2975, correlation 0.1: 0.2964, correlation 0.2: 0.2944, correlation 0.4: 0.2914, correlation 0.7: 0.2880, correlation 1.0: 0.2854
+  sparseness 1.0, strength 0.5: correlation 0.0: 0.3073, correlation 0.02: 0.3063, correlation 0.05: 0.3048, correlation 0.1: 0.3025, correlation 0.2: 0.2986, correlation 0.4: 0.2931, correlation 0.7: 0.2875, correlation 1.0: 0.2835
+  sparseness 1.0, strength 1.0: correlation 0.0: 0.3224, correlation 0.02: 0.3203, correlation 0.05: 0.3174, correlation 0.1: 0.3131, correlation 0.2: 0.3061, correlation 0.4: 0.2966, correlation 0.7: 0.2878, correlation 1.0: 0.2820
+  sparseness 2.0, strength 0.25: correlation 0.0: 0.2930, correlation 0.02: 0.2929, correlation 0.05: 0.2928, correlation 0.1: 0.2926, correlation 0.2: 0.2922, correlation 0.4: 0.2915, correlation 0.7: 0.2907, correlation 1.0: 0.2899
+  sparseness 2.0, strength 0.5: correlation 0.0: 0.2955, correlation 0.02: 0.2954, correlation 0.05: 0.2951, correlation 0.1: 0.2947, correlation 0.2: 0.2940, correlation 0.4: 0.2927, correlation 0.7: 0.2911, correlation 1.0: 0.2898
+  sparseness 2.0, strength 1.0: correlation 0.0: 0.3005, correlation 0.02: 0.3001, correlation 0.05: 0.2996, correlation 0.1: 0.2988, correlation 0.2: 0.2974, correlation 0.4: 0.2950, correlation 0.7: 0.2922, correlation 1.0: 0.2899
+  chosen: sparseness 0.0, strength 1.0, correlation 1.0
+  chosen among the settings without sparseness (the first version of this test): strength 1.0, correlation 1.0
+== calls on the referenda used for choosing ==
+  no delegation (log loss 0.2900): 0.8: called 394, votes in 0.248, wrong 41 (0.104); 0.9: called 393, votes in 0.366, wrong 24 (0.061); 0.95: called 392, votes in 0.429, wrong 16 (0.041); 0.99: called 390, votes in 0.528, wrong 8 (0.021)
+  learned links, no allowance (log loss 0.3691): 0.8: called 394, votes in 0.117, wrong 75 (0.190); 0.9: called 394, votes in 0.176, wrong 53 (0.135); 0.95: called 394, votes in 0.226, wrong 44 (0.112); 0.99: called 391, votes in 0.297, wrong 31 (0.079)
+  learned links, allowance without sparseness (log loss 0.2672): 0.8: called 394, votes in 0.148, wrong 62 (0.157); 0.9: called 394, votes in 0.289, wrong 29 (0.074); 0.95: called 392, votes in 0.386, wrong 17 (0.043); 0.99: called 382, votes in 0.518, wrong 6 (0.016)
+  learned links with the chosen settings (log loss 0.2672): 0.8: called 394, votes in 0.148, wrong 62 (0.157); 0.9: called 394, votes in 0.289, wrong 29 (0.074); 0.95: called 392, votes in 0.386, wrong 17 (0.043); 0.99: called 382, votes in 0.518, wrong 6 (0.016)
+== calls on the 453 referenda from 2025-01-01 on (not used for choosing) ==
+  no delegation (log loss 0.2199): 0.8: called 453, votes in 0.237, wrong 40 (0.088); 0.9: called 452, votes in 0.355, wrong 12 (0.027); 0.95: called 449, votes in 0.422, wrong 5 (0.011); 0.99: called 448, votes in 0.522, wrong 0 (0.000)
+  learned links, no allowance (log loss 0.2151): 0.8: called 453, votes in 0.109, wrong 65 (0.143); 0.9: called 453, votes in 0.172, wrong 47 (0.104); 0.95: called 453, votes in 0.217, wrong 30 (0.066); 0.99: called 445, votes in 0.291, wrong 13 (0.029)
+  learned links, allowance without sparseness (log loss 0.1955): 0.8: called 453, votes in 0.150, wrong 51 (0.113); 0.9: called 451, votes in 0.280, wrong 19 (0.042); 0.95: called 448, votes in 0.378, wrong 5 (0.011); 0.99: called 438, votes in 0.510, wrong 0 (0.000)
+  learned links with the chosen settings (log loss 0.1955): 0.8: called 453, votes in 0.150, wrong 51 (0.113); 0.9: called 451, votes in 0.280, wrong 19 (0.042); 0.95: called 448, votes in 0.378, wrong 5 (0.011); 0.99: called 438, votes in 0.510, wrong 0 (0.000)
+== for information only, log loss on the later referenda for every setting (not used for choosing) ==
+  no delegation: 0.2199
+  sparseness 0.0, strength 0.25: correlation 0.0: 0.2087, correlation 0.02: 0.2079, correlation 0.05: 0.2070, correlation 0.1: 0.2059, correlation 0.2: 0.2046, correlation 0.4: 0.2036, correlation 0.7: 0.2036, correlation 1.0: 0.2045
+  sparseness 0.0, strength 0.5: correlation 0.0: 0.2096, correlation 0.02: 0.2076, correlation 0.05: 0.2054, correlation 0.1: 0.2030, correlation 0.2: 0.2002, correlation 0.4: 0.1982, correlation 0.7: 0.1982, correlation 1.0: 0.1996
+  sparseness 0.0, strength 1.0: correlation 0.0: 0.2151, correlation 0.02: 0.2111, correlation 0.05: 0.2069, correlation 0.1: 0.2024, correlation 0.2: 0.1974, correlation 0.4: 0.1940, correlation 0.7: 0.1938, correlation 1.0: 0.1955
+  sparseness 1.0, strength 0.25: correlation 0.0: 0.2097, correlation 0.02: 0.2095, correlation 0.05: 0.2094, correlation 0.1: 0.2092, correlation 0.2: 0.2089, correlation 0.4: 0.2085, correlation 0.7: 0.2083, correlation 1.0: 0.2083
+  sparseness 1.0, strength 0.5: correlation 0.0: 0.2060, correlation 0.02: 0.2056, correlation 0.05: 0.2052, correlation 0.1: 0.2046, correlation 0.2: 0.2038, correlation 0.4: 0.2031, correlation 0.7: 0.2027, correlation 1.0: 0.2029
+  sparseness 1.0, strength 1.0: correlation 0.0: 0.2034, correlation 0.02: 0.2026, correlation 0.05: 0.2017, correlation 0.1: 0.2004, correlation 0.2: 0.1988, correlation 0.4: 0.1974, correlation 0.7: 0.1968, correlation 1.0: 0.1971
+  sparseness 2.0, strength 0.25: correlation 0.0: 0.2130, correlation 0.02: 0.2130, correlation 0.05: 0.2130, correlation 0.1: 0.2129, correlation 0.2: 0.2128, correlation 0.4: 0.2127, correlation 0.7: 0.2125, correlation 1.0: 0.2125
+  sparseness 2.0, strength 0.5: correlation 0.0: 0.2092, correlation 0.02: 0.2091, correlation 0.05: 0.2090, correlation 0.1: 0.2089, correlation 0.2: 0.2087, correlation 0.4: 0.2085, correlation 0.7: 0.2082, correlation 1.0: 0.2082
+  sparseness 2.0, strength 1.0: correlation 0.0: 0.2048, correlation 0.02: 0.2047, correlation 0.05: 0.2044, correlation 0.1: 0.2042, correlation 0.2: 0.2038, correlation 0.4: 0.2033, correlation 0.7: 0.2031, correlation 1.0: 0.2030

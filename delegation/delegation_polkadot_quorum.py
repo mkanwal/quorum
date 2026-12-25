@@ -168,8 +168,14 @@ def learned_trust(cases: pd.DataFrame, ends: pd.Series, start: pd.Timestamp) -> 
     return float(max(0.0, (past.agree - past.q).sum()) / ((1 - past.q).sum() + SHRINK))
 
 
+SHIFTS = (-0.1, 0.1)      # delegating members less or more supportive than direct voters, at true trust 0.35
+
+
 def part_b(v: pd.DataFrame, sample: pd.DataFrame, cases: pd.DataFrame, rng,
            rule_trusts=(0.0, 0.2, 0.35, 0.5, 1.0), true_trusts=(0.13, 0.35, 1.0)) -> None:
+    rng_shift = np.random.default_rng(20261226)
+    shifted = {k: {sh: [] for sh in SHIFTS} for k in
+               [f"rule trust {g}" for g in rule_trusts] + ["rule trust learned from earlier referenda"]}
     ends = v.groupby("referendum").t.max()
     names = [f"rule trust {g}" for g in rule_trusts] + ["rule trust learned from earlier referenda"]
     calls = {k: [] for k in names}
@@ -199,6 +205,11 @@ def part_b(v: pd.DataFrame, sample: pd.DataFrame, cases: pd.DataFrame, rng,
             copy = rng.random((TRUTH_DRAWS, F)) < gt
             own = np.where(copy, x[tgt][None, :], rng.random((TRUTH_DRAWS, F)) < pi)
             truth[gt] = (x.sum() + own.sum(axis=1)) > 0.5 * N
+        truth_shift = {}
+        for sh in SHIFTS:                                        # delegating members not typical of direct voters
+            copy = rng_shift.random((TRUTH_DRAWS, F)) < 0.35
+            own = np.where(copy, x[tgt][None, :], rng_shift.random((TRUTH_DRAWS, F)) < np.clip(pi + sh, 0, 1))
+            truth_shift[sh] = (x.sum() + own.sum(axis=1)) > 0.5 * N
         for name, g in list(zip(names, rule_trusts)) + [(names[-1], g_learned)]:
             creds = np.full(n, np.nan)
             Y = 0.0
@@ -223,6 +234,8 @@ def part_b(v: pd.DataFrame, sample: pd.DataFrame, cases: pd.DataFrame, rng,
             c = first_call(creds)
             calls[name].append(c)
             paths[name].append((creds, truth))
+            for sh in SHIFTS:
+                shifted[name][sh].append(np.nan if c is None else float((truth_shift[sh] != c[1]).mean()))
             for gt in true_trusts:
                 wrong[name][gt].append(0.0 if c is None else float((truth[gt] != c[1]).mean()))
     sizes, n_deleg = np.array(sizes), np.array(n_deleg)
@@ -240,6 +253,11 @@ def part_b(v: pd.DataFrame, sample: pd.DataFrame, cases: pd.DataFrame, rng,
         print(f"  {name}: called {int(called.sum())} of {len(called)}; direct votes in at the call: mean share {frac.mean():.3f}, "
               f"median {np.median(frac):.3f}; wrong calls, " + "; ".join(parts))
 
+    print("  wrong calls under the model with true trust 0.35 when the delegating members' own draws are at the direct voters' "
+          "final share shifted by " + " or ".join(f"{sh:+.1f}" for sh in SHIFTS) + ":")
+    for name in names:
+        print(f"    {name}: " + "; ".join(f"shift {sh:+.1f}: {np.nansum(shifted[name][sh]):.1f} ({np.nanmean(shifted[name][sh]):.3f})"
+                                           for sh in SHIFTS))
     mid = true_trusts[1]
     print(f"  other levels (referenda called, mean share of direct votes in at the call, wrong calls as a share of calls if the true trust is {mid}):")
     for name in names:

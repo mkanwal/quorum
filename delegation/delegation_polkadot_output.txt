@@ -11,6 +11,11 @@ links seen in the sample: 991 (888 members, 194 delegates)
   control, contested: cases 145377, members 243, delegates 193 | agree 0.529, chance 0.529, with the majority 0.619 | trust -0.001 [-0.021, 0.019]
   chosen delegate, referenda before 2025 (used in part 3): cases 7926, members 284, delegates 78 | agree 0.843, chance 0.736, with the majority 0.794 | trust 0.406 [0.261, 0.521]
   chosen delegate, referenda from 2025: cases 1881, members 106, delegates 33 | agree 0.766, chance 0.731, with the majority 0.751 | trust 0.127 [-0.128, 0.357]
+  cases in referenda that began after the link was first seen: 3977 of 9807
+  votes in referenda up to the first sighting of the link: cases 5830, members 268, delegates 73 | agree 0.841, chance 0.734, with the majority 0.794 | trust 0.402 [0.235, 0.549]
+  votes in referenda after the first sighting of the link: cases 3977, members 180, delegates 58 | agree 0.809, chance 0.736, with the majority 0.775 | trust 0.277 [0.085, 0.431]
+  after the first sighting, before 2025: cases 2590, members 131, delegates 42 | agree 0.822, chance 0.731, with the majority 0.782 | trust 0.337 [0.121, 0.463]
+  after the first sighting, from 2025: cases 1387, members 81, delegates 28 | agree 0.784, chance 0.743, with the majority 0.761 | trust 0.160 [-0.146, 0.434]
 == 2. learned links ==
 referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
 direct voters per referendum: median 89; aye share by head count: median 0.527, between 0.3 and 0.7 in 501 referenda
@@ -47,6 +52,12 @@ direct voters per referendum: median 89; aye share by head count: median 0.527, 
   {'m': 5.0}: tally 0.1821, lean 0.1647, links 0.1734, both 0.1604; bias of links +0.0372, coverage 0.224
   {'early': 0.5}: tally 0.1646, lean 0.1486, links 0.1505, both 0.1457; bias of links -0.0161, coverage 0.582
   {'early': 0.1}: tally 0.2116, lean 0.1919, links 0.2004, both 0.1880; bias of links +0.0357, coverage 0.341
+== the same replay with each member's first vote call in place of the last ==
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.523, between 0.3 and 0.7 in 515 referenda
+  first call: tally 0.1842, lean 0.1666, links 0.1691, both 0.1617
 == member positions in a few dimensions (fixed split at 2025) ==
   rank 2, learned on 1306 votes, 23440 later votes predicted: Brier per vote: tally 0.1821, lean 0.1703, factors 0.1736
   rank 5, learned on 1306 votes, 23440 later votes predicted: Brier per vote: tally 0.1821, lean 0.1703, factors 0.1739

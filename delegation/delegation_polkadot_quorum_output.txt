@@ -25,6 +25,13 @@ direct voters per referendum: median 89; aye share by head count: median 0.527, 
   rule trust 0.5: called 207 of 225; direct votes in at the call: mean share 0.513, median 0.469; wrong calls, true trust 0.13: 3.7 (0.018); true trust 0.35: 3.3 (0.016); true trust 1.0: 4.0 (0.019)
   rule trust 1.0: called 225 of 225; direct votes in at the call: mean share 0.476, median 0.444; wrong calls, true trust 0.13: 17.1 (0.076); true trust 0.35: 12.5 (0.055); true trust 1.0: 4.0 (0.018)
   rule trust learned from earlier referenda: called 204 of 225; direct votes in at the call: mean share 0.532, median 0.490; wrong calls, true trust 0.13: 3.4 (0.017); true trust 0.35: 3.2 (0.016); true trust 1.0: 4.0 (0.020)
+  wrong calls under the model with true trust 0.35 when the delegating members' own draws are at the direct voters' final share shifted by -0.1 or +0.1:
+    rule trust 0.0: shift -0.1: 2.0 (0.013); shift +0.1: 1.3 (0.009)
+    rule trust 0.2: shift -0.1: 1.9 (0.010); shift +0.1: 1.3 (0.007)
+    rule trust 0.35: shift -0.1: 2.0 (0.010); shift +0.1: 2.4 (0.012)
+    rule trust 0.5: shift -0.1: 3.2 (0.015); shift +0.1: 3.7 (0.018)
+    rule trust 1.0: shift -0.1: 11.1 (0.049); shift +0.1: 15.1 (0.067)
+    rule trust learned from earlier referenda: shift -0.1: 3.2 (0.016); shift +0.1: 3.5 (0.017)
   other levels (referenda called, mean share of direct votes in at the call, wrong calls as a share of calls if the true trust is 0.35):
     rule trust 0.0: 0.7: 210, 0.336, 0.072; 0.8: 191, 0.490, 0.026; 0.9: 150, 0.613, 0.011; 0.95: 125, 0.713, 0.007; 0.99: 63, 0.777, 0.000
     rule trust 0.2: 0.7: 216, 0.315, 0.070; 0.8: 205, 0.452, 0.024; 0.9: 186, 0.590, 0.009; 0.95: 161, 0.664, 0.005; 0.99: 120, 0.787, 0.000
