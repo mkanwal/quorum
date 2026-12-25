@@ -1,0 +1,40 @@
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.527, between 0.3 and 0.7 in 501 referenda
+== Polkadot, referenda from 2025 on: 453 votes scored, threshold 0.5 ==
+  no delegation, level 0.9: calls 452, stated confidence 0.91273, right 0.9668 (0.9460 to 0.9798); wrong 15, expected 39.4, p 0.0000: too cautious
+  no delegation, level 0.95: calls 451, stated confidence 0.95844, right 0.9800 (0.9625 to 0.9895); wrong 9, expected 18.7, p 0.0181: too cautious
+  no delegation, level 0.99: calls 450, stated confidence 0.99292, right 0.9956 (0.9839 to 0.9988); wrong 2, expected 3.2, p 0.7676: as stated
+  learned links, no allowance, level 0.9: calls 453, stated confidence 0.92325, right 0.9007 (0.8697 to 0.9249); wrong 45, expected 34.8, p 0.0945: as stated
+  learned links, no allowance, level 0.95: calls 453, stated confidence 0.96430, right 0.9316 (0.9045 to 0.9514); wrong 31, expected 16.2, p 0.0010: too sure
+  learned links, no allowance, level 0.99: calls 448, stated confidence 0.99344, right 0.9643 (0.9428 to 0.9779); wrong 16, expected 2.9, p 0.0000: too sure
+  learned links with the allowance, level 0.9: calls 452, stated confidence 0.91224, right 0.9513 (0.9274 to 0.9676); wrong 22, expected 39.7, p 0.0023: too cautious
+  learned links with the allowance, level 0.95: calls 451, stated confidence 0.95749, right 0.9823 (0.9654 to 0.9910); wrong 8, expected 19.2, p 0.0055: too cautious
+  learned links with the allowance, level 0.99: calls 443, stated confidence 0.99208, right 0.9977 (0.9873 to 0.9996); wrong 1, expected 3.5, p 0.2664: as stated
+vote calls 131411, referenda 574, accounts 3307, standard 128137
+account-referendum pairs with a standard vote 116963; calls per pair 1.10; pairs whose last call differs in side from the first 0.0149
+referenda with at least 30 direct yes or no votes: 481 (by year of first vote: {2022: 47, 2023: 281, 2024: 142, 2025: 9, 2026: 2}); members who can have links (at least 15 votes): 918 of 3295
+direct voters per referendum: median 261; aye share by head count: median 0.855, between 0.3 and 0.7 in 84 referenda
+== Kusama, later half of referenda: 241 votes scored, threshold 0.5 ==
+  no delegation, level 0.9: calls 241, stated confidence 0.90535, right 0.9212 (0.8802 to 0.9489); wrong 19, expected 22.8, p 0.4747: as stated
+  no delegation, level 0.95: calls 241, stated confidence 0.95355, right 0.9461 (0.9099 to 0.9682); wrong 13, expected 11.2, p 0.6616: as stated
+  no delegation, level 0.99: calls 239, stated confidence 0.99118, right 0.9791 (0.9520 to 0.9910); wrong 5, expected 2.1, p 0.1233: as stated
+  learned links, no allowance, level 0.9: calls 241, stated confidence 0.91751, right 0.8299 (0.7774 to 0.8720); wrong 41, expected 19.9, p 0.0000: too sure
+  learned links, no allowance, level 0.95: calls 241, stated confidence 0.96151, right 0.8465 (0.7956 to 0.8865); wrong 37, expected 9.3, p 0.0000: too sure
+  learned links, no allowance, level 0.99: calls 241, stated confidence 0.99334, right 0.8838 (0.8372 to 0.9184); wrong 28, expected 1.6, p 0.0000: too sure
+  learned links with the allowance, level 0.9: calls 241, stated confidence 0.90532, right 0.8838 (0.8372 to 0.9184); wrong 28, expected 22.8, p 0.3038: as stated
+  learned links with the allowance, level 0.95: calls 240, stated confidence 0.95296, right 0.9292 (0.8895 to 0.9553); wrong 17, expected 11.3, p 0.1225: as stated
+  learned links with the allowance, level 0.99: calls 238, stated confidence 0.99087, right 0.9916 (0.9699 to 0.9977); wrong 2, expected 2.2, p 1.0000: as stated
+vote records 198275, with a timestamp 188904, neutral 12648, voters 10417
+votes with at least 30 support or oppose votes: 2076; members who can have links (at least 15 votes): 2300 of 10006
+== Wikipedia, elections from 2008 on: 807 votes scored, threshold 0.75 ==
+  no delegation, level 0.9: calls 804, stated confidence 0.91136, right 0.9677 (0.9530 to 0.9778); wrong 26, expected 71.3, p 0.0000: too cautious
+  no delegation, level 0.95: calls 800, stated confidence 0.95854, right 0.9862 (0.9755 to 0.9923); wrong 11, expected 33.2, p 0.0000: too cautious
+  no delegation, level 0.99: calls 797, stated confidence 0.99300, right 0.9962 (0.9890 to 0.9987); wrong 3, expected 5.6, p 0.3824: as stated
+  learned links, no allowance, level 0.9: calls 805, stated confidence 0.91669, right 0.8981 (0.8753 to 0.9172); wrong 82, expected 67.1, p 0.0710: as stated
+  learned links, no allowance, level 0.95: calls 804, stated confidence 0.96025, right 0.9254 (0.9051 to 0.9416); wrong 60, expected 32.0, p 0.0000: too sure
+  learned links, no allowance, level 0.99: calls 799, stated confidence 0.99282, right 0.9599 (0.9440 to 0.9715); wrong 32, expected 5.7, p 0.0000: too sure
+  learned links with the allowance, level 0.9: calls 803, stated confidence 0.91020, right 0.9489 (0.9315 to 0.9621); wrong 41, expected 72.1, p 0.0000: too cautious
+  learned links with the allowance, level 0.95: calls 800, stated confidence 0.95639, right 0.9725 (0.9587 to 0.9818); wrong 22, expected 34.9, p 0.0236: too cautious
+  learned links with the allowance, level 0.99: calls 795, stated confidence 0.99198, right 0.9950 (0.9871 to 0.9980); wrong 4, expected 6.4, p 0.4748: as stated

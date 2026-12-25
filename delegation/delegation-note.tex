@@ -909,7 +909,60 @@ the rule with links does not keep its stated level on Kusama at $0.9$ and $0.95$
 things belong beside that verdict and were not among the measures written down: the rule
 without delegation is itself over its level on Kusama at $0.95$ and $0.99$, and $132$ of
 Kusama's $706$ referenda returned no vote calls from the data source. Nothing else was
-tried on Kusama.
+tried on Kusama before this verdict was reported.
+
+\paragraph{Calibration in both directions (a later, descriptive analysis).} Max asked
+whether a rule that says $90\%$ and is wrong $10\%$ of the time is not doing exactly its
+job. It is. The tables above test one direction only, whether wrong calls stay under one
+minus the level, and a rule that is right far more often than it says wastes attention
+by waiting. The fair benchmark is the confidence the rule states at the moment of the
+call, $\max(C,1-C)$, which is at least the level: if the rule's probabilities are honest,
+a call made at stated confidence $q$ is right with probability $q$, also when the tally
+is watched after every vote, because the credibility is a martingale under the rule's
+own model. The table gives, for each level, the mean stated confidence at the call and
+the share of calls that were right, in per cent. A plus marks a rule that is right more
+often than it states (too cautious), a minus one that is right less often (too sure),
+where the count of wrong calls differs from what the stated confidences imply at the
+$5\%$ level. This was computed after the Kusama result was known and changes nothing in
+the verdict above (\path{delegation_calibration.py}).
+
+\begin{center}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ & & Level $0.9$ & Level $0.95$ & Level $0.99$ \\
+ & Rule & stated, right & stated, right & stated, right \\
+\midrule
+Polkadot  & no delegation            & $91.3$, $96.7^{+}$ & $95.8$, $98.0^{+}$ & $99.3$, $99.6$ \\
+          & learned links            & $92.3$, $90.1$     & $96.4$, $93.2^{-}$ & $99.3$, $96.4^{-}$ \\
+          & learned links, allowance & $91.2$, $95.1^{+}$ & $95.7$, $98.2^{+}$ & $99.2$, $99.8$ \\
+\addlinespace
+Wikipedia & no delegation            & $91.1$, $96.8^{+}$ & $95.9$, $98.6^{+}$ & $99.3$, $99.6$ \\
+          & learned links            & $91.7$, $89.8$     & $96.0$, $92.5^{-}$ & $99.3$, $96.0^{-}$ \\
+          & learned links, allowance & $91.0$, $94.9^{+}$ & $95.6$, $97.2^{+}$ & $99.2$, $99.5$ \\
+\addlinespace
+Kusama    & no delegation            & $90.5$, $92.1$     & $95.4$, $94.6$     & $99.1$, $97.9$ \\
+          & learned links            & $91.8$, $83.0^{-}$ & $96.2$, $84.6^{-}$ & $99.3$, $88.4^{-}$ \\
+          & learned links, allowance & $90.5$, $88.4$     & $95.3$, $92.9$     & $99.1$, $99.2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three things follow. First, Kusama's $28$ wrong calls of $241$ at level $0.9$ cannot be
+told apart from an honest rule: the stated confidences imply $22.8$ wrong calls, the
+two-sided $p$-value is $0.30$, and the interval for the share right, $83.7\%$ to
+$91.8\%$, contains the stated $90.5\%$. The same holds at level $0.95$ ($17$ wrong
+against $11.3$ implied, $p=0.12$). The stated confidence at the call is only just above
+the level, so allowing for it changes little ($22.8$ implied in place of $24.1$). The
+verdict written down in advance compared the share with the level and stands as
+reported; with $241$ calls it could not have separated $11.6\%$ from $10\%$ either way.
+Second, the other direction is where the rules differ most. On Polkadot and Wikipedia
+the rule without delegation is too cautious at levels $0.9$ and $0.95$: it is right in
+$96.7\%$ of the calls it makes at a stated $91.3\%$. Learned links with the allowance
+are cautious too, and less so ($95.1\%$ at a stated $91.2\%$), while calling earlier; on
+Kusama both are right about as often as they say. Third, learned links without the
+allowance are too sure at levels $0.95$ and $0.99$ in all three communities. Cautions:
+the $p$-values treat referenda as independent although the same members vote in many of
+them, so they overstate the evidence, and there are $27$ comparisons in the table.
 
 \section{The first paper's results, with delegation}\label{sec:map}
 
@@ -1084,7 +1137,7 @@ cites Yamakawa et al.\ (2007), which the review could not locate.
   Polkadot's 2024 referenda for learned links and came out at its upper limit
   (Section~\ref{sec:polkadot}); sparser links did not make it smaller. The same values
   held up on Wikipedia and, in a test written down in advance, fell short on Kusama at
-  levels $0.9$ and $0.95$. Why, and whether declared delegations need the same, is
+  levels $0.9$ and $0.95$, by no more than chance allows. Why, and whether declared delegations need the same, is
   open. At that limit the term is an allowance and not a joint law.
 \item \emph{Score votes and abstentions.} Proposition~\ref{prop:prediction} and
   Lemma~\ref{lem:identity} hold for scores as written; the variance results are stated
