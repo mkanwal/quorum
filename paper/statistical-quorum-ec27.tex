@@ -220,9 +220,9 @@ $C\ge1-\alpha$, and for rejection if $C\le\alpha$.
 \end{definition}
 
 \paragraph{The two readings are one rule.} The second equality in the definition is the
-identity again. A vote has quorum exactly when its tipping gap lies beyond the
-$(1-\alpha)$ quantile of the gap that is believed possible
-(Proposition~\ref{prop:duality}). So one can ask how likely acceptance by the whole
+identity again. A vote has quorum when its tipping gap lies beyond the
+$(1-\alpha)$ quantile of the gap that is believed possible, and lacks it when the tipping
+gap falls short of that quantile (Proposition~\ref{prop:duality}). So one can ask how likely acceptance by the whole
 community is, or ask how different the silent members would have to be and whether that
 is plausible, and the answer is the same. We use the probability as the headline number
 and the tipping point as its explanation.
@@ -256,9 +256,11 @@ the result, at each turnout (community of $100$, simple majority, $90\%$ level; 
 smoothed over the odd--even steps of whole votes). Assuming nothing requires an absolute
 majority of all members. Treating voters as a random sample needs little more than a
 visible lead. A fixed quorum is a vertical line. Our rule ($c=10$) lies between: tallies
-in the shaded region are settled, and none is settled below $17\%$ turnout. The two
+in the shaded region are accepted, and none is accepted below $17\%$ turnout. The two
 tallies of Figure~\ref{fig:idea} sit at the same turnout on opposite sides of our curve;
-the 2016 UK referendum (diamond) lies below it. The arrow is a tally of $19$ to $5$ that
+the 2016 UK referendum (diamond) lies below it. The random-sample curve is drawn for $100$
+members; for an electorate of $46$ million it lies on the $50\%$ line, so that rule calls
+the referendum and ours does not. The arrow is a tally of $19$ to $5$ that
 six further votes against carry across the fixed quorum, so that it passes; under our rule
 the same six votes lower the credibility from $0.85$ to $0.72$.}
 \label{fig:map}
@@ -287,8 +289,10 @@ the gap gives both halves.
 
 \paragraph{Bounds in between.} If the correlation between voting and opinion is at most
 $r$, the result is safe as soon as the lead $\xbar-\tau$ exceeds
-$r\sqrt{\tau(1-\tau)}\sqrt{(1-f)/f}$, and this cannot be improved
-(Theorem~\ref{thm:curves}, which also covers an early bloc of supporters). Deployed rules
+$r\sqrt{\tau(1-\tau)}\sqrt{(1-f)/f}$. For yes/no votes no smaller lead is safe, up to the
+rounding of whole votes and as long as the bound asks for less than unanimity or an
+absolute majority (Theorem~\ref{thm:curves}, which also covers an early bloc of
+supporters). Deployed rules
 fit the same reading. Polkadot's adaptive quorum biasing, which passes a referendum when
 $\text{aye}\times\sqrt f>\text{nay}$ \citep{burdges2020}, is the assumption that the
 silent members' support is below the voters' by less than $1/\bigl(2(1+\sqrt f)^2\bigr)$:
@@ -344,10 +348,11 @@ and not on the size of the community is the more defensible default.
 
 \paragraph{A participation requirement that nobody had to choose.} In
 Figure~\ref{fig:map} our curve starts at $17\%$ turnout: $17$ votes to none are called and
-$16$ to none are not. The fixed quorum's question, how many members must be heard, is
-answered by the rule, and the answer depends on the tally: $17$ members if they agree,
-$48$ if they split two to one ($32$ to $16$), and $65$ if they split three to two ($39$
-to $26$).
+$16$ to none are not. The fixed quorum's question, how many members must be heard before a
+proposal passes, is answered by the rule, and the answer depends on the tally: $17$
+members if they agree, $48$ if they split two to one ($32$ to $16$), and $65$ if they
+split three to two ($39$ to $26$). Rejection needs one vote fewer when all are against,
+because a tie fails.
 
 \subsection{No reward for staying home}\label{sec:participation}
 
@@ -392,8 +397,9 @@ rule is checked after every vote, for every split of a community of $100$ (simpl
 majority, $90\%$ level, exact values). \textbf{(a)} Votes arrive in random order. The
 random-sample rule calls within $26$ votes on average and is wrong up to $45\%$ of the
 time. The audit rule (Theorem~\ref{thm:every}) is wrong at most $3.8\%$ of the time in
-every community and our rule at most $12.8\%$, at the price of three to five times as many
-votes. \textbf{(b)} Each supporter is twice as likely as each opponent to cast the next
+every community and our rule at most $12.8\%$. The price is about three times the
+random-sample rule's votes for the audit rule and about four times for ours ($2.8$ to
+$3.7$ and $3.6$ to $4.9$ times across the splits shown). \textbf{(b)} Each supporter is twice as likely as each opponent to cast the next
 vote. With $40$ of $100$ in favour, the three rules wrongly call acceptance $58\%$,
 $8.4\%$ and $0.85\%$ of the time. In closer votes all three fail.}
 \label{fig:live}
@@ -530,8 +536,10 @@ Since $Y - Z \le n$, the probability is at most $\Prob(K_D < n)$, which is the p
 Part~(ii) gives a rule with no assumption about how late voters vote: its credibility is
 the probability, from the arrival curve, that fewer votes are still to come than the
 current lead. Part~(iii) is a participation floor that this rule produces without being
-told to. Under a simple majority it calls no result, on any tally, before half of the
-expected votes are in.
+told to. Under a simple majority and with one arrival curve it calls no result, on any
+tally, before half of the expected votes are in. The rule replayed below averages over the
+arrival curves of past votes, so its floor is the time by which most past votes were half
+in; and at a higher threshold a rejection can come sooner.
 \paragraph{Two clocks.} Supporters and opponents need not arrive at the same pace. Give
 each side its own arrival curve, with $g_y$ of the eventual yes votes and $g_z$ of the
 eventual no votes in by now. Each vote is then weighted by its side's clock: the
