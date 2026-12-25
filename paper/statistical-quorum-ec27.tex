@@ -540,15 +540,36 @@ told to. Under a simple majority and with one arrival curve it calls no result, 
 tally, before half of the expected votes are in. The rule replayed below averages over the
 arrival curves of past votes, so its floor is the time by which most past votes were half
 in; and at a higher threshold a rejection can come sooner.
-\paragraph{Two clocks.} Supporters and opponents need not arrive at the same pace. Give
-each side its own arrival curve, with $g_y$ of the eventual yes votes and $g_z$ of the
-eventual no votes in by now. Each vote is then weighted by its side's clock: the
-predicted final tally is $Y/g_y$ against $Z/g_z$, and the credibility follows from the
-spread around these values (Theorem~\ref{thm:arr:two}). If opposition runs late, a lead
-on the first day is worth less than it looks. How late each side runs cannot be learned
-from the vote in progress, because a running tally cannot distinguish an opposition that
-is small from an opposition that is late (Proposition~\ref{prop:arr:ident}). It has to
-come from the community's past votes, or from a stated bound.
+\paragraph{Why one clock can fail.} The one-clock rule assumes that when a member votes
+has nothing to do with how the member votes. That is the random-sample assumption of
+Section~\ref{sec:curves}, moved from who votes to when, and it can fail for the same
+reason. Who people are affects both when they vote and how they vote, so the members who
+come early need not lean the way the latecomers do. A familiar case is the count of a
+United States presidential election, where the ballots counted after election day have
+tended to favour the Democratic candidate since 2004 \citep{foley2020}: the votes that
+enter a tally late are not a random sample of the votes.
+
+\paragraph{Two clocks: a modelling choice.} A full account would give each group of
+members its own clock. A tally does not record who the voters are. It records only the
+side each one took. So we let the side stand in for the groups, and give each side its own
+arrival curve, with $g_y$ of the eventual yes votes and $g_z$ of the eventual no votes in
+by now. This is the simplest model in which timing and opinion are related. It is a
+modelling choice and an extra layer on top of the single clock, and it earns its place
+only where a community's past votes show two things: that the two sides do differ in
+timing, and that the difference is stable from one vote to the next. On Wikipedia the
+record shows both (below), although it shows the difference in timing and not its cause.
+On Polkadot referenda it shows the first without the second: $41\%$ of $225$ referenda
+reject equal timing, but no votes arrive first in $28\%$ of them and yes votes first in
+$13\%$. There a fixed pair of clocks would be wrong, and the lateness of a side can only
+be bounded, as in Theorem~\ref{thm:late}.
+
+With two clocks each vote is weighted by its side's clock: the predicted final tally is
+$Y/g_y$ against $Z/g_z$, and the credibility follows from the spread around these values
+(Theorem~\ref{thm:arr:two}). If opposition runs late, a lead on the first day is worth
+less than it looks. How late each side runs cannot be learned from the vote in progress,
+because a running tally cannot distinguish an opposition that is small from an opposition
+that is late (Proposition~\ref{prop:arr:ident}). It has to come from the community's past
+votes, or from a stated bound.
 
 \begin{figure}[t]
 \centering
