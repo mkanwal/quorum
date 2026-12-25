@@ -48,3 +48,18 @@ def test_wikipedia_first_day_calls(story):
     assert (wiki["one_calls"][0], wiki["one_wrong"][0]) == (560, 24)
     assert (wiki["two_calls"][0], wiki["two_wrong"][0]) == (377, 2)
     assert wiki["any_calls"][0] == 0
+
+
+def test_wikipedia_wrong_calls_against_stated_credibility(story):
+    wiki = story["wikipedia"]
+    # one clock: overconfident (2.5 wrong calls implied, 24 made); two clocks: cautious
+    assert round(float(wiki["one_expected_wrong"][0]), 1) == 2.5
+    assert round(float(wiki["two_expected_wrong"][0]), 1) == 11.6
+
+
+def test_average_error_under_random_order_against_the_level(story):
+    live = story["live"]
+    assert round(100 * float(live["typical_random_wrong"].mean()), 1) == 7.1
+    assert round(100 * float(live["audit_random_wrong"].mean()), 1) == 0.3
+    assert round(100 * float(live["ours_random_wrong"].mean()), 1) == 0.3
+    assert [round(float(live[f"{r}_random_votes"].mean())) for r in ("typical", "audit", "ours")] == [9, 31, 40]

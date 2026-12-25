@@ -141,6 +141,19 @@ def wikipedia() -> dict[str, np.ndarray]:
         out[f"{rule}_calls"] = np.array([int(r["calls"]) for r in rows])
         out[f"{rule}_wrong"] = np.array([int(r["wrong"]) for r in rows])
         out["candidacies"] = int(rows[0]["n"])
+    # Wrong calls that each rule's own stated credibilities imply: the sum of
+    # (1 - credibility) over the calls it makes at the level, by day.
+    expected = {rule: np.zeros(6) for rule in ("one", "two", "any")}
+    with open(TABLES / "rfa_call_credibilities.csv") as fh:
+        for r in csv.DictReader(fh):
+            if float(r["tau"]) != 0.7:
+                continue
+            for rule in expected:
+                credibility = float(r[rule])
+                if credibility >= LEVEL:
+                    expected[rule][int(float(r["day"])) - 1] += 1 - credibility
+    for rule in expected:
+        out[f"{rule}_expected_wrong"] = expected[rule]
     return out
 
 
