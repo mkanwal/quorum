@@ -184,6 +184,7 @@ Adding the three steps gives the claim with
 The constant is not sharp.
 For a simple majority and the scale-invariant prior it is about $6$ at $g = 0.5$, while the largest error over all tallies, computed exactly for $n$ from $25$ to $400$, is at most $0.08/\sqrt{n}$ at $g = 0.3$, $0.20/\sqrt{n}$ at $g = 0.6$ and $0.60/\sqrt{n}$ at $g = 0.9$ (and at most $0.22/\sqrt{n}$ at these shares for $\tau = 0.7$); the approximation is worst late in a vote, when few votes are still to come and their number is far from normal.
 With a prior rate $b > 0$ the theorem holds with $g$ replaced by $(b+g)/(b+1)$, and under the mixture~\eqref{eq:arr:mixture} it holds with $\Phi(s)$ and the constant averaged over the past votes, since $C_D$ is then the same average.
+The constant grows without bound as $g \to 1$; a past vote with $g = 1$ leaves no votes to come, so its term in the average is the indicator of $M > 0$, known exactly, and it is left out of the average of constants.
 
 The exact value of $C_D$ is the sum of Proposition~\ref{prop:arr:average} with $\eta = 1$, each term a beta-binomial tail.
 With $a = 2$, $b = 0$ it is also the probability that $(1-\tau)(Y + S_y) > \tau(Z + S_z)$ for independent $S_y \sim \NegBin(Y+1, g)$ and $S_z \sim \NegBin(Z+1, g)$.
@@ -415,7 +416,7 @@ The truth for a call is the side of the threshold on which the seven-day tally f
 
 Two limitations of the record should be kept in mind.
 First, $9{,}371$ of the vote records ($4.7\%$) carry no date, or one that cannot be read, and are dropped.
-In the candidacies we keep, $2.9\%$ of the support and oppose records are lost this way: $4.6\%$ in the earlier years used for learning and $0.9\%$ in the later years used for testing.
+In the candidacies we keep, about $3\%$ of the support and oppose records are lost this way: $4.6\%$ in the earlier years used for learning and $0.9\%$ in the later years used for testing.
 Second, the full-term filter looks at the whole record of a candidacy, which a live rule would not have.
 Candidacies that were withdrawn or closed early are not in the replay, so the error rates below are those of votes that ran their course.
 
@@ -518,7 +519,7 @@ After one day the random-arrival rule calls $560$ of $615$ candidacies and is wr
 Weighting each side by its own clock makes fewer calls, $377$, and is wrong on $2$ ($0.5\%$).
 The gap-bound rule makes $383$ calls and is wrong on $4$ ($1.0\%$).
 The rule that assumes nothing about how late voters vote makes no call on the first day and no wrong call on any day; at this threshold its calls begin in earnest on day five, when the share of the curve elapsed is well past the threshold, as the bound $k^{*} \le n(1-\tau)/\tau$ of Corollary~\ref{cor:arr:any} requires.
-Under a simple majority, which $95\%$ of these candidacies pass, the first three rules are wrong on $5$ of $584$, $1$ of $448$ and $0$ of $524$ first-day calls, and the rule without an assumption calls $70\%$ of candidacies on day three with no error.
+Under a simple majority, which $95\%$ of these candidacies pass, the first three rules are wrong on $5$ of $584$, $1$ of $448$ and $0$ of $524$ first-day calls, and the rule without an assumption calls about $70\%$ of candidacies on day three with no error.
 The last column shows what the forecast of Proposition~\ref{prop:arr:forecast} does and does not buy.
 Under random arrival the number of votes to come enters the score only through $\sqrt{1-g}$, so replacing the pace-based forecast by one built on the past mean changes few calls ($26$ wrong of $561$ on the first day against $24$ of $560$).
 The forecast matters for the rules that do not assume late voters are typical, where the number of votes to come enters linearly through \eqref{eq:arr:kstar}.
@@ -542,7 +543,9 @@ Corollary~\ref{cor:arr:curve}, Corollary~\ref{cor:arr:any}(i) and Proposition~\r
 \paragraph{Checked.}
 An independent check of the first version of this section, with separately written code, found no result wrong and reproduced its Wikipedia tables from the raw data.
 It asked for the error bounds in Theorems~\ref{thm:arr:clock} and~\ref{thm:arr:two}, for a precise statement of what Corollary~\ref{cor:arr:any} assumes, for the weights of Remark~\ref{rem:arr:pairs} in the two-curve rule, for the level of the gap-bound rule, and for the limitations stated with the data.
-All are in this version; its proofs and its recomputed numbers have not yet been checked a second time.
+All are in this version.
+A second independent check, of this version, read the new proofs step by step and found no error, recomputed the largest errors of the two normal scores, and replayed the Wikipedia record with its own code.
+It reproduces Table~\ref{tab:arr:calls} exactly in $28$ of its $30$ cells; the other two differ in the number of calls by one and by two ($7/472$ for the gap bound on day two, $0/435$ for any late votes on day five), and a few reported percentages differ in the last digit.
 The exact credibilities computed in \texttt{code/arrivals.py} agree with direct simulation of the model, and in a simulation with the yes rate drawn uniformly and the scale drawn from a wide distribution unknown to the rule, the stated and realised frequencies agree to within sampling error at shares $g = 0.2$, $0.5$ and $0.8$ of the curve.
 
 \paragraph{Open.}
