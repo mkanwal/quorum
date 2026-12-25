@@ -1,0 +1,860 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\xbar}{\bar{x}}
+\newcommand{\xU}{\bar{x}_{U}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\DeclareMathOperator{\BetaBin}{BetaBin}
+\DeclareMathOperator{\NegBin}{NegBin}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+\title{Statistical Quorum:\\ Deciding from a Partial Vote Whether the Whole Community Would Agree}
+\author{Mitar Milutinovic \and Maxinder S. Kanwal \and David Marn}
+\date{Working paper, draft of 25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A quorum rule answers one question: have enough members voted for the result to stand for
+the whole community? Fixed participation quorums answer it without looking at the tally,
+and they reward opponents for staying home. We define a \emph{statistical quorum}: a vote
+has quorum when the probability that the full membership would reach the same decision is
+high enough. The definition rests on an accounting identity. The full result equals the
+voters' result minus the share of non-voters times the gap between voters and non-voters.
+Every quorum rule is therefore an assumption about that gap, and we make the assumption
+explicit. The framework has two equivalent readings: the probability of acceptance by the
+whole community, and how different non-voters would have to be to overturn the result. We
+derive the lead a proposal needs at each turnout under several assumptions (none, random
+arrival, a bounded correlation between voting and opinion, an early bloc), show that the
+formula of our 2018 draft and Polkadot's adaptive quorum biasing are special cases, give
+error guarantees that hold when the tally is watched after every vote, and prove that under
+these rules a vote against a proposal never helps it pass. A companion part on the arrival
+of votes over time and an empirical evaluation are in preparation.
+\end{abstract}
+
+\section{Introduction}
+
+A community of $N$ members votes on a proposal. Partway through, $35$ have voted yes and
+none has voted no. Robert's Rules \citep{roberts} would ask whether $35$ is at least the
+quorum written in the bylaws. That number was fixed before anyone knew what the vote would
+look like, and it treats $35$ to $0$ exactly like $18$ to $17$. Most people's intuition
+differs: a unanimous third of the membership says a great deal about the rest, and a
+near tie says very little, whatever the turnout.
+
+This paper turns that intuition into a rule with stated assumptions and proved properties.
+The object of interest is the decision the \emph{whole} membership would reach if everyone
+voted. A partial tally is evidence about it, and the strength of the evidence depends on
+two things: how lopsided the tally is, and how different the members who have not voted
+might be from those who have. The second cannot be learned from the tally. It has to be
+assumed, and the contribution of a quorum rule is to say what is assumed.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{Definition from two perspectives} (Section~\ref{sec:two}). An exact identity
+  links the tally to the full result through the voter/non-voter gap. From it we get the
+  \emph{tipping gap}, the difference between voters and non-voters at which the result
+  would be overturned, and the \emph{credibility}, the probability under a stated belief
+  about the gap that the full membership accepts. A statistical quorum at level
+  $1-\alpha$ is a credibility of at least $1-\alpha$; equivalently, a tipping gap beyond
+  the $(1-\alpha)$ quantile of the believed gap. The two perspectives are the same rule.
+\item \emph{Every quorum rule as an assumption} (Section~\ref{sec:curves}). We give the
+  lead needed at each turnout in closed form with no assumption (absolute majority), under
+  a bounded correlation between voting and opinion, and under an early bloc of supporters,
+  and show that a one-parameter family of tempered posteriors contains both exact Bayesian
+  inference under random arrival and the formula of our 2018 draft. Fixed quorums and
+  Polkadot's adaptive quorum biasing are read in the same terms.
+\item \emph{Guarantees when the tally is watched live} (Section~\ref{sec:live}). A
+  credibility threshold applied after every vote keeps its error rate on average over the
+  prior, but not for each community: at a $51$ to $49$ split of $100$ members it calls the
+  wrong side $45\%$ of the time. Using the confidence sequences developed for election
+  audits, we give a rule whose error is at most $\alpha$ for \emph{every} community under
+  random arrival, and show that no rule short of an absolute majority is safe without an
+  assumption on who votes early. Guarantees under random arrival are shared ground with
+  earlier work; what is specific to a vote in progress is that they have to be stated
+  conditionally on a bound on selection.
+\item \emph{No reward for staying home} (Section~\ref{sec:participation}). Under a fixed
+  quorum a vote against a proposal can make it pass. We prove that this cannot happen under
+  the tempered-posterior rules with a fixed learning rate, nor under any rule whose
+  acceptance boundary is concave in the number of votes cast, which covers the
+  bounded-correlation and early-bloc rules.
+\end{enumerate}
+
+\paragraph{Scope of this draft.} The target here is the full membership. A second part,
+in preparation, replaces it by the members who will have voted by a deadline and models the
+arrival of votes over time; an empirical part will evaluate both on open voting records.
+Vote delegation is left to a separate paper. Section~\ref{sec:status} lists what is proved,
+what is verified only numerically, and what is still open.
+
+\section{Setting}\label{sec:setting}
+
+There are $N$ members. If member $i$ votes, the vote is $x_i\in[0,1]$, where $0$ is no and
+$1$ is yes. Yes/no votes have $x_i\in\{0,1\}$; a score vote $v\in[-1,1]$ is mapped to
+$x_i=(v+1)/2$. We assume throughout that $x_i$ does not depend on when, or whether, member
+$i$ votes. The \emph{full result} is $\mu=\frac1N\sum_{i=1}^N x_i$, and the proposal
+\emph{passes in full} if $\mu>\tau$, where $\tau\in(0,1)$ is the majority required
+($\tau=\tfrac12$ for a simple majority).
+
+At some moment a set $V$ of $n$ members has voted and the set $U$ of the other $K=N-n$ has
+not, with $0<n<N$. Write $f=n/N$ for the turnout, $Y=\sum_{i\in V}x_i$ and $Z=n-Y$ for the
+effective yes and no counts, $\xbar=Y/n$ for the voters' mean and $\xU$ for the non-voters'
+mean. The \emph{lead} is $m=\xbar-\tau$ and the \emph{gap} is $\delta=\xbar-\xU$.
+
+\begin{lemma}[Accounting identity]\label{lem:identity}
+$\mu=\xbar-(1-f)\,\delta$.
+\end{lemma}
+\begin{proof}
+$\mu=f\xbar+(1-f)\xU=\xbar-(1-f)(\xbar-\xU)$.
+\end{proof}
+
+The gap can be expressed through a correlation. Let $R_i=1$ if $i\in V$ and $0$ otherwise,
+let $\sigma^2=\frac1N\sum_i(x_i-\mu)^2$, and let $\rho$ be the correlation between $R_i$ and
+$x_i$ when $i$ is drawn uniformly from the $N$ members. \citet{meng2018} calls $\rho$ the
+\emph{data defect correlation}: it measures how strongly having voted is associated with
+the opinion held.
+
+\begin{lemma}[\citealp{meng2018}]\label{lem:meng}
+If $\sigma>0$ then $\xbar-\mu=\rho\,\sigma\sqrt{(1-f)/f}$, and hence
+$\delta=\rho\,\sigma/\sqrt{f(1-f)}$.
+\end{lemma}
+\begin{proof}
+$\Cov(R,x)=\frac1N\sum_iR_ix_i-f\mu=f(\xbar-\mu)$ and $\Var(R)=f(1-f)$, so
+$\rho=f(\xbar-\mu)/\bigl(\sigma\sqrt{f(1-f)}\bigr)$. The second claim follows from
+Lemma~\ref{lem:identity}.
+\end{proof}
+
+\begin{lemma}\label{lem:variance}
+$\sigma^2\le\mu(1-\mu)$, with equality if and only if every $x_i\in\{0,1\}$.
+\end{lemma}
+\begin{proof}
+$x_i^2\le x_i$ on $[0,1]$, so $\sigma^2=\frac1N\sum_ix_i^2-\mu^2\le\mu-\mu^2$. This is
+the bound of \citet{bhatia2000} for the interval $[0,1]$.
+\end{proof}
+
+Lemma~\ref{lem:variance} is why yes/no votes are the hardest case: for a given full result,
+score votes have less spread, so the same correlation moves the tally less.
+
+\begin{remark}[Weighted votes]\label{rem:weights}
+If member $i$ carries voting weight $w_i>0$, as with tokens or shares, define $\mu$,
+$\xbar$, $\xU$, $\sigma$ and $\rho$ as weighted quantities and $f$ as the share of total
+weight that has voted. The three lemmas, and every later statement that does not count
+whole votes, hold unchanged.
+\end{remark}
+
+\section{One framework, two perspectives}\label{sec:two}
+
+Suppose yes leads, $\xbar>\tau$; the case of a no lead is symmetric.
+
+\begin{definition}[Tipping gap]\label{def:tipping}
+The \emph{tipping gap} of a tally is $\delta^{*}=(\xbar-\tau)/(1-f)$, and the
+\emph{tipping non-voter mean} is $\xU^{*}=\xbar-\delta^{*}=(\tau-f\xbar)/(1-f)$.
+\end{definition}
+
+\begin{proposition}[What it takes to overturn the result]\label{prop:tipping}
+The proposal passes in full if and only if $\delta<\delta^{*}$, equivalently
+$\xU>\xU^{*}$. If $Y>\tau N$ then $\xU^{*}<0$ and the proposal passes in full whatever the
+non-voters do. If $Y\le\tau N$ there are votes for the non-voters under which it does not.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:identity}, $\mu>\tau$ iff $(1-f)\delta<\xbar-\tau$. Since
+$\xU^{*}=(\tau N-Y)/K$, it is negative iff $Y>\tau N$, and $\xU\ge0$. If $Y\le\tau N$,
+let every non-voter vote $0$; then $\mu=Y/N\le\tau$.
+\end{proof}
+
+The tipping gap is a statement about the tally alone. It needs no model, and it can be
+reported next to any result, in the way a tipping-point analysis reports how different the
+missing outcomes of a clinical trial would have to be to overturn its conclusion
+\citep{liublinska2014}: the United Kingdom's 2016 referendum would have gone the
+other way only if the $28\%$ of the electorate who did not vote had been $45.1\%$ for Leave
+or less, against $51.9\%$ among voters (Table~\ref{tab:tipping}).
+
+To turn it into a decision, one has to say how large a gap is believed possible.
+
+\begin{definition}[Credibility and statistical quorum]\label{def:credibility}
+A \emph{belief} assigns to each tally $(n,Y)$ a probability distribution $\Pi(\cdot\mid
+n,Y)$ for the non-voters' mean $\xU\in[0,1]$. The \emph{credibility} of acceptance is
+\[
+  C(n,Y)=\Pi\bigl(\mu>\tau\mid n,Y\bigr)=\Pi\bigl(\delta<\delta^{*}\mid n,Y\bigr).
+\]
+The vote has a \emph{statistical quorum} for acceptance at level $1-\alpha$ if
+$C(n,Y)\ge1-\alpha$, and for rejection if $C(n,Y)\le\alpha$.
+\end{definition}
+
+\begin{proposition}[The two perspectives are one rule]\label{prop:duality}
+Fix a tally and a belief. The set of $d$ with $\Pi(\delta<d\mid n,Y)\ge1-\alpha$ is a ray
+unbounded to the right; let $q_\alpha$ be its left end, the $(1-\alpha)$ quantile of the
+believed gap. The vote has a statistical quorum for acceptance if $\delta^{*}>q_\alpha$
+and does not if $\delta^{*}<q_\alpha$. In terms of the lead, quorum is reached when
+$m>(1-f)\,q_\alpha$.
+\end{proposition}
+\begin{proof}
+$d\mapsto\Pi(\delta<d)$ is non-decreasing, and $C=\Pi(\delta<\delta^{*})$.
+\end{proof}
+
+So the first perspective asks \emph{how likely is acceptance by the whole community}, and
+the second asks \emph{how different would non-voters have to be, and is that plausible}.
+The boundary $m_\alpha(f)=(1-f)q_\alpha$ between quorum and no quorum is a curve in the
+plane of turnout and lead, which we call the \emph{quorum curve}. Different beliefs give
+different curves, and a rule that was not designed from a belief can be read backwards
+as the belief whose curve it is.
+
+\section{Quorum curves: every rule is an assumption about non-voters}\label{sec:curves}
+
+\subsection{Rules that hold with certainty}
+
+\begin{theorem}[Lead needed under three assumptions]\label{thm:curves}
+Let $\xbar>\tau$ and $0<f<1$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{No assumption.} The proposal passes in full for all possible votes of the
+  non-voters if and only if $Y>\tau N$, that is, $m>\tau(1-f)/f$.
+\item \emph{Bounded correlation.} If the data defect correlation satisfies $\rho\le r$ for
+  some $r\in[0,1]$, and
+  \[
+    m>r\,\sqrt{\tau(1-\tau)}\,\sqrt{\frac{1-f}{f}},
+  \]
+  then the proposal passes in full. For yes/no votes the bound cannot be improved, up to
+  rounding to whole votes, wherever it lies below both unanimity and the curve of
+  part~(a).
+\item \emph{Early bloc.} Suppose a bloc of $\kappa N$ members, $\kappa<f$, has voted and
+  all voted yes, and among the other members voters and non-voters have the same mean.
+  Then the proposal passes in full if and only if
+  \[
+    m>\frac{\kappa(1-\tau)}{1-\kappa}\cdot\frac{1-f}{f}.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) is Proposition~\ref{prop:tipping}, since $Y>\tau N$ iff $\xbar>\tau/f$.
+
+(b) Suppose $\mu\le\tau$. If $\sigma=0$ all votes are equal and $\xbar=\mu\le\tau$, a
+contradiction. Otherwise Lemmas~\ref{lem:meng} and~\ref{lem:variance} give
+$\xbar\le g(\mu)$ with $g(u)=u+k\sqrt{u(1-u)}$ and $k=r\sqrt{(1-f)/f}$. The function $g$
+is concave on $[0,1]$, increasing up to $u^\circ=\tfrac12+\tfrac12(1+k^2)^{-1/2}$ and
+decreasing after it, with $g(1)=1$. If $\tau\le u^\circ$ then $\xbar\le g(\mu)\le g(\tau)$,
+contradicting the hypothesis $\xbar>g(\tau)$. If $\tau>u^\circ$ then $g(\tau)\ge g(1)=1$
+and the hypothesis $\xbar>g(\tau)$ cannot hold. For tightness, take yes/no votes with
+$\mu=\tau$ and let the voters' mean be $g(\tau)$. This is possible up to rounding when
+$g(\tau)\le1$ and $f\,g(\tau)\le\tau$, the second condition keeping the non-voters'
+mean non-negative. Then $\sigma^2=\tau(1-\tau)$ and Lemma~\ref{lem:meng} gives $\rho=r$,
+while the proposal does not pass in full.
+
+(c) Let $p$ be the mean among the $(1-\kappa)N$ members outside the bloc. Then
+$\mu=\kappa+(1-\kappa)p$ and $\xbar=\bigl(\kappa+(f-\kappa)p\bigr)/f$, so
+$\xbar-\mu=a(1-\mu)$ with $a=\kappa(1-f)/\bigl((1-\kappa)f\bigr)<1$. Hence
+$\xbar=a+(1-a)\mu$ is increasing in $\mu$, and $\mu>\tau$ iff $\xbar-\tau>a(1-\tau)$.
+\end{proof}
+
+Part (a) is where three literatures meet: it is the worst-case bound when nothing is
+assumed about those who did not respond \citep{manski1989}, the condition for yes to be a
+necessary winner under every completion of the missing votes \citep{xia2011}, and an
+approval quorum of $\tau N$ votes in favour, the kind of quorum recommended by
+\citet{maniquet2015}. Each part can be inverted to describe a tally: the \emph{tipping correlation}
+$\rho^{*}=m\big/\bigl(\sqrt{\tau(1-\tau)}\sqrt{(1-f)/f}\bigr)$ is the smallest correlation
+between voting and opinion that could overturn the result, and the \emph{tipping bloc}
+$\kappa^{*}=b/(1-\tau+b)$ with $b=mf/(1-f)$ is the smallest early bloc that could have
+manufactured the lead. Table~\ref{tab:tipping} reports them for six tallies.
+
+\begin{table}[t]
+\centering
+\caption{Tipping points and credibilities of six tallies. The first four are in a
+community of $100$; the last two use the registered electorate (United Kingdom) and the
+voting-eligible population (United States; two-candidate popular vote, shown only as an
+illustration of scale). ``To overturn'' columns give the non-voters' yes share, the gap,
+the correlation between voting and opinion, and the early bloc (as a share of all members)
+at which the full result would flip. Credibility is the probability of acceptance in full
+under the 2018 formula with $c=10$ and under random arrival. Computed by
+\texttt{code/paper\_tables.py}.}
+\label{tab:tipping}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{To overturn the result} & \multicolumn{2}{c}{Credibility}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Tally & Turnout & Yes share & $\xU^{*}$ & $\delta^{*}$ & $\rho^{*}$ & $\kappa^{*}$ & 2018 & Random\\
+\midrule
+35 to 0   & 35.0\% & 100.0\% & 0.231 & 0.769 & 0.734 & 0.350 & 0.9998 & 1.0000\\
+15 to 5   & 20.0\% & 75.0\%  & 0.438 & 0.313 & 0.250 & 0.111 & 0.804 & 0.993\\
+21 to 10  & 31.0\% & 67.7\%  & 0.420 & 0.257 & 0.238 & 0.138 & 0.838 & 0.989\\
+41 to 39  & 80.0\% & 51.3\%  & 0.450 & 0.063 & 0.050 & 0.091 & 0.607 & 0.618\\
+UK referendum 2016 & 72.2\% & 51.9\% & 0.451 & 0.068 & 0.061 & 0.089 & 0.759 & 1.000\\
+US popular vote 2016 & 55.9\% & 51.1\% & 0.486 & 0.025 & 0.025 & 0.027 & 0.572 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Fixed participation quorum]\label{ex:fixed}
+A fixed quorum $q$ declares the result valid when $f\ge q$, whatever the lead. Its quorum
+curve is a vertical line. Read as a belief, it holds that for $f\ge q$ the non-voters are
+no less favourable than the voters ($\delta\le0$, since any positive lead suffices), and
+that for $f<q$ nothing can be concluded from any tally, not even a unanimous one. Neither
+half follows from a consistent bound on the gap.
+\end{example}
+
+\begin{example}[Polkadot's adaptive quorum biasing]\label{ex:aqb}
+In Polkadot's first governance system a public referendum passed when
+$\text{aye}\times\sqrt{f}>\text{nay}$, with $f$ the turnout
+\citep{burdges2020,polkadotwiki}; votes there are weighted by stake, and we read the rule
+for one member, one vote. The yes share needed is $1/(1+\sqrt f)$: two thirds at
+$25\%$ turnout, falling to one half at full turnout. This is a quorum curve with lead
+$m(f)=\frac{1}{1+\sqrt f}-\frac12$, and dividing by $1-f$ gives its tipping gap in closed
+form,
+\[
+  \delta^{*}(f)=\frac{1}{2\,(1+\sqrt f)^{2}} .
+\]
+The rule is therefore the assumption that non-voters' support is below voters' by less
+than $1/\bigl(2(1+\sqrt f)^2\bigr)$: at most $22$ points at $25\%$ turnout and $12.5$
+points near full turnout. It was introduced with the rationale that results at low turnout
+are noisy; the identity shows which amount of noise it protects against.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/quorum_map.png}
+\caption{The quorum map: the lead over one half that a proposal needs at each turnout,
+under each assumption about non-voters, for a community of $100$ deciding by simple
+majority. A tally above a curve has quorum under that curve's assumption. The 2018 formula
+and random arrival are drawn at $90\%$ credibility and move in steps because votes are
+whole numbers; the bounded-correlation and no-assumption curves are those of
+Theorem~\ref{thm:curves}; the Polkadot curve is Example~\ref{ex:aqb}; the vertical line is
+a fixed $30\%$ quorum. Filled circles are tallies in a community of $100$, open diamonds
+are two national votes placed by their own turnout and lead. The vertical axis is
+logarithmic. Drawn by \texttt{code/fig\_quorum\_map.py}.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Rules that hold with stated probability: tempered posteriors}
+
+For yes/no votes, a belief about the non-voters is a distribution for the number $S$ of
+yes votes among the $K$ outstanding, and the proposal passes in full iff $Y+S>\tau N$.
+
+\begin{definition}[Tempered-posterior belief]\label{def:tempered}
+Fix a learning rate $\eta>0$ and prior parameters $a,b>0$ (we use $a=b=1$). Let
+$\theta\sim\Beta(a+\eta Y,\;b+\eta Z)$ and, given $\theta$, $S\sim\Bin(K,\theta)$; that is,
+$S\sim\BetaBin(K;\,a+\eta Y,\,b+\eta Z)$. The credibility is
+$C_\eta(Y,Z)=\Prob(Y+S>\tau N)$.
+\end{definition}
+
+Each vote cast is counted as $\eta$ independent draws from the non-voters. Raising a
+likelihood to a power in this way is the generalized, or tempered, Bayesian update
+\citep{bissiri2016,grunwald2017}, used when the data are known not to be a random sample
+from the quantity of interest.
+
+\begin{proposition}[Random arrival is $\eta=1$]\label{prop:random}
+Suppose the number of members who favour the proposal is uniformly distributed on
+$\{0,\dots,N\}$ and votes arrive in uniformly random order. Then, given the tally, $S$ has
+exactly the distribution $\BetaBin(K;\,1+Y,\,1+Z)$, so $C_1$ is the exact posterior
+probability that the proposal passes in full.
+\end{proposition}
+\begin{proof}
+Draw $\theta$ uniformly on $[0,1]$ and then $N$ independent votes with yes probability
+$\theta$. The number of yes votes is uniform on $\{0,\dots,N\}$, and given that number
+every arrangement is equally likely, which is the model in the statement. In this
+representation the first $n$ votes are independent given $\theta$, so $\theta$ has
+posterior $\Beta(1+Y,1+Z)$ and the remaining $K$ votes are independent with yes
+probability $\theta$.
+\end{proof}
+
+\begin{proposition}[The 2018 formula is $\eta=c/K$]\label{prop:legacy}
+The credibility of our 2018 draft predicts the outstanding votes with
+$\BetaBin(K;\,1+cY/K,\,1+cZ/K)$ for a constant $c$ ($c=10$ in its code). It is the
+tempered-posterior belief with $\eta=c/K$: the $n$ votes cast are counted as
+$\eta n=c\,f/(1-f)$ random draws in total, whatever the size of the community.
+\end{proposition}
+
+What a given $\eta$ assumes about non-voters can be stated in the terms of
+Lemma~\ref{lem:meng}. For large $n$ and $K$ the believed non-voter mean $S/K$ has
+standard deviation close to $\sqrt{\xbar(1-\xbar)}\sqrt{1/K+1/(\eta n)}$, and with
+$\delta=\rho\sigma/\sqrt{f(1-f)}$ this corresponds to a correlation between voting and
+opinion of root-mean-square size
+\begin{equation}\label{eq:implied}
+  \rho_\eta\approx\sqrt{\frac{f+(1-f)/\eta}{N}} .
+\end{equation}
+This is a large-sample approximation and not a theorem. For $\eta=1$ it gives
+$1/\sqrt N$, in agreement with the exact value $\E[\rho^2]=1/(N-1)$ for a simple random
+sample \citep{meng2018}. For the 2018 formula it gives
+$\rho_\eta^2\approx(1-f)^2/c+f/N$, so $\rho_\eta\approx(1-f)/\sqrt c$ in a large
+community: about $0.16$ at half turnout for $c=10$.
+
+The contrast between the two is the contrast in Figure~\ref{fig:map} and
+Table~\ref{tab:tipping}. Under random arrival the evidence grows with the number of votes,
+so in a national vote any visible lead is conclusive: the lead in the 2016 UK referendum is
+more than $400$ standard errors. The 2018 formula is scale-free: it treats that referendum
+as about $26$ random draws and gives a credibility of $0.76$. Which is appropriate depends
+on whether selection into voting shrinks with the size of the electorate. Experience with
+self-selected samples says it does not: \citet{meng2018} estimates a data defect
+correlation of about $-0.005$ for reported support for one candidate in a 2016 US election
+survey, far above the $1/\sqrt N$ of a random sample of that population, and shows that a
+correlation of this size gives $2.3$ million responses the accuracy of a random sample of
+about $400$. A scale-free belief is the more defensible default; the value of $c$, or of the bound
+$r$ in Theorem~\ref{thm:curves}(b), is the assumption a community has to choose, and the
+empirical part of this project is meant to inform that choice.
+
+\begin{remark}[Score votes]\label{rem:score}
+Lemmas~\ref{lem:identity} to~\ref{lem:variance}, Propositions~\ref{prop:tipping}
+and~\ref{prop:duality} and Theorem~\ref{thm:curves} hold as stated for votes in $[0,1]$.
+For the tempered-posterior family the 2018 draft used the effective counts $Y$ and $Z$ as
+Beta pseudo-counts. By Lemma~\ref{lem:variance} yes/no votes have the largest variance for
+a given mean, which suggests that this convention overstates the uncertainty for score
+votes. We have not proved a statement of that kind.
+\end{remark}
+
+\section{Guarantees when the tally is watched after every vote}\label{sec:live}
+
+A quorum rule is used sequentially: the tally is checked after every vote and the vote is
+closed the first time the rule is met. A threshold that is right $90\%$ of the time when
+applied once can be wrong far more often when it is given many chances. Let $(Y_t,Z_t)$ be
+the tally after $t$ votes and $\mathcal F_t$ the information it carries. A \emph{rule} is a
+stopping time $T$ with respect to $(\mathcal F_t)$ together with a call, accept or reject,
+made at $T$. If no call is made before the last vote, the full count decides.
+
+\begin{theorem}[Calibration at any stopping time, on average over the prior]
+\label{thm:prior}
+Let the community and the order of arrival be drawn from any joint distribution $\Prob$,
+and let $C_t=\Prob(\mu>\tau\mid\mathcal F_t)$. For any stopping time $T$ and any rule that
+calls accept at $T$ only when $C_T\ge1-\alpha$,
+\[
+  \Prob(\mu\le\tau\mid\text{the rule calls accept})\le\alpha ,
+\]
+and symmetrically for reject.
+\end{theorem}
+\begin{proof}
+Let $A$ be the event that the rule calls accept. For each $t$, $A\cap\{T=t\}\in\mathcal
+F_t$, so $\Prob(\mu\le\tau,\,A)=\sum_t\E\bigl[\mathbf 1_{A\cap\{T=t\}}(1-C_t)\bigr]\le
+\alpha\,\Prob(A)$.
+\end{proof}
+
+With Proposition~\ref{prop:random}, the rule that stops the first time $C_1\ge0.9$ or
+$C_1\le0.1$ is wrong in at most $10\%$ of its calls when the community is drawn from the
+uniform prior and votes arrive at random. The exact figure for $N=100$ is $7.1\%$ of the calls made before the last vote.
+
+The guarantee is an average over communities, and the average hides the communities that
+matter. Table~\ref{tab:live} gives the exact probability of a wrong call for a fixed
+community of $100$. When $45$ members favour the proposal the random-arrival rule calls
+acceptance $21\%$ of the time, and at $51$ it calls rejection $45\%$ of the time. Close
+votes are where a quorum rule is needed, and there the prior-averaged guarantee says
+little. The 2018 formula does better because it asks for much more evidence, but it also
+exceeds $10\%$ for the closest splits.
+
+\begin{theorem}[A guarantee for every community under random arrival]\label{thm:every}
+Consider yes/no votes arriving in uniformly random order. Let $\pi_0$ be the uniform
+distribution on the number $M\in\{0,\dots,N\}$ of members who favour the proposal, and
+$\pi_t$ its posterior after $t$ votes. Call accept at the first $t$ at which
+$\pi_t(M')\le\alpha\,\pi_0(M')$ for every $M'\le\tau N$, and reject at the first $t$ at
+which this holds for every $M'>\tau N$. Then for \emph{every} community the probability
+that the rule ever makes a wrong call is at most $\alpha$.
+\end{theorem}
+\begin{proof}
+Fix the true $M$ and let $L_t(M')$ be the probability of the observed sequence of the first
+$t$ votes when $M'$ members favour the proposal. Then
+$\pi_0(M)/\pi_t(M)=\sum_{M'}\pi_0(M')L_t(M')\big/L_t(M)$ is a likelihood ratio, hence a
+non-negative martingale under the true $M$ with initial value $1$; this is the
+prior-posterior-ratio martingale of \citet{waudbysmith2020}. By Ville's inequality
+\citep[see][]{howard2021}, the probability that it ever reaches $1/\alpha$ is at most
+$\alpha$. A wrong call requires $\pi_t(M)\le\alpha\,\pi_0(M)$ at the time of the call.
+\end{proof}
+
+For $N=100$ and $\alpha=0.1$ the largest wrong-call probability of this rule over all
+$101$ possible communities is $3.8\%$ (Table~\ref{tab:live}). The price is votes: at $45$
+in favour it waits for $75$ votes on average where the random-arrival rule waits for $20$.
+The construction is the one used for risk-limiting election audits, where ballots are
+sampled at random until the reported outcome is confirmed \citep{lindeman2012}. The
+difference in our setting is that the sample is not drawn by an auditor. It is whoever
+chose to vote early.
+
+\begin{table}[t]
+\centering
+\caption{Exact probability of a wrong call and mean number of votes at the call, for a
+community of $100$ with $M$ members in favour, simple majority, $\alpha=0.1$, the tally
+checked after every vote. ``Random'' stops when $C_1\ge0.9$ or $\le0.1$; ``2018'' does the
+same with the 2018 formula, $c=10$; ``Every'' is the rule of Theorem~\ref{thm:every}. If a
+rule never calls, the full count decides and is counted as correct. Values below $1\%$
+are given to two decimals. In the lower panel
+each member in favour is twice as likely as each member against to cast the next vote.
+Computed by dynamic programming in \texttt{code/paper\_tables.py}.}
+\label{tab:live}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Wrong call (\%)} & \multicolumn{3}{c}{Mean votes at call}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$M$ & Random & 2018 & Every & Random & 2018 & Every\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Random arrival}}\\
+30 & 3.4 & 0.00 & 0.05 & 8.3 & 32.6 & 26.6\\
+40 & 11.4 & 0.00 & 0.43 & 14.7 & 49.3 & 53.2\\
+45 & 20.9 & 0.34 & 1.1 & 20.2 & 64.0 & 74.8\\
+49 & 36.0 & 10.6 & 2.8 & 25.2 & 80.3 & 90.2\\
+50 & 42.5 & 24.7 & 3.8 & 25.9 & 83.2 & 92.6\\
+51 & 44.7 & 23.7 & 3.6 & 25.9 & 83.2 & 92.6\\
+55 & 26.0 & 0.85 & 1.2 & 21.8 & 68.1 & 79.3\\
+60 & 14.6 & 0.01 & 0.44 & 16.0 & 52.0 & 56.8\\
+70 & 4.6 & 0.00 & 0.05 & 9.1 & 34.1 & 27.9\\
+\addlinespace
+\multicolumn{7}{@{}l}{\emph{Members in favour twice as likely to vote next}}\\
+40 & 57.6 & 6.5 & 8.4 & 22.7 & 73.1 & 78.3\\
+45 & 81.2 & 52.3 & 26.6 & 17.8 & 68.9 & 75.8\\
+49 & 91.3 & 96.4 & 64.0 & 13.1 & 51.1 & 58.6\\
+55 & 4.3 & 0.00 & 0.05 & 9.3 & 37.0 & 31.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[No guarantee without an assumption on who votes early]
+\label{prop:impossible}
+Suppose a rule can call accept at some tally with $Y\le\tau N$. Then there are a community
+with $\mu\le\tau$ and an order of arrival under which the rule calls accept. Hence a rule
+that is never wrong for any community and any order of arrival accepts only on an absolute
+majority, $Y>\tau N$. If instead the data defect correlation satisfies $\rho\le r$ at
+every moment, the rule that accepts when the lead exceeds the curve of
+Theorem~\ref{thm:curves}(b) is never wrong, at any stopping time.
+\end{proposition}
+\begin{proof}
+Let the members who have not voted at that tally all be against, and let the members who
+have voted arrive first in the order that produces it. The last claim holds because
+Theorem~\ref{thm:curves}(b) is a statement about every tally and involves no probability.
+\end{proof}
+
+The lower panel of Table~\ref{tab:live} shows the first half of the proposition in
+numbers. When supporters are twice as eager as opponents and $45$ of $100$ are in favour,
+all three probabilistic rules call acceptance most or much of the time, including the one
+that is safe for every community under random arrival. A guarantee is always conditional
+on a bound on selection, and the honest form of a quorum rule states that bound. Estimating
+it from the arrival of votes, and from past votes of the same community, is the subject of
+the second part.
+
+\section{No reward for staying home}\label{sec:participation}
+
+Participation quorums are known to give opponents of a proposal a reason to abstain, since
+an abstention can deny the quorum where a vote against would supply it
+\citep{cortereal2004,herrera2010,aguiar2010}; the phenomenon is a form of the no-show
+paradox of voting theory \citep{fishburn1983,moulin1988}, and approval quorums have been
+proposed as a remedy \citep{maniquet2015}. In a community of $100$ with a $30\%$ quorum, a
+tally of $19$ to $10$ is not valid; an eleventh vote against makes it $19$ to $11$, valid
+and passed.
+
+\begin{definition}\label{def:monotone}
+A rule given by a set $\mathcal A$ of yes/no tallies $(Y,Z)$ at which the proposal is
+accepted is \emph{participation-monotone} if a vote against never creates acceptance,
+$(Y,Z)\notin\mathcal A\Rightarrow(Y,Z+1)\notin\mathcal A$, and a vote in favour never
+destroys it, $(Y,Z)\in\mathcal A\Rightarrow(Y+1,Z)\in\mathcal A$.
+\end{definition}
+
+\begin{theorem}[Tempered posteriors with a fixed learning rate]\label{thm:participation}
+For every fixed $\eta>0$ and $a,b>0$, and every tally with $Y+Z<N$,
+\[
+  C_\eta(Y,Z+1)\;\le\;C_\eta(Y,Z)\;\le\;C_\eta(Y+1,Z).
+\]
+Hence every rule that accepts when $C_\eta\ge1-\alpha$ is participation-monotone. In
+particular this holds under random arrival ($\eta=1$).
+\end{theorem}
+\begin{proof}
+We use two standard facts: $\Beta(a,b)$ is stochastically increasing in $a$ and decreasing
+in $b$, and $\Bin(k,\theta)$ is stochastically increasing in $\theta$ and in $k$. Write
+$\theta\sim\Beta(a+\eta Y,b+\eta Z)$ and $S\sim\Bin(K,\theta)$.
+
+\emph{A vote against.} The new belief has $\theta'\sim\Beta(a+\eta Y,b+\eta Z+\eta)$,
+which is stochastically below $\theta$, and $S'\sim\Bin(K-1,\theta')$, which is
+stochastically below $\Bin(K-1,\theta)$ and hence below $S$. The count $Y$ and the
+threshold $\tau N$ are unchanged, so $\Prob(Y+S'>\tau N)\le\Prob(Y+S>\tau N)$.
+
+\emph{A vote in favour.} The new belief has $\theta''\sim\Beta(a+\eta Y+\eta,b+\eta Z)$,
+stochastically above $\theta$, and $S''\sim\Bin(K-1,\theta'')$. Write $S=S_{K-1}+B$ with
+$S_{K-1}\sim\Bin(K-1,\theta)$ and $B\in\{0,1\}$. Then $Y+S\le Y+1+S_{K-1}$, which is
+stochastically below $Y+1+S''$. So $\Prob(Y+S>\tau N)\le\Prob(Y+1+S''>\tau N)$.
+\end{proof}
+
+\begin{theorem}[Rules with a concave boundary]\label{thm:concave}
+Let $h:[0,N]\to[0,\infty)$ be concave with $h(N)\ge\tau N$, and let the rule accept at a
+tally with $n=Y+Z$ votes when $Y>\tau N$ or $Y>h(n)$. Then the rule is
+participation-monotone. This covers the bounded-correlation rule, with
+$h(n)=\tau n+r\sqrt{\tau(1-\tau)}\sqrt{n(N-n)}$, the early-bloc rule, with
+$h(n)=\tau n+\frac{\kappa(1-\tau)}{1-\kappa}(N-n)$, and the absolute-majority rule, with
+$h\equiv\tau N$.
+\end{theorem}
+\begin{proof}
+\emph{A vote against.} If $(Y,Z)$ is not accepted then $Y\le\tau N$ and $Y\le h(n)$.
+Since $n+1$ lies between $n$ and $N$ and $h$ is concave,
+$h(n+1)\ge\min\{h(n),h(N)\}\ge\min\{h(n),\tau N\}\ge Y$, so $(Y,Z+1)$ is not accepted.
+
+\emph{A vote in favour.} Let $(Y,Z)$ be accepted. If $Y>\tau N$ then $Y+1>\tau N$.
+Otherwise $Z<\ell(n)$, where $\ell(n)=n-h(n)$ is convex with $\ell(0)\le0$. As $Z\ge0$ we
+have $\ell(n)>0$ and $n\ge1$, and convexity gives
+$\ell(n)\le\frac{n}{n+1}\ell(n+1)+\frac{1}{n+1}\ell(0)\le\frac{n}{n+1}\ell(n+1)$. So
+$\ell(n+1)>\ell(n)>Z$, that is, $Y+1>h(n+1)$. The three rules have the stated $h$ by
+Theorem~\ref{thm:curves}, after multiplying the lead by $n$.
+\end{proof}
+
+A fixed quorum corresponds to $h(n)=\infty$ for $n<qN$ and $h(n)=\tau n$ after it, which
+is not concave, and the theorem's conclusion fails for it. The 2018 formula has a learning
+rate $\eta=c/K$ that changes with every vote, so the proof of
+Theorem~\ref{thm:participation} does not apply to it. We checked every tally for
+$N\in\{21,50,101\}$ and $c\in\{1,10\}$ and found no violation; we state monotonicity of
+the 2018 formula as a conjecture.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Quorum rules.} That no yes/no rule can represent the membership under abstention
+without restricting what abstainers want, and that the rule should be derived from a
+reading of abstention, is argued axiomatically by \citet{cortereal2004}. The perverse
+incentives of participation quorums are analysed by \citet{herrera2010} and
+\citet{aguiar2010}, and \citet{maniquet2015} show that approval quorums avoid them. Our
+contribution to this line is quantitative: the reading of abstention is a distribution or
+a bound on the voter/non-voter gap, and the rule, its error rate and its participation
+property follow from it.
+
+\paragraph{Inference about non-voters.} The closest work is \citet{bhatt2026}, who derive
+dynamic majority-quorum rules from Bayesian inference about non-voters with a uniform
+prior and arrival that does not depend on the vote, solve the optimal stopping problem
+with a deadline, and calibrate on Polkadot referenda. Their baseline belief is the case
+$\eta=1$ of our family. They observe that early participation is unrepresentative and
+absorb it in a calibrated parameter; they leave asymmetric arrival to future work. We
+treat selection as the primary object, through the identity of Lemma~\ref{lem:identity}
+and the data defect correlation of \citet{meng2018}, and give guarantees conditional on a
+bound on it.
+
+\paragraph{Deciding from a sample of ballots.} Risk-limiting audits
+\citep{lindeman2012} and confidence sequences for sampling without replacement
+\citep{waudbysmith2020,howard2021} control the error of a decision taken from a growing
+random sample of ballots. The same idea is used for continuously monitored
+experiments under the name always-valid inference \citep{johari2022}.
+Theorem~\ref{thm:every} applies that machinery to a vote in progress and claims no novelty
+for it; Proposition~\ref{prop:impossible} and Table~\ref{tab:live} show where it stops when
+the sample selects itself.
+
+\paragraph{Limits: strategic timing and herding.} We assume that a member's vote does not
+depend on when it is cast. With a public running tally this can fail: voters may wait for
+the last minute or follow the interim majority \citep{yaish2024}. A rule that closes the
+vote early changes those incentives, and the participation result of
+Section~\ref{sec:participation} addresses only the decision whether to vote, not when.
+Strategic timing is outside this draft.
+
+\section{Status of this draft and next steps}\label{sec:status}
+
+\paragraph{Proved.} Lemmas~\ref{lem:identity} to~\ref{lem:variance};
+Propositions~\ref{prop:tipping}, \ref{prop:duality}, \ref{prop:random}
+and~\ref{prop:impossible}; Theorems~\ref{thm:curves}, \ref{thm:prior}, \ref{thm:every},
+\ref{thm:participation} and~\ref{thm:concave}. The proofs are short and have not yet been
+read by anyone but their author; the numerical checks in \texttt{code/} agree with each of
+them.
+
+\paragraph{Verified numerically only.} The implied correlation~\eqref{eq:implied}, which is
+a large-sample approximation; the participation property of the 2018 formula; the
+conservativeness of effective counts for score votes (Remark~\ref{rem:score}), which is
+not verified at all.
+
+\paragraph{Open.} (i) A rule with a guarantee for every community under a stated bound on
+selection that is less demanding than the deterministic curve of
+Theorem~\ref{thm:curves}(b); the natural candidate combines the confidence sequence of
+Theorem~\ref{thm:every} with an allowance for an early bloc. (ii) Competing proposals, by
+applying the framework to pairwise differences. (iii) The arrival of votes over time, with
+the target changed to the members who will have voted by the deadline. (iv) The empirical
+part: how large the voter/non-voter gap and the early/late gap are in open voting records,
+and how the rules would have performed. Survey evidence on the opinions of non-voters
+exists for Swiss referenda \citep{leininger2017} and is a candidate source for the size of
+the gap.
+
+\paragraph{References not yet read in full.} We have read \citet{meng2018} in full and the
+main text of \citet{bhatt2026}. The other references are cited for the established results
+named in the text, several from their abstracts only, and are still to be read in full
+before submission; the wording of claims about them should be rechecked then.
+
+\appendix
+
+\section{Corrections to the 2018 draft}\label{app:corrections}
+
+Reimplementing the 2018 notebook in Python (\texttt{code/statquorum.py}, with tests that
+reproduce its stored outputs) showed that the draft mixed two versions of the formula. The
+code and most outputs use $c=10$; the table of national votes and the dynamic-quorum
+example were computed with $c=1$. With $c=10$ the UK referendum has credibility $0.759$
+and the US popular vote $0.572$ (the draft reported $0.598$ and $0.526$). The draft's
+statement that $21$ votes in favour against $10$ reach $90\%$ credibility in a community
+of $100$ holds for neither value: $24$ are needed with $c=10$. The draft's first displayed
+formula omits $c$. The values in this paper are computed with $c=10$ throughout.
+
+\section{Reproducibility}\label{app:code}
+
+All numbers and the figure are produced by the code in the repository:
+\texttt{code/statquorum.py} (credibilities, curves, tipping points; $17$ tests in
+\texttt{code/test\_statquorum.py}), \texttt{code/paper\_tables.py}
+(Tables~\ref{tab:tipping} and~\ref{tab:live} and the participation checks, all exact) and
+\texttt{code/fig\_quorum\_map.py} (Figure~\ref{fig:map}). The national figures are those
+used in the 2018 draft \citep{brexitresults,usaresults1,usaresults2}.
+
+\begin{thebibliography}{99}
+
+\bibitem[Aguiar-Conraria and Magalh\~aes(2010)]{aguiar2010}
+L.~Aguiar-Conraria and P.~C. Magalh\~aes.
+\newblock Referendum design, quorum rules and turnout.
+\newblock \emph{Public Choice}, 144(1--2):63--81, 2010.
+\newblock \href{https://doi.org/10.1007/s11127-009-9504-1}{doi:10.1007/s11127-009-9504-1}.
+
+\bibitem[Bhatia and Davis(2000)]{bhatia2000}
+R.~Bhatia and C.~Davis.
+\newblock A better bound on the variance.
+\newblock \emph{The American Mathematical Monthly}, 107(4):353--357, 2000.
+\newblock \href{https://doi.org/10.1080/00029890.2000.12005203}{doi:10.1080/00029890.2000.12005203}.
+
+\bibitem[Bhatt et~al.(2026)Bhatt, Gehrlein, and Valkanova]{bhatt2026}
+B.~N. Bhatt, J.~Gehrlein, and K.~Valkanova.
+\newblock Optimal dynamic majority-quorum rules: Theory and evidence.
+\newblock arXiv:2610.14391, 2026.
+
+\bibitem[Bissiri et~al.(2016)Bissiri, Holmes, and Walker]{bissiri2016}
+P.~G. Bissiri, C.~C. Holmes, and S.~G. Walker.
+\newblock A general framework for updating belief distributions.
+\newblock \emph{Journal of the Royal Statistical Society: Series B}, 78(5):1103--1130, 2016.
+\newblock \href{https://doi.org/10.1111/rssb.12158}{doi:10.1111/rssb.12158}.
+
+\bibitem[Burdges et~al.(2020)]{burdges2020}
+J.~Burdges, A.~Cevallos, P.~Czaban, R.~Habermeier, S.~Hosseini, et~al.
+\newblock Overview of Polkadot and its design considerations.
+\newblock arXiv:2005.13456, 2020.
+
+\bibitem[C\^orte-Real and Pereira(2004)]{cortereal2004}
+P.~P. C\^orte-Real and P.~T. Pereira.
+\newblock The voter who wasn't there: Referenda, representation and abstention.
+\newblock \emph{Social Choice and Welfare}, 22(2):349--369, 2004.
+\newblock \href{https://doi.org/10.1007/s00355-003-0219-9}{doi:10.1007/s00355-003-0219-9}.
+
+\bibitem[Federal Election Commission(2016)]{usaresults1}
+Federal Election Commission.
+\newblock Official 2016 presidential general election results, 2016.
+
+\bibitem[Fishburn and Brams(1983)]{fishburn1983}
+P.~C. Fishburn and S.~J. Brams.
+\newblock Paradoxes of preferential voting.
+\newblock \emph{Mathematics Magazine}, 56(4):207--214, 1983.
+\newblock \href{https://doi.org/10.1080/0025570X.1983.11977044}{doi:10.1080/0025570X.1983.11977044}.
+
+\bibitem[Gr\"unwald and van Ommen(2017)]{grunwald2017}
+P.~Gr\"unwald and T.~van Ommen.
+\newblock Inconsistency of Bayesian inference for misspecified linear models, and a
+  proposal for repairing it.
+\newblock \emph{Bayesian Analysis}, 12(4):1069--1103, 2017.
+\newblock \href{https://doi.org/10.1214/17-BA1085}{doi:10.1214/17-BA1085}.
+
+\bibitem[Herrera and Mattozzi(2010)]{herrera2010}
+H.~Herrera and A.~Mattozzi.
+\newblock Quorum and turnout in referenda.
+\newblock \emph{Journal of the European Economic Association}, 8(4):838--871, 2010.
+\newblock \href{https://doi.org/10.1111/j.1542-4774.2010.tb00542.x}{doi:10.1111/j.1542-4774.2010.tb00542.x}.
+
+\bibitem[Howard et~al.(2021)Howard, Ramdas, McAuliffe, and Sekhon]{howard2021}
+S.~R. Howard, A.~Ramdas, J.~McAuliffe, and J.~Sekhon.
+\newblock Time-uniform, nonparametric, nonasymptotic confidence sequences.
+\newblock \emph{The Annals of Statistics}, 49(2):1055--1080, 2021.
+\newblock \href{https://doi.org/10.1214/20-AOS1991}{doi:10.1214/20-AOS1991}.
+
+\bibitem[Johari et~al.(2022)Johari, Koomen, Pekelis, and Walsh]{johari2022}
+R.~Johari, P.~Koomen, L.~Pekelis, and D.~Walsh.
+\newblock Always valid inference: Continuous monitoring of A/B tests.
+\newblock \emph{Operations Research}, 70(3):1806--1821, 2022.
+\newblock \href{https://doi.org/10.1287/opre.2021.2135}{doi:10.1287/opre.2021.2135}.
+
+\bibitem[Leininger and Heyne(2017)]{leininger2017}
+A.~Leininger and L.~Heyne.
+\newblock How representative are referendums? Evidence from 20 years of Swiss referendums.
+\newblock \emph{Electoral Studies}, 48:84--97, 2017.
+\newblock \href{https://doi.org/10.1016/j.electstud.2017.05.006}{doi:10.1016/j.electstud.2017.05.006}.
+
+\bibitem[Lindeman and Stark(2012)]{lindeman2012}
+M.~Lindeman and P.~B. Stark.
+\newblock A gentle introduction to risk-limiting audits.
+\newblock \emph{IEEE Security \& Privacy}, 10(5):42--49, 2012.
+\newblock \href{https://doi.org/10.1109/MSP.2012.56}{doi:10.1109/MSP.2012.56}.
+
+\bibitem[Liublinska and Rubin(2014)]{liublinska2014}
+V.~Liublinska and D.~B. Rubin.
+\newblock Sensitivity analysis for a partially missing binary outcome in a two-arm
+  randomized clinical trial.
+\newblock \emph{Statistics in Medicine}, 33(24):4170--4185, 2014.
+\newblock \href{https://doi.org/10.1002/sim.6197}{doi:10.1002/sim.6197}.
+
+\bibitem[Maniquet and Morelli(2015)]{maniquet2015}
+F.~Maniquet and M.~Morelli.
+\newblock Approval quorums dominate participation quorums.
+\newblock \emph{Social Choice and Welfare}, 45(1):1--27, 2015.
+\newblock \href{https://doi.org/10.1007/s00355-014-0804-0}{doi:10.1007/s00355-014-0804-0}.
+
+\bibitem[Manski(1989)]{manski1989}
+C.~F. Manski.
+\newblock Anatomy of the selection problem.
+\newblock \emph{The Journal of Human Resources}, 24(3):343--360, 1989.
+\newblock \href{https://doi.org/10.2307/145818}{doi:10.2307/145818}.
+
+\bibitem[Meng(2018)]{meng2018}
+X.-L. Meng.
+\newblock Statistical paradises and paradoxes in big data (I): Law of large populations,
+  big data paradox, and the 2016 US presidential election.
+\newblock \emph{The Annals of Applied Statistics}, 12(2):685--726, 2018.
+\newblock \href{https://doi.org/10.1214/18-AOAS1161SF}{doi:10.1214/18-AOAS1161SF}.
+
+\bibitem[Moulin(1988)]{moulin1988}
+H.~Moulin.
+\newblock Condorcet's principle implies the no show paradox.
+\newblock \emph{Journal of Economic Theory}, 45(1):53--64, 1988.
+\newblock \href{https://doi.org/10.1016/0022-0531(88)90253-0}{doi:10.1016/0022-0531(88)90253-0}.
+
+\bibitem[Parity Technologies(2020)]{polkadotwiki}
+Parity Technologies.
+\newblock Governance.
+\newblock Polkadot wiki, \url{https://github.com/paritytech/polkadot/wiki/Governance}, 2020.
+
+\bibitem[Robert et~al.(2011)Robert, Honemann, and Balch]{roberts}
+H.~M. Robert~III, D.~H. Honemann, and T.~J. Balch.
+\newblock \emph{Robert's Rules of Order Newly Revised}, 11th edition.
+\newblock Da Capo Press, 2011.
+
+\bibitem[The Electoral Commission(2016)]{brexitresults}
+The Electoral Commission.
+\newblock EU referendum results, 2016.
+
+\bibitem[United States Elections Project(2016)]{usaresults2}
+United States Elections Project.
+\newblock 2016 November general election turnout rates, 2016.
+
+\bibitem[Waudby-Smith and Ramdas(2020)]{waudbysmith2020}
+I.~Waudby-Smith and A.~Ramdas.
+\newblock Confidence sequences for sampling without replacement.
+\newblock In \emph{Advances in Neural Information Processing Systems 33}, 2020.
+\newblock arXiv:2006.04347.
+
+\bibitem[Xia and Conitzer(2011)]{xia2011}
+L.~Xia and V.~Conitzer.
+\newblock Determining possible and necessary winners given partial orders.
+\newblock \emph{Journal of Artificial Intelligence Research}, 41:25--67, 2011.
+\newblock \href{https://doi.org/10.1613/jair.3186}{doi:10.1613/jair.3186}.
+
+\bibitem[Yaish et~al.(2024)Yaish, Abramova, and B\"ohme]{yaish2024}
+A.~Yaish, S.~Abramova, and R.~B\"ohme.
+\newblock Strategic vote timing in online elections with public tallies.
+\newblock arXiv:2402.09776, 2024.
+
+\end{thebibliography}
+
+\end{document}

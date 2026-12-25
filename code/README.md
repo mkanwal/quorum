@@ -16,3 +16,15 @@ Two things the tests document about the 2018 draft:
 
 - Table 1 (Brexit 59.8%, US 2016 52.6%) and the notebook's dynamic-quorum output were computed with `c = 1`, while the notebook's code and its other outputs use `c = 10`. With `c = 10` the table values are 75.9% and 57.2%.
 - The notebook's stored output for the competing-proposals cell (0.99925) predates a later correction to that formula; the code as it stands gives a value indistinguishable from 1 for that input.
+
+## Working paper (December 2026)
+
+The working paper is `paper/statistical-quorum-working-paper.tex` (PDF beside it).
+
+- `paper_tables.py` computes the paper's two tables and the participation checks. All of
+  it is exact: the wrong-call probabilities come from dynamic programming over tallies,
+  not from random simulation. `python paper_tables.py ../paper/tables` writes the CSVs.
+- `fig_quorum_map.py` draws Figure 1. `python fig_quorum_map.py ../paper/figures/quorum_map.png`.
+- `statquorum.py` now also has the tempered-posterior credibility (`tempered_credibility`,
+  of which random arrival and the 2018 formula are the cases `eta = 1` and `eta = c / K`)
+  and Polkadot's adaptive quorum biasing curve.

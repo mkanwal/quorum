@@ -142,3 +142,31 @@ def test_no_vote_never_helps_yes_below_absolute_majority():
     for y in range(1, n // 2 + 1):
         for z in range(0, n - y - 1):
             assert slack(y, z + 1) < slack(y, z) or slack(y, z) < 0 and slack(y, z + 1) < 0
+
+
+def test_tempered_family_contains_both_rules():
+    # eta = 1 is random arrival and eta = c / K is the 2018 formula
+    for yes, no, n in [(15, 5, 100), (21, 10, 100), (41, 39, 100), (3, 9, 40)]:
+        k = n - yes - no
+        assert sq.tempered_credibility(yes, no, n, 1.0) == pytest.approx(
+            sq.random_arrival_credibility(yes, no, n, leading=False), abs=1e-12)
+        assert sq.tempered_credibility(yes, no, n, 10.0 / k) == pytest.approx(
+            sq.legacy_credibility(yes, no, n, leading=False), abs=1e-12)
+
+
+def test_tempered_implied_correlation_limits():
+    assert sq.tempered_implied_correlation(0.3, 400, 1.0) == pytest.approx(1 / 20)
+    f, n, c = 0.5, 10**6, 10.0
+    eta = c / ((1 - f) * n)
+    assert sq.tempered_implied_correlation(f, n, eta) == pytest.approx(
+        sq.legacy_implied_correlation(f, c), rel=1e-3)
+
+
+def test_adaptive_quorum_biasing_as_a_gap_assumption():
+    # 66.7% yes needed at 25% turnout; simple majority at full turnout
+    assert 0.5 + sq.lead_required_adaptive_quorum_biasing(0.25) == pytest.approx(2 / 3)
+    assert sq.lead_required_adaptive_quorum_biasing(1.0) == pytest.approx(0.0)
+    for f in (0.05, 0.25, 0.6, 0.9):
+        lead = sq.lead_required_adaptive_quorum_biasing(f)
+        # tipping gap of a tally sitting exactly on the curve
+        assert lead / (1 - f) == pytest.approx(1 / (2 * (1 + math.sqrt(f)) ** 2))

@@ -162,6 +162,32 @@ def random_arrival_credibility(yes: float, no: float, population: int,
 # The identity and the lead-versus-turnout curves
 # ---------------------------------------------------------------------------
 
+def tempered_credibility(yes: float, no: float, population: int, eta: float,
+                         majority: float = 0.5,
+                         prior: tuple[float, float] = (1.0, 1.0)) -> float:
+    """Probability that the proposal passes when each vote cast counts as ``eta`` random draws.
+
+    The yes rate among the ``K`` outstanding votes is given the tempered posterior
+    ``Beta(prior + eta * (yes, no))`` and the outstanding yes votes are binomial given
+    that rate. ``eta = 1`` is random arrival; ``eta = c / K`` is the 2018 formula.
+    """
+    k = int(round(population - yes - no))
+    if k <= 0:
+        return 1.0 if yes > majority * population else 0.0
+    needed = math.floor(majority * population - yes)
+    return _predictive_sf(needed, k, prior[0] + eta * yes, prior[1] + eta * no)
+
+
+def tempered_implied_correlation(turnout: float, population: int, eta: float) -> float:
+    """Root-mean-square data defect correlation implied by a tempered posterior.
+
+    Large-sample approximation: ``sqrt((f + (1 - f) / eta) / N)``. With ``eta = 1`` this
+    is ``1 / sqrt(N)`` (random arrival); with ``eta = c / K`` it is close to
+    ``(1 - f) / sqrt(c)`` (see ``legacy_implied_correlation``).
+    """
+    return math.sqrt((turnout + (1 - turnout) / eta) / population)
+
+
 def data_defect_correlation(votes: Sequence[float], voted: Sequence[bool]) -> float:
     """Finite-population correlation between having voted and one's vote.
 
@@ -219,6 +245,16 @@ def lead_required_early_bloc(turnout: float, bloc: float, majority: float = 0.5)
     if turnout < bloc:
         raise ValueError("turnout cannot be below the bloc share once the bloc has voted")
     return bloc * (1 - majority) / (1 - bloc) * (1 - turnout) / turnout
+
+
+def lead_required_adaptive_quorum_biasing(turnout: float) -> float:
+    """Lead over one half demanded by Polkadot's adaptive quorum biasing (positive bias).
+
+    A referendum passes when ``aye * sqrt(turnout) > nay``, so the yes share needed
+    among votes cast is ``1 / (1 + sqrt(turnout))``. In the terms used here the rule
+    tolerates a voter/non-voter gap of up to ``1 / (2 * (1 + sqrt(turnout)) ** 2)``.
+    """
+    return 1.0 / (1.0 + math.sqrt(turnout)) - 0.5
 
 
 def legacy_implied_correlation(turnout: float, c: float = 10.0) -> float:
