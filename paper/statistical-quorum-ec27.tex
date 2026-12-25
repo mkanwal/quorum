@@ -549,19 +549,28 @@ United States presidential election, where the ballots counted after election da
 tended to favour the Democratic candidate since 2004 \citep{foley2020}: the votes that
 enter a tally late are not a random sample of the votes.
 
-\paragraph{Two clocks: a modelling choice.} A full account would give each group of
-members its own clock. A tally does not record who the voters are. It records only the
-side each one took. So we let the side stand in for the groups, and give each side its own
-arrival curve, with $g_y$ of the eventual yes votes and $g_z$ of the eventual no votes in
-by now. This is the simplest model in which timing and opinion are related. It is a
-modelling choice and an extra layer on top of the single clock, and it earns its place
-only where a community's past votes show two things: that the two sides do differ in
-timing, and that the difference is stable from one vote to the next. On Wikipedia the
-record shows both (below), although it shows the difference in timing and not its cause.
-On Polkadot referenda it shows the first without the second: $41\%$ of $225$ referenda
-reject equal timing, but no votes arrive first in $28\%$ of them and yes votes first in
-$13\%$. There a fixed pair of clocks would be wrong, and the lateness of a side can only
-be bounded, as in Theorem~\ref{thm:late}.
+\paragraph{Two clocks: what groups look like in a tally.} A full account would give each
+group of members its own clock. A tally does not record who the voters are. It records
+only the side each one took. Nothing is lost by this. Suppose the members fall into any
+number of unseen groups, each arriving on its own clock and each with its own share of
+yes votes. Then the yes votes and the no votes of the whole community arrive as exactly
+two independent processes, one for each side, and each side's clock is an average of the
+group clocks, weighted by how many of that side's votes each group supplies
+(Proposition~\ref{prop:arr:groups}). The two sides share a clock if the groups share a
+clock or all lean the same way, and in general not otherwise. So two clocks are not a
+further assumption stacked on the single clock. They are what any such group structure
+looks like when only the side is recorded, and the single clock is the special case.
+Write $g_y$ for the share of the eventual yes votes that are in by now and $g_z$ for the
+share of the eventual no votes.
+
+What remains a choice is to read the clocks of a vote in progress from the community's
+past votes. That is justified only where the past votes show two things: that the two
+sides do differ in timing, and that the difference is stable in direction from one vote
+to the next. On Wikipedia the record shows both (below), although it shows the difference
+in timing and not its cause. On Polkadot referenda it shows the first without the second:
+$41\%$ of $225$ referenda reject equal timing, but no votes arrive first in $28\%$ of the
+$225$ and yes votes first in $13\%$. There a fixed pair of clocks would be wrong, and the
+lateness of a side can only be bounded, as in Theorem~\ref{thm:late}.
 
 With two clocks each vote is weighted by its side's clock: the predicted final tally is
 $Y/g_y$ against $Z/g_z$, and the credibility follows from the spread around these values
