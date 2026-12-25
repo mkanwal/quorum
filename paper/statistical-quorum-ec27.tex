@@ -557,8 +557,9 @@ vote independently of one another. Then, for given group sizes, the yes votes an
 votes of the whole community arrive as two independent processes, one for each side, and
 each side's clock is an average of the group clocks, weighted by how many of that side's
 votes each group supplies (Proposition~\ref{prop:arr:groups}). The two sides share a clock
-if the groups share a clock or have the same share of yes votes, and in general not
-otherwise. So two clocks are not a
+exactly when, across the groups, the share of yes votes is uncorrelated with the clock.
+That is the precise form of ``timing and opinion are unrelated'', and it holds in
+particular when the groups share a clock or share a yes rate. So two clocks are not a
 further assumption stacked on the single clock. They are what any such group structure
 looks like when only the side is recorded, and the single clock is the special case.
 Write $g_y$ for the share of the eventual yes votes that are in by now and $g_z$ for the
