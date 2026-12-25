@@ -1,0 +1,34 @@
+check, silent delegate with 12 followers, trust 0.35: variance 9.017 by the formula, 8.993 simulated
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.527, between 0.3 and 0.7 in 501 referenda
+== A. real votes, learned links: 453 referenda from 2025, members = final direct voters (median 64) ==
+  exact rule, no delegation: called 452 of 453; direct votes in at the call: mean share 0.349, median 0.274; wrong calls 15.0 (0.033 of calls)
+  links x 0.0: called 452 of 453; direct votes in at the call: mean share 0.349, median 0.274; wrong calls 15.0 (0.033 of calls)
+  links x 0.5: called 453 of 453; direct votes in at the call: mean share 0.212, median 0.152; wrong calls 35.0 (0.077 of calls)
+  links x 1.0: called 453 of 453; direct votes in at the call: mean share 0.170, median 0.122; wrong calls 45.0 (0.099 of calls)
+  lean only: called 452 of 453; direct votes in at the call: mean share 0.346, median 0.274; wrong calls 14.0 (0.031 of calls)
+  links x 1.0 with lean: called 453 of 453; direct votes in at the call: mean share 0.168, median 0.122; wrong calls 48.0 (0.106 of calls)
+  referenda called by both 'links x 0.0' and 'links x 1.0': 452; share of direct votes at the call changes by -0.179 on average; earlier with links in 449, later in 0
+  other levels (mean share of direct votes in at the call, wrong calls as a share of calls):
+    links x 0.0: 0.7: 0.141, 0.148; 0.8: 0.236, 0.086; 0.9: 0.349, 0.033; 0.95: 0.418, 0.020; 0.99: 0.511, 0.005
+    links x 0.5: 0.7: 0.082, 0.168; 0.8: 0.135, 0.139; 0.9: 0.212, 0.077; 0.95: 0.263, 0.049; 0.99: 0.342, 0.027
+    links x 1.0: 0.7: 0.066, 0.192; 0.8: 0.106, 0.148; 0.9: 0.170, 0.099; 0.95: 0.215, 0.068; 0.99: 0.285, 0.036
+    lean only: 0.7: 0.138, 0.146; 0.8: 0.239, 0.077; 0.9: 0.346, 0.031; 0.95: 0.413, 0.016; 0.99: 0.508, 0.005
+    links x 1.0 with lean: 0.7: 0.067, 0.177; 0.8: 0.106, 0.141; 0.9: 0.168, 0.106; 0.95: 0.213, 0.068; 0.99: 0.285, 0.031
+== B. declared delegations: 225 sampled referenda; direct voters median 84, delegating accounts median 163 (0.624 of members); delegating accounts left out because their delegate has no timed vote: 709 ==
+  trust learned from earlier referenda: median 0.462, range 0.348 to 0.492
+  rule trust 0.0: called 150 of 225; direct votes in at the call: mean share 0.613, median 0.618; wrong calls, true trust 0.13: 1.4 (0.009); true trust 0.35: 1.7 (0.011); true trust 1.0: 5.0 (0.033)
+  rule trust 0.2: called 186 of 225; direct votes in at the call: mean share 0.590, median 0.564; wrong calls, true trust 0.13: 1.4 (0.008); true trust 0.35: 1.7 (0.009); true trust 1.0: 4.0 (0.022)
+  rule trust 0.35: called 199 of 225; direct votes in at the call: mean share 0.546, median 0.504; wrong calls, true trust 0.13: 2.1 (0.010); true trust 0.35: 2.2 (0.011); true trust 1.0: 5.0 (0.025)
+  rule trust 0.5: called 207 of 225; direct votes in at the call: mean share 0.513, median 0.469; wrong calls, true trust 0.13: 3.7 (0.018); true trust 0.35: 3.3 (0.016); true trust 1.0: 4.0 (0.019)
+  rule trust 1.0: called 225 of 225; direct votes in at the call: mean share 0.476, median 0.444; wrong calls, true trust 0.13: 17.1 (0.076); true trust 0.35: 12.5 (0.055); true trust 1.0: 4.0 (0.018)
+  rule trust learned from earlier referenda: called 204 of 225; direct votes in at the call: mean share 0.532, median 0.490; wrong calls, true trust 0.13: 3.4 (0.017); true trust 0.35: 3.2 (0.016); true trust 1.0: 4.0 (0.020)
+  other levels (referenda called, mean share of direct votes in at the call, wrong calls as a share of calls if the true trust is 0.35):
+    rule trust 0.0: 0.7: 210, 0.336, 0.072; 0.8: 191, 0.490, 0.026; 0.9: 150, 0.613, 0.011; 0.95: 125, 0.713, 0.007; 0.99: 63, 0.777, 0.000
+    rule trust 0.2: 0.7: 216, 0.315, 0.070; 0.8: 205, 0.452, 0.024; 0.9: 186, 0.590, 0.009; 0.95: 161, 0.664, 0.005; 0.99: 120, 0.787, 0.000
+    rule trust 0.35: 0.7: 218, 0.299, 0.065; 0.8: 212, 0.433, 0.024; 0.9: 199, 0.546, 0.011; 0.95: 190, 0.627, 0.004; 0.99: 163, 0.734, 0.000
+    rule trust 0.5: 0.7: 222, 0.291, 0.076; 0.8: 216, 0.416, 0.025; 0.9: 207, 0.513, 0.016; 0.95: 197, 0.574, 0.004; 0.99: 188, 0.658, 0.000
+    rule trust 1.0: 0.7: 225, 0.274, 0.096; 0.8: 225, 0.382, 0.059; 0.9: 225, 0.476, 0.055; 0.95: 225, 0.514, 0.055; 0.99: 225, 0.565, 0.045
+    rule trust learned from earlier referenda: 0.7: 220, 0.297, 0.066; 0.8: 215, 0.426, 0.024; 0.9: 204, 0.532, 0.016; 0.95: 193, 0.598, 0.004; 0.99: 182, 0.699, 0.000
