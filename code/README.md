@@ -63,6 +63,6 @@ keep a column for the 2018 formula.
 as a fixed resource"): the cost of one decision under the rule (large-community limit) and
 under the bounded-correlation curve, level attention with early closing against a fixed
 quorum on the same votes, and a simulation of steering policies. `python attention.py`
-prints every number the section quotes (about 4 minutes, fixed seed); a record of that
+prints every number the section quotes (about 8 minutes, fixed seed); a record of that
 output is `paper/tables/attention/attention_numbers.txt`. `test_attention.py` checks the
 counting results on random instances and that the rule table agrees with `paper_tables.py`.

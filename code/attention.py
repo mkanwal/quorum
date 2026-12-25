@@ -1,6 +1,6 @@
 """Attention as a fixed resource: checks and numbers for the attention section.
 
-Run:  python attention.py            (about 3 minutes; prints every number the section quotes)
+Run:  python attention.py            (about 8 minutes; prints every number the section quotes)
 Test: python -m pytest -q test_attention.py
 
 What it does
@@ -279,7 +279,7 @@ def draw_proposals(rng: np.random.Generator, J: int, N: int):
 
 
 def illustration(rng: np.random.Generator, table: np.ndarray, J: int = 20, q: float = 0.3,
-                 tau: float = 0.5, reps: int = 2000) -> dict:
+                 tau: float = 0.5, reps: int = 10000) -> dict:
     """The same J n_q votes under a fixed quorum q and under `table` with early closing."""
     N = table.shape[0] - 1
     nq = math.ceil(q * N)
@@ -311,10 +311,39 @@ def illustration(rng: np.random.Generator, table: np.ndarray, J: int = 20, q: fl
     res = {"J": J, "N": N, "n_q": nq, "budget": B}
     for k, v in out.items():
         v = np.asarray(v, dtype=float)
-        res[k] = round(float(np.nanmean(v)), 2) if not np.isnan(v).all() else None
+        res[k] = round(float(np.nanmean(v)), 3) if not np.isnan(v).all() else None
+    for k in ("stat: decided", "stat: wrong"):
+        res[k + " (se)"] = round(float(np.std(out[k]) / math.sqrt(reps)), 4)
     res["share of periods in which the budget decides everything"] = round(
         float(np.mean(np.array(out["votes to decide all"]) <= B)), 3)
     return res
+
+
+def exact_fixed_quorum(table: np.ndarray, q: float, J: int = 20, tau: float = 0.5) -> dict:
+    """Exact expectations for J proposals under a fixed quorum q, support uniform on
+    0..N and random arrival: the tally at n_q votes is hypergeometric."""
+    N = table.shape[0] - 1
+    nq = math.ceil(q * N)
+    y = np.arange(nq + 1)
+    called = table[y, nq - y] != WAIT
+    wrong = backed = 0.0
+    for M in range(N + 1):
+        pmf = stats.hypergeom.pmf(y, N, M, nq)
+        backed += pmf[called].sum()
+        wrong += pmf[(y > tau * nq) != (M > tau * N)].sum()
+    return {"n_q": nq, "backed by the rule": round(float(J * backed / (N + 1)), 3),
+            "wrong": round(float(J * wrong / (N + 1)), 3)}
+
+
+def exact_rule_cost(table: np.ndarray, J: int = 20, tau: float = 0.5) -> dict:
+    """Exact expected votes to decide all J proposals, and expected wrong decisions when
+    all are decided, support uniform on 0..N and random arrival (dynamic programming of
+    paper_tables.live_watching)."""
+    import paper_tables as pt
+    N = table.shape[0] - 1
+    rows = [pt.live_watching(N, M, table, majority=tau) for M in range(N + 1)]
+    return {"votes to decide all": round(J * float(np.mean([r["votes"] for r in rows])), 1),
+            "wrong when all are decided": round(J * float(np.mean([r["wrong"] for r in rows])), 3)}
 
 
 # --------------------------------------------------------------------------------------
@@ -393,7 +422,7 @@ POLICIES = ("level", "random", "nearest", "contested", "uncertain", "clairvoyant
 
 
 def steering(rng: np.random.Generator, table: np.ndarray, J: int = 20, tau: float = 0.5,
-             reps: int = 500, budgets: tuple[int, ...] = (600,)) -> dict:
+             reps: int = 1500, budgets: tuple[int, ...] = (600,)) -> dict:
     N = table.shape[0] - 1
     rem = remaining_table(table, tau)
     wait = {p: [] for p in POLICIES}
@@ -451,17 +480,16 @@ def main() -> int:
           "alpha = 0.1: " + ", ".join(f"N = {N}: {math.sqrt(2 * math.log(10) / N):.3f}"
                                       for N in (100, 10_000)))
 
-    tables = {"rule c=10 90%": rule_table(100), "curve r=0.2": curve_table(100, 0.2),
-              "curve r=0.3": curve_table(100, 0.3)}
+    table = rule_table(100)
+    print("3. Illustration: 20 proposals, community of 100, the rule with c = 10 at 90%")
+    print("   exact, rule:", exact_rule_cost(table))
     for q in (0.3, 0.5):
-        print(f"3. Illustration: 20 proposals, community of 100, {int(100 * q)}% fixed quorum, same votes")
-        for name, table in tables.items():
-            print(f"   {name:14s}", illustration(rng, table, q=q))
+        print(f"   exact, {int(100 * q)}% fixed quorum:", exact_fixed_quorum(table, q))
+        print(f"   simulated, same votes as a {int(100 * q)}% quorum:", illustration(rng, table, q=q))
 
-    for name, budgets in (("rule c=10 90%", (600, 1000)), ("curve r=0.3", (600,))):
-        print(f"4. Steering policies, 20 proposals, community of 100, {name}")
-        for p, row in steering(rng, tables[name], budgets=budgets).items():
-            print(f"   {p:12s}", row)
+    print("4. Steering policies, 20 proposals, community of 100, the rule with c = 10 at 90%")
+    for p, row in steering(rng, table, budgets=(600, 1000)).items():
+        print(f"   {p:12s}", row)
 
     ok = (a["violations"] == b["violations"] == w["violations"] == 0
           and d["wrong calls"] == 0 and d["calls later than the guaranteed turnout"] == 0)
