@@ -41,9 +41,11 @@
 \maketitle
 
 \begin{abstract}
-A quorum rule answers one question: have enough members voted for the result to stand for
-the whole community? Fixed participation quorums answer it without looking at the tally,
-and they reward opponents for staying home. We define a \emph{statistical quorum}: a vote
+A community's attention is a fixed resource, and a quorum rule decides how much of it a
+proposal consumes: it says when enough members have voted for the result to stand for the
+whole community. Stopping early saves attention and risks a decision the community would
+not have made, so the central trade-off is speed against reliability. Fixed participation
+quorums make it without looking at the tally, and they reward opponents for staying home. We define a \emph{statistical quorum}: a vote
 has quorum when the probability that the full membership would reach the same decision is
 high enough. The definition rests on an accounting identity. The full result equals the
 voters' result minus the share of non-voters times the gap between voters and non-voters.
@@ -68,7 +70,32 @@ wrong on $4$ of $446$.
 
 \section{Introduction}
 
-A community of $N$ members votes on a proposal. Partway through, $35$ have voted yes and
+A community's attention is a fixed resource. The time its members spend reading, debating
+and voting on one proposal is not available for the next proposal, or for the work the
+community exists to do. The usual answer to low turnout is to ask for more attention. We
+ask a different question: for a fixed amount of attention, where should it go? A quorum
+rule is the instrument that allocates it, because it says when the community may stop
+attending to a proposal and act on the result. Stopping early frees attention and risks a
+decision that the whole community would not have made. Waiting buys reliability and pays
+for it in votes. Speed against reliability is therefore the central trade-off of this
+paper, and we judge a quorum rule by the two numbers that describe it: how often it calls
+a result the community would not have reached, and how many votes it needs before it
+calls.
+
+The trade-off is visible in every result below. In a community of $100$ split $45$ to
+$55$, a rule that treats voters as a random sample calls the result after $20$ votes on
+average and is wrong in $21\%$ of votes; a rule that is safe for every community under
+random arrival is wrong in $1.1\%$ and waits for $75$ (Table~\ref{tab:live}). In $615$
+Wikipedia adminship votes that ran for seven days, judged against a threshold of $70\%$
+support, a rule that assumes late voters arrive like early ones calls $560$ results after
+one day and gets $24$ wrong; a rule that lets supporters and opponents arrive on different
+clocks calls $446$ and gets $4$ wrong; a rule that assumes nothing about how late voters
+vote makes no wrong call on any day and has called only $50$ results by the fourth
+(Table~\ref{tab:arr:calls}). Speed is bought with assumptions about the
+members who have not voted, and the purpose of the framework is to state what is assumed
+and what it buys.
+
+Consider a community of $N$ members voting on a proposal. Partway through, $35$ have voted yes and
 none has voted no. Robert's Rules \citep{roberts} would ask whether $35$ is at least the
 quorum written in the bylaws. That number was fixed before anyone knew what the vote would
 look like, and it treats $35$ to $0$ exactly like $18$ to $17$. Most people's intuition
@@ -76,6 +103,8 @@ differs: a unanimous third of the membership says a great deal about the rest, a
 near tie says very little, whatever the turnout.
 
 This paper turns that intuition into a rule with stated assumptions and proved properties.
+A unanimous third does not need the attention of the other two thirds, and a near tie needs
+all the attention it can get.
 The object of interest is the decision the \emph{whole} membership would reach if everyone
 voted. A partial tally is evidence about it, and the strength of the evidence depends on
 two things: how lopsided the tally is, and how different the members who have not voted
