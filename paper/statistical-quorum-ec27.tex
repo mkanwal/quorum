@@ -551,20 +551,24 @@ enter a tally late are not a random sample of the votes.
 
 \paragraph{Two clocks: what groups look like in a tally.} A full account would give each
 group of members its own clock. A tally does not record who the voters are. It records
-only the side each one took. Nothing is lost by this. Suppose the members fall into any
-number of unseen groups, each arriving on its own clock and each with its own share of
-yes votes. Then the yes votes and the no votes of the whole community arrive as exactly
-two independent processes, one for each side, and each side's clock is an average of the
-group clocks, weighted by how many of that side's votes each group supplies
-(Proposition~\ref{prop:arr:groups}). The two sides share a clock if the groups share a
-clock or all lean the same way, and in general not otherwise. So two clocks are not a
+only the side each one took. Suppose the members fall into any number of unseen groups,
+each large, each on its own clock and with its own share of yes votes, and suppose members
+vote independently of one another. Then, for given group sizes, the yes votes and the no
+votes of the whole community arrive as two independent processes, one for each side, and
+each side's clock is an average of the group clocks, weighted by how many of that side's
+votes each group supplies (Proposition~\ref{prop:arr:groups}). The two sides share a clock
+if the groups share a clock or have the same share of yes votes, and in general not
+otherwise. So two clocks are not a
 further assumption stacked on the single clock. They are what any such group structure
 looks like when only the side is recorded, and the single clock is the special case.
 Write $g_y$ for the share of the eventual yes votes that are in by now and $g_z$ for the
 share of the eventual no votes.
 
-What remains a choice is to read the clocks of a vote in progress from the community's
-past votes. That is justified only where the past votes show two things: that the two
+Two things remain choices. The first is to treat the sizes of the two sides as unrelated
+from one proposal to the next; with hidden groups the mix changes with the proposal, and
+the two sides' clocks and sizes move together with it. The second is to read the clocks
+of a vote in progress from the community's past votes. That is justified only where the
+past votes show two things: that the two
 sides do differ in timing, and that the difference is stable in direction from one vote
 to the next. On Wikipedia the record shows both (below), although it shows the difference
 in timing and not its cause. On Polkadot referenda it shows the first without the second:
