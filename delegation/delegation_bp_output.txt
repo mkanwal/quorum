@@ -1,0 +1,17 @@
+== Message passing against brute-force enumeration (9 members, 5 random cases) ==
+  largest difference in any probability: 1.39e-16
+== Small example: Alice (silent) has 4 followers; 3 voted yes, Bob is silent ==
+  trust 0.5, common yes rate 0.5, one-way: expected yes among Alice and Bob 1.000, P(both yes) 0.375, P(both no) 0.375
+  trust 0.5, common yes rate 0.5, two-way: expected yes among Alice and Bob 1.696, P(both yes) 0.723, P(both no) 0.027
+  trust 0.8, common yes rate 0.5, one-way: expected yes among Alice and Bob 1.000, P(both yes) 0.450, P(both no) 0.450
+  trust 0.8, common yes rate 0.5, two-way: expected yes among Alice and Bob 1.898, P(both yes) 0.899, P(both no) 0.001
+== Watching the tally after every vote: N = 100, c = 10.0, level 0.9, 500 communities each ==
+  true trust 0.6, rule trust 0.0, no delegation: mean votes at the call  47.2, wrong calls 0 of 500 (0.000)
+  true trust 0.6, rule trust 0.6, one-way: mean votes at the call  38.8, wrong calls 4 of 500 (0.008)
+  true trust 0.6, rule trust 0.6, two-way: mean votes at the call  14.7, wrong calls 18 of 500 (0.036)
+  true trust 0.6, rule trust 0.0, no delegation: mean votes at the call  46.5, wrong calls 0 of 500 (0.000)
+  true trust 0.6, rule trust 0.3, one-way: mean votes at the call  42.2, wrong calls 0 of 500 (0.000)
+  true trust 0.6, rule trust 0.3, two-way: mean votes at the call  33.8, wrong calls 1 of 500 (0.002)
+  true trust 0.0, rule trust 0.0, no delegation: mean votes at the call  66.0, wrong calls 7 of 500 (0.014)
+  true trust 0.0, rule trust 0.6, one-way: mean votes at the call  51.0, wrong calls 34 of 500 (0.068)
+  true trust 0.0, rule trust 0.6, two-way: mean votes at the call  18.0, wrong calls 96 of 500 (0.192)

@@ -10,6 +10,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage[round,authoryear]{natbib}
@@ -57,7 +58,13 @@ prove. It is a foundation to react to, not a finished section.
 which the member can override by voting; and members choose their own delegation weights.
 Everything else here is a proposal: that the member remains a non-voter, the form of the
 trust parameter, and the use of past agreement to set it, which Max called another piece
-that could be added.
+that could be added. Max's own starting point for delegation was belief propagation.
+Section~\ref{sec:bp} shows that the model is belief propagation from delegate to
+follower, and records a third point Max settled the same day: a member's own vote does
+not count as evidence about their delegate. Max's main interest for an extension is
+learning links from the record (Section~\ref{sec:learned}), and the plan for the paper is
+to revisit each result of the first paper with delegation added
+(Section~\ref{sec:map}).
 
 \section{Setting}\label{sec:setting}
 
@@ -380,6 +387,293 @@ $\theta$, which the simulated communities are not when delegates are silent. One
 simulation, meant as an illustration.}\label{tab:seq}
 \end{table}
 
+\section{Belief propagation, and why messages go one way}\label{sec:bp}
+
+Max's original picture of delegation was belief propagation: every member holds a belief
+about how they would vote, beliefs travel along the links of the delegation network, and
+they settle. The model above is that picture with messages sent from delegate to
+follower only. This section works out the version with messages in both directions, and
+gives the reasons the model does not use it. Max's view, asked on 25~December 2026, is
+that a member's own vote should not tell us about their delegate.
+
+\paragraph{What is already belief propagation.} Proposition~\ref{prop:prediction} is the
+fixed point of the update
+$p\leftarrow\Gamma R_{UV}x_V+\Gamma R_{UU}\,p+(\mathbf 1-\Gamma r)\theta$: each silent
+member's prediction is the trust-weighted average of the delegates' votes or predictions,
+repeated until nothing changes. The weights say who is connected and the trust is the
+strength of the connection. Messages travel from delegate to follower. A vote cast in
+person says nothing about the voter's own delegate, because
+Definition~\ref{def:belief} describes non-voters only and takes the votes cast as given.
+
+\begin{definition}[Two-way delegation belief]\label{def:twoway}
+Given $\theta$, the vote of \emph{every} member, cast or not, is generated as in
+Definition~\ref{def:belief}: with probability $\gamma_ir_{ij}$ member $i$ votes as member
+$j$ does, and otherwise the vote is a draw from the common belief. The votes cast are then
+observations in this joint model, and the belief about the non-voters is its conditional
+law given them.
+\end{definition}
+
+\begin{proposition}[What a follower's vote says about a silent delegate]\label{prop:back}
+Yes/no votes, common trust $\gamma$. Let $u$ be a non-voter who names no delegate, and
+suppose $a$ of the members whose only delegate is $u$ have voted yes and $b$ have voted
+no. Under Definition~\ref{def:twoway} the odds that $u$ would vote yes are
+\[
+  \frac{\theta}{1-\theta}\;
+  \Bigl(\frac{\gamma+(1-\gamma)\theta}{(1-\gamma)\theta}\Bigr)^{a}
+  \Bigl(\frac{(1-\gamma)(1-\theta)}{\gamma+(1-\gamma)(1-\theta)}\Bigr)^{b},
+\]
+where under Definition~\ref{def:belief} they are $\theta/(1-\theta)$ whatever the
+followers did.
+\end{proposition}
+\begin{proof}
+A follower votes yes with probability $\gamma+(1-\gamma)\theta$ if $u$ is a yes and
+$(1-\gamma)\theta$ if $u$ is a no, independently across followers given $x_u$ and
+$\theta$; similarly for a no vote. Bayes' rule gives the odds.
+\end{proof}
+
+\begin{example}\label{ex:alice}
+Alice has not voted and has four followers. Three have voted yes; the fourth, Bob, has
+not voted. Take $\theta=\tfrac12$ and trust $0.5$. One-way, Alice is a yes with
+probability $0.50$ and so is Bob, and the two are expected to add $1.00$ yes votes.
+Two-way, each yes from a follower multiplies the odds on Alice by $3$, so Alice is a yes
+with probability $0.96$, Bob with probability $0.73$, and together they are expected to
+add $1.70$. The three votes cast have told us about two members who said nothing.
+\end{example}
+
+\paragraph{When it is exact.} If every member names at most one delegate and there are no
+cycles, the network is a forest and belief propagation is exact. Quorum needs more than
+each member's probability: it needs the law of the total, and members who share a delegate
+are dependent. On a forest that law is obtained by passing up the tree, for each value of
+a member's vote, the distribution of the number of outstanding yes votes below that
+member (code, \texttt{delegation\_bp.py}; it agrees with brute-force enumeration of all
+joint outcomes to $10^{-16}$). So the dependence that Section~\ref{sec:together} adds by
+hand is part of the model here. With several delegates per member, or cycles, the network
+has loops; belief propagation is then an approximation without a guarantee, and sampling
+is the alternative. This note does not treat that case.
+
+\paragraph{What it changes.} Table~\ref{tab:bp} repeats the experiment of
+Table~\ref{tab:seq} with exact inference on the forest in both directions.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{True $0.6$, rule $0.6$} & \multicolumn{2}{c}{True $0.6$, rule $0.3$} & \multicolumn{2}{c}{True $0$, rule $0.6$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Messages & Votes & Wrong & Votes & Wrong & Votes & Wrong \\
+\midrule
+none (no delegation) & $47.2$ & $0$ & $46.5$ & $0$ & $66.0$ & $7$ \\
+one-way              & $38.8$ & $4$ & $42.2$ & $0$ & $51.0$ & $34$ \\
+two-way              & $14.7$ & $18$ & $33.8$ & $1$ & $18.0$ & $96$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean number of votes at the first call at level $0.9$, and the number of wrong
+calls among $500$ simulated communities, by true trust and the trust the rule uses.
+$N=100$, $c=10$, one delegate each, random order of arrival, $\theta$ between $0.35$
+and $0.65$. Inference given $\theta$ is exact; the belief about $\theta$ is the working
+paper's. One simulation, meant as an illustration.}\label{tab:bp}
+\end{table}
+
+With the right trust, two-way messages call after $15$ votes where one-way messages
+need $39$ and no delegation $47$, and are wrong on $18$ of $500$ calls against $4$ and
+$0$. When the rule trusts delegations that carry no information, two-way messages are
+wrong on $96$ of $500$ calls and one-way on $34$. The exact one-way computation is also
+more cautious than the approximation behind Table~\ref{tab:seq}, which called after $31$
+votes in the same kind of community, because it accounts for members who share a silent
+delegate.
+
+\paragraph{Why the model stays one-way.} The case for two-way messages is that a member
+names a delegate because the two think alike, and likeness is symmetric. There are four
+reasons against it.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Consent.} Delegating is a choice about who speaks for a member. The member
+  chose the delegate; the delegate did not choose the member, and the delegate's other
+  followers did not either. Two-way messages make a follower's vote a stand-in for both.
+\item \emph{Expertise runs one way.} Members delegate towards someone they think knows
+  more. The delegate's vote then says much about the follower's, and the follower's says
+  less about the delegate's than Proposition~\ref{prop:back} assumes.
+\item \emph{Selection.} The backward message assumes that voting in person is unrelated
+  to agreeing with one's delegate. If members vote in person mostly when they disagree,
+  a follower's vote says the opposite of what the proposition claims. This is the first
+  paper's theme again: those who vote may not be typical.
+\item \emph{Manipulation.} With two-way messages a member can name a popular silent
+  member as delegate and then vote, and so move the prediction for that member and for
+  all of that member's followers. One-way, a member's choices change the prediction for
+  that member only.
+\end{enumerate}
+The last column of Table~\ref{tab:bp} adds a fifth: two-way inference leans harder on
+the trust being right. What this section does contribute to the one-way model is the
+exact computation on a forest, which handles silent delegates without the approximation
+of Section~\ref{sec:together}.
+
+\section{Learned links and learned leans}\label{sec:learned}
+
+Max's main interest beyond declared delegation is inference: learning from the record who
+votes alike, and drawing links that are not in the declared network. The model needs no
+change for this. A learned link is a link whose weight is estimated.
+
+\paragraph{Learned links.} Under Definition~\ref{def:belief} with one delegate, member $i$
+agrees with member $j$ with probability $\kappa_{ij}+(1-\kappa_{ij})\,q_j$, where $q_j$ is
+the chance that a draw from the common belief lands on $j$'s side. So from past votes $t$
+on which both voted, with support share $\pi_t$ and $q_{jt}=\pi_t$ if $j$ voted yes and
+$1-\pi_t$ if no,
+\[
+  \hat\kappa_{ij}=\frac{\max\bigl(0,\;\sum_t(\mathbf 1[x_{it}=x_{jt}]-q_{jt})\bigr)}
+                       {\sum_t(1-q_{jt})+\Lambda},
+\]
+where $\Lambda>0$ pulls a link with a thin record towards zero. Agreeing with an opponent
+of a popular proposal counts for much, agreeing with a supporter for little, and the link
+from $i$ to $j$ differs from the link from $j$ to $i$. In a current vote the prediction
+for non-voter $i$ is
+\[
+  p_i=\frac{\sum_{j\in V}\hat\kappa_{ij}\,x_j+M\,b_i}{\sum_{j\in V}\hat\kappa_{ij}+M},
+\]
+which is Proposition~\ref{prop:prediction} with weights
+$\hat\kappa_{ij}/(\sum_j\hat\kappa_{ij}+M)$ and the uncovered part predicted by a base
+$b_i$; $M>0$ is the weight of the base.
+
+\paragraph{Learned leans.} The simplest thing the record can say about a member is not
+whom they resemble but how far they usually sit from the crowd:
+$\ell_i=\sum_t(x_{it}-\pi_t)/(n_i+5)$ over the $n_i$ past votes of member $i$. Using
+$b_i=\xbar+\ell_i$ in place of $b_i=\xbar$ replaces the common belief by an individual one
+with one learned number per member.
+
+\paragraph{A test on real votes.} Wikipedia's elections of administrators name every
+voter and span many elections (the data of the first paper's arrivals section). Votes are
+replayed in time order, and links and leans are learned only from elections that had
+ended before the one being predicted. In each of $807$ elections from 2008 on with at
+least $30$ votes, the first quarter of the voters are taken as having voted, and the vote
+of each later voter is predicted: $53{,}715$ predictions. $\Lambda=M=1$ were fixed
+beforehand. The score is the mean squared error of the predicted probability (Brier
+score); lower is better.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Prediction for a later voter & Brier score & Error in later share & Bias \\
+\midrule
+early share for everyone (tally alone)   & $0.148$ & $0.118$ & $+0.075$ \\
+early share plus the member's own lean   & $0.133$ & $0.109$ & $+0.059$ \\
+learned links, base the early share      & $0.143$ & $0.116$ & $+0.078$ \\
+learned links, base with the lean        & $0.135$ & $0.110$ & $+0.066$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A member's own lean improves the prediction by a tenth. Learned links improve on the tally
+alone by a thirtieth, and added to the lean they make it slightly worse. Every variant
+tried is in the script's output (symmetric chance, links learned only from votes in which
+$j$ voted before $i$, $\Lambda$ and $M$ from $0.5$ to $5$, the first tenth or half of the
+voters known): links alone score between $0.139$ and $0.150$, and links with the lean
+match the lean alone only when the links are shrunk heavily. The first pass used the
+symmetric chance $\pi_t^2+(1-\pi_t)^2$; the directional form above, which is what the
+model implies, was adopted after it and scores slightly better. A low-dimensional
+alternative, giving each member a position in two to ten dimensions as in ideal-point
+models and letting the early voters reveal the direction of the vote, scores $0.147$
+where the lean alone, learned on the same fixed split, scores $0.144$. Of the $108$
+elections that led above $0.75$ after the first quarter and finished at or below it, no
+predictor flags more than two.
+
+\paragraph{A control.} In a simulated community with three camps whose members move
+together, where in each vote one camp picked at random tends to vote early, the same code scores $0.255$ for the tally
+alone, $0.252$ for learned links and $0.248$ for positions in two dimensions (ten
+dimensions are worse than the tally). The method finds structure when it is there, but
+slowly: by its design a pair of members in this control shares about $16$ past votes at the
+first test vote and about $32$ at the last, which is little to estimate a link from.
+
+\paragraph{Reading.}
+\begin{enumerate}[leftmargin=*]
+\item The record helps, in this data, through each member's own tendency and not through
+  who resembles whom. This is one dataset, in which positions in a few dimensions found
+  little structure, with the simplest estimators, and none of it has been checked
+  independently. A community with factions is the fair next test.
+\item A lean has a property links lack: only a member's own record changes the prediction
+  for that member. Nobody can become another member's stand-in by mirroring their votes.
+  It is the learned counterpart of the one-way choice of Section~\ref{sec:bp}.
+\item The largest error is not about who votes but when. Later voters were $7.5$ points
+  less supportive than the first quarter, and leans remove about a fifth of that and
+  links none. It is the subject of the first paper's arrivals section, and it has to be
+  combined with delegation, not replaced by it.
+\item Pairwise links have $N^2$ weights and each is learned from the few votes two members
+  share. Either the record is long, or the structure has to be low-dimensional, and the
+  low-dimensional version did not help here.
+\item The test knows who the later voters turn out to be. In a community with a fixed
+  membership the non-voters are known; on Wikipedia they are not.
+\end{enumerate}
+The literature review names the closest precedent, the elicitation of preferences in
+small groups by \citet{naamani2014}, who predict each unasked member's rating from rating
+histories and stop asking once the winner is certain enough; it found nobody using
+learned similarity to predict non-voters for a quorum. Votes in these Wikipedia elections
+have been predicted individually before \citep{leskovec2010}, and absences from roll
+calls are known not to be random \citep{rosas2015}.
+
+\section{The first paper's results, with delegation}\label{sec:map}
+
+Max's plan for the second paper is to take each result of the first paper and ask what
+delegation does to it. Table~\ref{tab:map} is the state of that plan.
+
+\begin{table}[!ht]
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}XXX@{}}
+\toprule
+First paper & Known (this note) & Expected & To prove or test \\
+\midrule
+Identity and the two perspectives &
+The identity holds with any predictions; the gap between voters and non-voters becomes the
+mean prediction error (Lemma~\ref{lem:identity}). Proved. &
+Tipping points reported as ``how wrong the guesses would have to be''. &
+Nothing. \\
+\addlinespace
+Lead needed at each turnout &
+Under the rule, the uncertainty about the full result is multiplied by $1-G/K$
+(Proposition~\ref{prop:variance}), for delegates who have voted. &
+Curves in the plane of turnout and lead indexed by coverage; a curve that is safe for
+certain under a bound on the prediction error. &
+The certain curves; chains through silent delegates in closed form. \\
+\addlinespace
+The rule &
+Definition~\ref{def:rule}: the first paper's rule at zero trust, binding delegation at
+full trust. One more parameter. &
+A reading of trust as an assumed correlation, as for $c$. &
+That reading. \\
+\addlinespace
+Watching the tally after every vote &
+Simulation only: with the right trust $0.8\%$ to $1.7\%$ of calls wrong at level $0.9$;
+with trust in uninformative delegations $7\%$ to $27\%$ (Tables~\ref{tab:seq},
+\ref{tab:bp}). &
+Calibration on average carries over when the trust is right; no guarantee without an
+assumption on the trust, as there is none without an assumption on who votes early. &
+Both statements. \\
+\addlinespace
+No reward for staying home &
+Nothing. &
+Holds, and more strongly for a member with followers, whose vote also moves their
+predictions. New question: can declaring or withdrawing a delegation help a side? One-way
+messages limit this to the member's own prediction. &
+Monotonicity of the credibility in each vote and in each declaration. \\
+\addlinespace
+Arrivals over time &
+On Wikipedia later voters are $7.5$ points less supportive than early ones, and learned
+predictions remove little of it (Section~\ref{sec:learned}). &
+The timing of delegates matters most: a delegate's vote settles $1+g_j$ members at once,
+so forecasts of votes to come should be weighted by delegated weight. The target has to
+be fixed: with predictions, the full membership is the natural one. &
+A model of when delegates vote; data with delegations and timestamps. \\
+\addlinespace
+Attention across proposals &
+With the right trust a decision took $31$ votes in place of $46$
+(Table~\ref{tab:seq}); a silent delegate with $m$ followers is worth about
+$(1+\gamma m)^2$ ordinary votes of uncertainty (Proposition~\ref{prop:shared}). &
+Steer members as well as proposals: ask the silent members with the most delegated weight
+first. &
+The cost of a decision as a function of coverage; the best order of asking. \\
+\bottomrule
+\end{tabularx}
+\caption{Each result of the first paper and what is known, expected and open once
+delegation is added.}\label{tab:map}
+\end{table}
+\clearpage
+
 \section{Where this differs from the 2018 draft}\label{sec:draft}
 
 The draft computes a vote $V_i$ for every member who did not vote, by solving the linear
@@ -421,32 +715,45 @@ votes to see how much earlier it is reached, is the right first experiment.
 
 \section{Connections and data}\label{sec:related}
 
-A separate review of the delegation literature is under way, and the paragraph below is a
-map for it, not a survey. The works cited exist, and what is said about them comes from abstracts and
-summaries, not from reading them in full.
+A review of the delegation literature was made alongside this note. It is the project
+file \path{literature/delegation-related-work.md}, with $76$ entries.
+Most of it rests on abstracts, and so does this section.
 
-Binding, transitive delegation is \emph{liquid} or \emph{fluid democracy}
-\citep{ford2002}; its algorithmic study centres on whether delegation improves decisions
-and on the harm done by concentrated weight \citep{kahng2021,halpern2023}, and
-concentration is observed in practice \citep{kling2015}. Our concentration term is the
-same concern, measured as variance of a prediction. \emph{Viscous democracy}
-\citep{boldi2011} multiplies a delegation's weight by a damping factor at each step of
-the chain, which is formally our $\gamma$ with a different meaning: there it is a design
-choice about power, here a probability that can be estimated. Splitting a delegation
-across several delegates, and what to do with cycles, is studied by
-\citet{bersetche2022} and in work on fractional delegation rules, including a random walk
-rule. The draft itself cites \citet{yamakawa2007}. What we have not found is delegation
-treated as evidence about non-voters inside a quorum rule; the first paper's review found
-no paper combining delegation with a statistical quorum.
+\emph{Nearest work.} \citet{rodriguez2004} and \citet{rodriguez2009} use the same
+absorbing walk on a trust network, without damping, and judge it against the decision of
+the full population, with random participation and the computed votes counted in full.
+\citet{andersen2008}, already cited by the 2018 draft, define the walk as a personal
+recommendation for someone who has not voted, show it is the only rule satisfying their
+axioms, and show it is incentive compatible. That is support for messages that run from
+delegate to follower only. The review found nobody who treats a delegate's vote as a
+prediction with stated uncertainty, or who ties delegation to a quorum or an early
+stopping rule. That is the gap a second paper would fill.
 
-For data, the model needs votes in which a delegate's vote stands for a member unless the
-member votes in person, with both recorded. Governance of blockchains built on the Cosmos
-SDK works this way: according to its documentation, a delegator who does not vote
-inherits the vote of the validators they stake with, and can override it by voting
-\citep{cosmosgov}. Stake
-split across validators would give weights $r_{ij}$, and the records would give overrides and agreement between delegators and validators on the
-proposals where delegators voted. Whether the per-vote records are open and complete
-enough has not been checked.
+\emph{Fluid democracy.} Binding, transitive delegation is \emph{liquid} or \emph{fluid
+democracy} \citep{ford2002}; it is the full-trust end of this model. Its algorithmic study
+centres on whether delegation improves decisions and on the harm done by concentrated
+weight \citep{kahng2021,halpern2023}; concentration is observed in practice
+\citep{kling2015}, and \citet{golub2010} give a condition of vanishing influence that is
+close to our squared-weights term. \emph{Viscous democracy} \citep{boldi2011} multiplies
+a delegation's weight by a damping factor at each step, which is formally our $\gamma$
+with a different meaning: there a design choice about power, here a probability that can
+be estimated. Split delegations and cycles are treated by \citet{degrave2014},
+\citet{bersetche2022} and \citet{utke2023}, whose random walk rule is the closest to
+Proposition~\ref{prop:prediction}.
+
+\emph{Belief propagation.} For Gaussian models belief propagation returns exactly the
+means of a linear system such as ours \citep{weiss2001}, and \citet{yildiz2013} study
+the fluctuations of a model in which members copy a neighbour while some members are
+fixed.
+
+\emph{Data.} The model needs votes in which a delegate's vote stands for a member unless
+the member votes in person, with both recorded. Governance of blockchains built on the
+Cosmos SDK works this way according to its documentation \citep{cosmosgov}: a delegator
+who does not vote inherits the vote of the validators they stake with and can override it
+by voting. The review found no published override rates, and whether the per-vote records
+are open and complete enough has not been checked. \citet{kaushik2026} measure agreement
+between delegators and delegates in five decentralised organisations. The 2018 draft also
+cites Yamakawa et al.\ (2007), which the review could not locate.
 
 \section{What a second paper would have to settle}\label{sec:open}
 
@@ -455,8 +762,12 @@ enough has not been checked.
   bounded when the tally is watched after every vote, and does a vote against a proposal
   still never help it pass when the voter has followers? Neither is proved here.
 \item \emph{The joint law in general networks.} Proposition~\ref{prop:variance} covers
-  delegates who have voted. Chains through silent delegates, and cycles, need the
-  variance of a random forest; Proposition~\ref{prop:shared}(b) is the smallest case.
+  delegates who have voted, and Section~\ref{sec:bp} computes the exact law when every
+  member names one delegate. Several delegates per member, and cycles, are open: loopy
+  belief propagation or sampling.
+\item \emph{Stating the one-way choice as an axiom.} That a member's declarations change
+  the prediction for that member only is a property a referee can check, and it is what
+  rules out the manipulation of Section~\ref{sec:bp}. It should be stated and proved.
 \item \emph{Which model of shared deviation.} The correlation $\varrho$ is a free
   parameter here. It could be estimated from past votes together with trust.
 \item \emph{Score votes and abstentions.} Proposition~\ref{prop:prediction} and
@@ -466,11 +777,21 @@ enough has not been checked.
   votes at once. With trust learned from past agreement this needs a record of real
   agreement, but the attack should be analysed as the first paper analyses an early
   bloc.
-\item \emph{Learning trust.} The estimator of Section~\ref{sec:trust} is tested only on
-  data generated by the model, and the selection problem is open.
+\item \emph{Learning.} The trust estimator of Section~\ref{sec:trust} is tested only on
+  data generated by the model, and the selection problem is open. Learned links did
+  little on Wikipedia (Section~\ref{sec:learned}); they need a test on a community with
+  factions, and on one with declared delegations.
 \end{enumerate}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+
+\bibitem[Andersen et~al.(2008)]{andersen2008}
+R.~Andersen, C.~Borgs, J.~Chayes, U.~Feige, A.~Flaxman, A.~Kalai, V.~Mirrokni, and
+  M.~Tennenholtz.
+\newblock Trust-based recommendation systems: an axiomatic approach.
+\newblock In \emph{Proceedings of the 17th International Conference on World Wide Web},
+  pages 199--208, 2008.
+\newblock \href{https://doi.org/10.1145/1367497.1367525}{doi:10.1145/1367497.1367525}.
 
 \bibitem[Bersetche(2022)]{bersetche2022}
 F.~Bersetche.
@@ -482,16 +803,28 @@ F.~Bersetche.
 P.~Boldi, F.~Bonchi, C.~Castillo, and S.~Vigna.
 \newblock Viscous democracy for social networks.
 \newblock \emph{Communications of the ACM}, 54(6):129--137, 2011.
+\newblock \href{https://doi.org/10.1145/1953122.1953154}{doi:10.1145/1953122.1953154}.
 
 \bibitem[Cosmos SDK(2022)]{cosmosgov}
 Cosmos SDK.
 \newblock Governance module specification, version 0.46.
 \newblock \url{https://docs.cosmos.network/v0.46/modules/gov}, 2022.
 
+\bibitem[Degrave(2014)]{degrave2014}
+J.~Degrave.
+\newblock Resolving multi-proxy transitive vote delegation.
+\newblock arXiv:1412.4039, 2014.
+
 \bibitem[Ford(2002)]{ford2002}
 B.~Ford.
 \newblock Delegative democracy.
 \newblock Manuscript, 2002.
+
+\bibitem[Golub and Jackson(2010)]{golub2010}
+B.~Golub and M.~O. Jackson.
+\newblock Na\"{\i}ve learning in social networks and the wisdom of crowds.
+\newblock \emph{American Economic Journal: Microeconomics}, 2(1):112--149, 2010.
+\newblock \href{https://doi.org/10.1257/mic.2.1.112}{doi:10.1257/mic.2.1.112}.
 
 \bibitem[Halpern et~al.(2023)]{halpern2023}
 D.~Halpern, J.~Y. Halpern, A.~Jadbabaie, E.~Mossel, A.~D. Procaccia, and M.~Revel.
@@ -506,16 +839,68 @@ A.~Kahng, S.~Mackenzie, and A.~Procaccia.
 \newblock \emph{Journal of Artificial Intelligence Research}, 70:1223--1252, 2021.
 \newblock \href{https://doi.org/10.1613/jair.1.12261}{doi:10.1613/jair.1.12261}.
 
+\bibitem[Kaushik and Droll(2026)]{kaushik2026}
+A.~Kaushik and J.~Droll.
+\newblock Who should represent me? Similarity-based recommender systems for vote
+  delegation in DAOs.
+\newblock In \emph{2026 IEEE International Conference on Blockchain and Cryptocurrency
+  (ICBC)}, 2026.
+\newblock \href{https://doi.org/10.1109/icbc67748.2026.11575460}{doi:10.1109/icbc67748.2026.11575460}.
+
 \bibitem[Kling et~al.(2015)]{kling2015}
 C.~C. Kling, J.~Kunegis, H.~Hartmann, M.~Strohmaier, and S.~Staab.
 \newblock Voting behaviour and power in online democracy: A study of LiquidFeedback in
   Germany's Pirate Party.
 \newblock arXiv:1503.07723, 2015.
 
-\bibitem[Yamakawa et~al.(2007)]{yamakawa2007}
-H.~Yamakawa, M.~Yoshida, and M.~Tsuchiya.
-\newblock Toward delegated democracy: Vote by yourself, or trust your network.
-\newblock \emph{International Journal of Human and Social Sciences}, 1(2):146--150, 2007.
+\bibitem[Leskovec et~al.(2010)]{leskovec2010}
+J.~Leskovec, D.~Huttenlocher, and J.~Kleinberg.
+\newblock Governance in social media: A case study of the Wikipedia promotion process.
+\newblock In \emph{Proceedings of the International AAAI Conference on Web and Social
+  Media}, 4(1):98--105, 2010.
+\newblock arXiv:1004.3547.
+
+\bibitem[Naamani-Dery et~al.(2014)]{naamani2014}
+L.~Naamani-Dery, M.~Kalech, L.~Rokach, and B.~Shapira.
+\newblock Reaching a joint decision with minimal elicitation of voter preferences.
+\newblock \emph{Information Sciences}, 278:466--487, 2014.
+\newblock \href{https://doi.org/10.1016/j.ins.2014.03.065}{doi:10.1016/j.ins.2014.03.065}.
+
+\bibitem[Rodriguez and Steinbock(2004)]{rodriguez2004}
+M.~A. Rodriguez and D.~J. Steinbock.
+\newblock A social network for societal-scale decision-making systems.
+\newblock arXiv:cs/0412047, 2004.
+
+\bibitem[Rodriguez and Watkins(2009)]{rodriguez2009}
+M.~A. Rodriguez and J.~H. Watkins.
+\newblock Revisiting the age of enlightenment from a collective decision making systems
+  perspective.
+\newblock \emph{First Monday}, 14(8), 2009.
+\newblock arXiv:0901.3929.
+
+\bibitem[Rosas et~al.(2015)]{rosas2015}
+G.~Rosas, Y.~Shomer, and S.~R. Haptonstahl.
+\newblock No news is news: Nonignorable nonresponse in roll-call data analysis.
+\newblock \emph{American Journal of Political Science}, 59(2):511--528, 2015.
+\newblock \href{https://doi.org/10.1111/ajps.12148}{doi:10.1111/ajps.12148}.
+
+\bibitem[Utke and Schmidt-Kraepelin(2023)]{utke2023}
+M.~Utke and U.~Schmidt-Kraepelin.
+\newblock Anonymous and copy-robust delegations for liquid democracy.
+\newblock arXiv:2307.01174, 2023.
+
+\bibitem[Weiss and Freeman(2001)]{weiss2001}
+Y.~Weiss and W.~T. Freeman.
+\newblock Correctness of belief propagation in Gaussian graphical models of arbitrary
+  topology.
+\newblock \emph{Neural Computation}, 13(10):2173--2200, 2001.
+\newblock \href{https://doi.org/10.1162/089976601750541769}{doi:10.1162/089976601750541769}.
+
+\bibitem[Yildiz et~al.(2013)]{yildiz2013}
+E.~Yildiz, A.~Ozdaglar, D.~Acemoglu, A.~Saberi, and A.~Scaglione.
+\newblock Binary opinion dynamics with stubborn agents.
+\newblock \emph{ACM Transactions on Economics and Computation}, 1(4):1--30, 2013.
+\newblock \href{https://doi.org/10.1145/2538508}{doi:10.1145/2538508}.
 
 \end{thebibliography}
 

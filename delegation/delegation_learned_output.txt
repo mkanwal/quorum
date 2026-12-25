@@ -1,0 +1,44 @@
+== control: simulated community with three camps, one camp votes early: 400 test votes, 18000 later votes predicted ==
+  mean coverage of a later voter by learned links: 0.479
+  tally: later share off by 0.1771 on average (bias -0.0181), Brier score per vote 0.2547, final result on the wrong side of 0.5 in 91 votes
+  lean : later share off by 0.1765 on average (bias -0.0180), Brier score per vote 0.2561, final result on the wrong side of 0.5 in 91 votes
+  links: later share off by 0.1713 on average (bias -0.0178), Brier score per vote 0.2516, final result on the wrong side of 0.5 in 92 votes
+  both : later share off by 0.1708 on average (bias -0.0177), Brier score per vote 0.2520, final result on the wrong side of 0.5 in 91 votes
+  votes that led above 0.5 after the first quarter and finished at or below it: 46
+    tally: predicted to finish at or below 0.5 in 0 of 46
+    lean : predicted to finish at or below 0.5 in 0 of 46
+    links: predicted to finish at or below 0.5 in 0 of 46
+    both : predicted to finish at or below 0.5 in 0 of 46
+== control, member positions in a few dimensions ==
+  rank 2, learned on 400 votes, 18000 later votes predicted: Brier per vote: tally 0.2547, lean 0.2569, factors 0.2478
+  rank 5, learned on 400 votes, 18000 later votes predicted: Brier per vote: tally 0.2547, lean 0.2569, factors 0.2523
+  rank 10, learned on 400 votes, 18000 later votes predicted: Brier per vote: tally 0.2547, lean 0.2569, factors 0.2605
+vote records 198275, with a timestamp 188904, neutral 12648, voters 10417
+votes with at least 30 support or oppose votes: 2076; members who can have links (at least 15 votes): 2300 of 10006
+== first 25% of voters known, LAMBDA = 1.0, M = 1.0, directional chance: 807 test votes, 53715 later votes predicted ==
+  mean coverage of a later voter by learned links: 0.514
+  tally: later share off by 0.1177 on average (bias +0.0750), Brier score per vote 0.1483, final result on the wrong side of 0.75 in 120 votes
+  lean : later share off by 0.1090 on average (bias +0.0594), Brier score per vote 0.1327, final result on the wrong side of 0.75 in 120 votes
+  links: later share off by 0.1162 on average (bias +0.0779), Brier score per vote 0.1433, final result on the wrong side of 0.75 in 122 votes
+  both : later share off by 0.1095 on average (bias +0.0657), Brier score per vote 0.1352, final result on the wrong side of 0.75 in 120 votes
+  votes that led above 0.75 after the first quarter and finished at or below it: 108
+    tally: predicted to finish at or below 0.75 in 0 of 108
+    lean : predicted to finish at or below 0.75 in 1 of 108
+    links: predicted to finish at or below 0.75 in 1 of 108
+    both : predicted to finish at or below 0.75 in 2 of 108
+== every variant tried (same test votes); Brier score per later vote, lower is better ==
+  {'chance_rule': 'symmetric'}: tally 0.1483, lean 0.1327, links 0.1460, both 0.1371; bias of links +0.0862, coverage 0.540
+  {'ordered': True}: tally 0.1483, lean 0.1327, links 0.1439, both 0.1353; bias of links +0.0759, coverage 0.482
+  {'lam': 0.5}: tally 0.1483, lean 0.1327, links 0.1438, both 0.1364; bias of links +0.0784, coverage 0.557
+  {'lam': 2.0}: tally 0.1483, lean 0.1327, links 0.1430, both 0.1340; bias of links +0.0774, coverage 0.457
+  {'lam': 5.0}: tally 0.1483, lean 0.1327, links 0.1432, both 0.1328; bias of links +0.0770, coverage 0.360
+  {'m': 0.5}: tally 0.1483, lean 0.1327, links 0.1434, both 0.1373; bias of links +0.0771, coverage 0.611
+  {'m': 2.0}: tally 0.1483, lean 0.1327, links 0.1438, both 0.1336; bias of links +0.0782, coverage 0.399
+  {'m': 5.0}: tally 0.1483, lean 0.1327, links 0.1451, both 0.1326; bias of links +0.0777, coverage 0.247
+  {'early': 0.5}: tally 0.1480, lean 0.1331, links 0.1392, both 0.1343; bias of links +0.0670, coverage 0.602
+  {'early': 0.1}: tally 0.1518, lean 0.1352, links 0.1495, both 0.1374; bias of links +0.0859, coverage 0.375
+== Wikipedia, member positions in a few dimensions (fixed split at 2008) ==
+  rank 2, learned on 1269 votes, 53715 later votes predicted: Brier per vote: tally 0.1483, lean 0.1437, factors 0.1469
+  rank 5, learned on 1269 votes, 53715 later votes predicted: Brier per vote: tally 0.1483, lean 0.1437, factors 0.1468
+  rank 10, learned on 1269 votes, 53715 later votes predicted: Brier per vote: tally 0.1483, lean 0.1437, factors 0.1467
+  first 50% known, rank 5, learned on 1269 votes, 35810 later votes predicted: Brier per vote: tally 0.1480, lean 0.1434, factors 0.1447
