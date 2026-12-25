@@ -53,8 +53,12 @@ whole community, and how different non-voters would have to be to overturn the r
 derive the lead a proposal needs at each turnout under several assumptions (none, random
 arrival, a bounded correlation between voting and opinion, an early bloc), show that the
 formula of our 2018 draft and Polkadot's adaptive quorum biasing are special cases, give
-error guarantees that hold when the tally is watched after every vote, and prove that under
-these rules a vote against a proposal never helps it pass. A companion part on the arrival
+error guarantees that hold when the tally is watched after every vote, and prove that a
+vote against a proposal never helps it pass under two families of rules: tempered
+posteriors whose learning rate is fixed during the vote, and rules with a concave
+acceptance boundary that also accept on an absolute majority. The 2018 formula is in
+neither family and fails the property, by a margin too small to change a decision in the
+cases we examined. A companion part on the arrival
 of votes over time and an empirical evaluation are in preparation.
 \end{abstract}
 
@@ -100,9 +104,12 @@ assumed, and the contribution of a quorum rule is to say what is assumed.
   conditionally on a bound on selection.
 \item \emph{No reward for staying home} (Section~\ref{sec:participation}). Under a fixed
   quorum a vote against a proposal can make it pass. We prove that this cannot happen under
-  the tempered-posterior rules with a fixed learning rate, nor under any rule whose
-  acceptance boundary is concave in the number of votes cast, which covers the
-  bounded-correlation and early-bloc rules.
+  the tempered-posterior rules with a learning rate fixed during the vote, nor under any
+  rule that accepts on an absolute majority or above a boundary that is concave in the
+  number of votes cast, which covers the bounded-correlation, early-bloc and Polkadot
+  rules. The 2018 formula, whose learning rate changes with every vote, violates the
+  property; the violations we found are confined to credibilities within $0.001$ of $0$
+  or $1$.
 \end{enumerate}
 
 \paragraph{Scope of this draft.} The target here is the full membership. A second part,
@@ -210,16 +217,22 @@ Fix a tally and a belief. The set of $d$ with $\Pi(\delta<d\mid n,Y)\ge1-\alpha$
 unbounded to the right; let $q_\alpha$ be its left end, the $(1-\alpha)$ quantile of the
 believed gap. The vote has a statistical quorum for acceptance if $\delta^{*}>q_\alpha$
 and does not if $\delta^{*}<q_\alpha$. In terms of the lead, quorum is reached when
-$m>(1-f)\,q_\alpha$.
+$m>(1-f)\,q_\alpha$. If in addition $C(n,Y)$ is non-decreasing in $Y$ for each $n$, the
+tallies with quorum at a given turnout are exactly those whose lead is at or above a
+threshold $m_\alpha(f)$.
 \end{proposition}
 \begin{proof}
-$d\mapsto\Pi(\delta<d)$ is non-decreasing, and $C=\Pi(\delta<\delta^{*})$.
+$d\mapsto\Pi(\delta<d)$ is non-decreasing, and $C=\Pi(\delta<\delta^{*})$. The last
+claim is immediate, since at fixed $n$ the lead is increasing in $Y$.
 \end{proof}
 
 So the first perspective asks \emph{how likely is acceptance by the whole community}, and
 the second asks \emph{how different would non-voters have to be, and is that plausible}.
-The boundary $m_\alpha(f)=(1-f)q_\alpha$ between quorum and no quorum is a curve in the
-plane of turnout and lead, which we call the \emph{quorum curve}. Different beliefs give
+The quantile $q_\alpha$ may itself depend on the tally, which is why the monotonicity
+condition is needed; it holds for the tempered-posterior beliefs of
+Section~\ref{sec:curves} by the argument of Theorem~\ref{thm:participation}. The boundary
+$m_\alpha(f)$ between quorum and no quorum is then a curve in the plane of turnout and
+lead, which we call the \emph{quorum curve}. Different beliefs give
 different curves, and a rule that was not designed from a belief can be read backwards
 as the belief whose curve it is.
 
@@ -494,9 +507,11 @@ that the rule ever makes a wrong call is at most $\alpha$.
 \begin{proof}
 Fix the true $M$ and let $L_t(M')$ be the probability of the observed sequence of the first
 $t$ votes when $M'$ members favour the proposal. Then
-$\pi_0(M)/\pi_t(M)=\sum_{M'}\pi_0(M')L_t(M')\big/L_t(M)$ is a likelihood ratio, hence a
-non-negative martingale under the true $M$ with initial value $1$; this is the
-prior-posterior-ratio martingale of \citet{waudbysmith2020}. By Ville's inequality
+$\pi_0(M)/\pi_t(M)=\sum_{M'}\pi_0(M')L_t(M')\big/L_t(M)$ is the ratio of a mixture likelihood to
+the true one, hence a non-negative supermartingale under the true $M$ with initial value
+$1$ (a martingale unless the mixture gives weight to sequences that are impossible under
+$M$, as when all members agree); this is the prior-posterior ratio of
+\citet{waudbysmith2020}. By Ville's inequality for non-negative supermartingales
 \citep[see][]{howard2021}, the probability that it ever reaches $1/\alpha$ is at most
 $\alpha$. A wrong call requires $\pi_t(M)\le\alpha\,\pi_0(M)$ at the time of the call.
 \end{proof}
@@ -616,8 +631,9 @@ Let $h:[0,N]\to[0,\infty)$ be concave with $h(N)\ge\tau N$, and let the rule acc
 tally with $n=Y+Z$ votes when $Y>\tau N$ or $Y>h(n)$. Then the rule is
 participation-monotone. This covers the bounded-correlation rule, with
 $h(n)=\tau n+r\sqrt{\tau(1-\tau)}\sqrt{n(N-n)}$, the early-bloc rule, with
-$h(n)=\tau n+\frac{\kappa(1-\tau)}{1-\kappa}(N-n)$, and the absolute-majority rule, with
-$h\equiv\tau N$.
+$h(n)=\tau n+\frac{\kappa(1-\tau)}{1-\kappa}(N-n)$, the absolute-majority rule, with
+$h\equiv\tau N$, and for $\tau=\tfrac12$ Polkadot's rule of Example~\ref{ex:aqb}, with
+$h(n)=n/(1+\sqrt{n/N})$.
 \end{theorem}
 \begin{proof}
 \emph{A vote against.} If $(Y,Z)$ is not accepted then $Y\le\tau N$ and $Y\le h(n)$.
@@ -628,16 +644,38 @@ $h(n+1)\ge\min\{h(n),h(N)\}\ge\min\{h(n),\tau N\}\ge Y$, so $(Y,Z+1)$ is not acc
 Otherwise $Z<\ell(n)$, where $\ell(n)=n-h(n)$ is convex with $\ell(0)\le0$. As $Z\ge0$ we
 have $\ell(n)>0$ and $n\ge1$, and convexity gives
 $\ell(n)\le\frac{n}{n+1}\ell(n+1)+\frac{1}{n+1}\ell(0)\le\frac{n}{n+1}\ell(n+1)$. So
-$\ell(n+1)>\ell(n)>Z$, that is, $Y+1>h(n+1)$. The three rules have the stated $h$ by
-Theorem~\ref{thm:curves}, after multiplying the lead by $n$.
+$\ell(n+1)>\ell(n)>Z$, that is, $Y+1>h(n+1)$. The first three rules have the stated $h$
+by Theorem~\ref{thm:curves}, after multiplying the lead by $n$. Polkadot's rule accepts
+when $Y\sqrt{n/N}>n-Y$, that is $Y>n/(1+\sqrt{n/N})$; this $h$ is concave and increasing
+with $h(N)=N/2$, so an absolute majority already lies above it.
 \end{proof}
 
+The clause $Y>\tau N$ is needed. At high turnout the bounded-correlation curve lies above
+the absolute-majority curve (Figure~\ref{fig:map}), and used alone it is not monotone:
+with $N=100$ and $r=0.3$ it does not accept $51$ to $47$ but accepts $51$ to $48$.
+
 A fixed quorum corresponds to $h(n)=\infty$ for $n<qN$ and $h(n)=\tau n$ after it, which
-is not concave, and the theorem's conclusion fails for it. The 2018 formula has a learning
-rate $\eta=c/K$ that changes with every vote, so the proof of
-Theorem~\ref{thm:participation} does not apply to it. We checked every tally for
-$N\in\{21,50,101\}$ and $c\in\{1,10\}$ and found no violation; we state monotonicity of
-the 2018 formula as a conjecture.
+is not concave, and the theorem's conclusion fails for it.
+
+\begin{remark}[The 2018 formula is not participation-monotone]\label{rem:legacy}
+The 2018 formula has a learning rate $\eta=c/K$ that grows as votes come in, so each new
+vote reweights all earlier ones and the proof of Theorem~\ref{thm:participation} does not
+apply. The property in fact fails. With $c=1$ and $N=150$, a tally of $75$ to $14$ has
+credibility $0.999658493$ and $75$ to $15$ has $0.999658501$: the fifteenth vote against
+raises the credibility of acceptance. The independent check of this draft that found the example reports $N=150$ as the
+smallest community in which this happens for $c=1$; an earlier version had checked
+communities up to $101$ and conjectured the opposite. For $c=10$ an example occurs at
+$N=2000$, where a sixth
+vote against a tally of $994$ to $5$ lowers the probability of rejection from
+$7.04584\times10^{-22}$ to $7.04505\times10^{-22}$. The violations are small. In every
+violating tally we found for $c=1$ and $N\in\{150,200,300\}$ the credibility is within
+$0.0006$ of $0$ or $1$ and rises by less than $10^{-6}$, so no decision at a level
+$\alpha\ge0.001$ is affected there. A learning rate that is fixed during the vote, for
+instance $\eta=c/N$, keeps the scale-free character of the 2018 formula, since the votes
+cast then count as $c\,f$ random draws whatever the size of the community, and is covered
+by Theorem~\ref{thm:participation}. By~\eqref{eq:implied} it corresponds to a correlation
+of about $\sqrt{(1-f)/c}$ in a large community.
+\end{remark}
 
 \section{Related work}\label{sec:related}
 
@@ -707,16 +745,20 @@ stress tests the framework still owes.
 \paragraph{Proved.} Lemmas~\ref{lem:identity} to~\ref{lem:variance};
 Propositions~\ref{prop:tipping}, \ref{prop:duality}, \ref{prop:random}
 and~\ref{prop:impossible}; Theorems~\ref{thm:curves}, \ref{thm:prior}, \ref{thm:every},
-\ref{thm:participation} and~\ref{thm:concave}. The proofs are short and have not yet been
-read by anyone but their author; the numerical checks in \texttt{code/} agree with each of
-them.
+\ref{thm:participation} and~\ref{thm:concave}. An independent check with separately written code confirmed each proof, both
+tables and the numbers quoted in the text, and led to the corrections recorded in
+Remark~\ref{rem:legacy}, in the proof of Theorem~\ref{thm:every} and in the statement of
+Proposition~\ref{prop:duality}. The proofs have not yet been read by the co-authors.
 
-\paragraph{Verified numerically only.} The implied correlation~\eqref{eq:implied}, which is
-a large-sample approximation; the participation property of the 2018 formula; the
-conservativeness of effective counts for score votes (Remark~\ref{rem:score}), which is
-not verified at all.
+\paragraph{Not proved.} The implied correlation~\eqref{eq:implied} is a large-sample
+approximation. The conservativeness of effective counts for score votes
+(Remark~\ref{rem:score}) is neither proved nor checked. The extent of the 2018 formula's
+violations of participation-monotonicity (Remark~\ref{rem:legacy}) is known only for the
+cases computed.
 
-\paragraph{Open.} (i) A rule with a guarantee for every community under a stated bound on
+\paragraph{Open.} (o) Whether the paper's recommended scale-free rule should be the 2018
+formula as it stands or the fixed-rate variant $\eta=c/N$ of Remark~\ref{rem:legacy}.
+(i) A rule with a guarantee for every community under a stated bound on
 selection that is less demanding than the deterministic curve of
 Theorem~\ref{thm:curves}(b); the natural candidate combines the confidence sequence of
 Theorem~\ref{thm:every} with an allowance for an early bloc. (ii) Competing proposals, by
@@ -748,9 +790,10 @@ formula omits $c$. The values in this paper are computed with $c=10$ throughout.
 \section{Reproducibility}\label{app:code}
 
 All numbers and the figure are produced by the code in the repository:
-\texttt{code/statquorum.py} (credibilities, curves, tipping points; $17$ tests in
+\texttt{code/statquorum.py} (credibilities, curves, tipping points; $18$ tests in
 \texttt{code/test\_statquorum.py}), \texttt{code/paper\_tables.py}
-(Tables~\ref{tab:tipping} and~\ref{tab:live} and the participation checks, all exact) and
+(Tables~\ref{tab:tipping} and~\ref{tab:live}, the participation checks and the
+counterexamples of Remark~\ref{rem:legacy}, all exact up to double precision) and
 \texttt{code/fig\_quorum\_map.py} and \texttt{code/fig\_vote\_unfolding.py}
 (Figures~\ref{fig:map} and~\ref{fig:unfolding}). The national figures are those
 used in the 2018 draft \citep{brexitresults,usaresults1,usaresults2}.

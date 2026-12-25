@@ -170,3 +170,15 @@ def test_adaptive_quorum_biasing_as_a_gap_assumption():
         lead = sq.lead_required_adaptive_quorum_biasing(f)
         # tipping gap of a tally sitting exactly on the curve
         assert lead / (1 - f) == pytest.approx(1 / (2 * (1 + math.sqrt(f)) ** 2))
+
+
+def test_2018_formula_is_not_participation_monotone():
+    # Counterexample found by the independent proof check (December 2026): with c = 1 in
+    # a community of 150, a 15th vote against raises the credibility of acceptance.
+    before = sq.legacy_credibility(75, 14, 150, c=1.0, leading=False)
+    after = sq.legacy_credibility(75, 15, 150, c=1.0, leading=False)
+    assert after > before
+    assert after - before == pytest.approx(8.17e-9, rel=0.01)
+    # a learning rate fixed during the vote does not have the defect
+    fixed = lambda z: sq.tempered_credibility(75, z, 150, 1.0 / 150)
+    assert fixed(15) <= fixed(14)

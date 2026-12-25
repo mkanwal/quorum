@@ -30,3 +30,11 @@ The working paper is `paper/statistical-quorum-working-paper.tex` (PDF beside it
   and Polkadot's adaptive quorum biasing curve.
 - `fig_vote_unfolding.py` draws Figure 2 (one simulated vote, fixed seed).
   `python fig_vote_unfolding.py ../paper/figures/vote_unfolding.png`.
+
+## Correction after the independent proof check (25 December 2026)
+
+The 2018 formula is not participation-monotone: with `c = 1` and 150 members, a 15th vote
+against a 75 to 14 tally raises the credibility of acceptance by about 8e-9
+(`test_2018_formula_is_not_participation_monotone`; `paper_tables.legacy_participation_violations`
+lists all such tallies for a given size). An earlier grid check up to 101 members had
+found none. A learning rate fixed during the vote does not have the defect.

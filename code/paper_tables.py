@@ -167,6 +167,24 @@ def check_tempered_monotone(n: int, eta_of_k, majority: float = 0.5, tol: float 
     return int(bad)
 
 
+def legacy_participation_violations(n: int, c: float, majority: float = 0.5,
+                                    tol: float = 0.0) -> list[tuple[int, int, float, float]]:
+    """Tallies where one more no vote raises the 2018 credibility of acceptance.
+
+    Returns (yes, no, credibility before, credibility after). The learning rate c / K of
+    the 2018 formula grows as votes come in, so a new vote reweights all earlier ones;
+    this is what the fixed-rate theorem excludes.
+    """
+    cred = lambda y, z: sq.legacy_credibility(y, z, n, majority=majority, c=c, leading=False)
+    out = []
+    for yes in range(n):
+        for no in range(n - yes - 1):
+            before, after = cred(yes, no), cred(yes, no + 1)
+            if after > before + tol:
+                out.append((yes, no, before, after))
+    return out
+
+
 def curve_rule_accepts(yes: int, no: int, n: int, rho: float, majority: float = 0.5) -> bool:
     """Bounded-correlation rule: absolute majority, or a lead above the curve."""
     cast = yes + no
