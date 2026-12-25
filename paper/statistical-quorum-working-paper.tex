@@ -108,8 +108,8 @@ assumed, and the contribution of a quorum rule is to say what is assumed.
   rule that accepts on an absolute majority or above a boundary that is concave in the
   number of votes cast, which covers the bounded-correlation, early-bloc and Polkadot
   rules. The 2018 formula, whose learning rate changes with every vote, violates the
-  property; the violations we found are confined to credibilities within $0.001$ of $0$
-  or $1$.
+  property; the violations found so far are confined to credibilities within $0.003$ of
+  $0$ or $1$.
 \end{enumerate}
 
 \paragraph{Scope of this draft.} The target here is the full membership. A second part,
@@ -670,7 +670,10 @@ vote against a tally of $994$ to $5$ lowers the probability of rejection from
 $7.04584\times10^{-22}$ to $7.04505\times10^{-22}$. The violations are small. In every
 violating tally we found for $c=1$ and $N\in\{150,200,300\}$ the credibility is within
 $0.0006$ of $0$ or $1$ and rises by less than $10^{-6}$, so no decision at a level
-$\alpha\ge0.001$ is affected there. A learning rate that is fixed during the vote, for
+$\alpha\ge0.001$ is affected there. The independent check scanned more widely ($c$ from
+$0.05$ to $20$, communities up to $800$, simple majority) and reports that every violation
+lies within $0.0023$ of $0$ or $1$ and that no decision at a level $\alpha\ge0.01$
+changes; we have not reproduced that wider scan. A learning rate that is fixed during the vote, for
 instance $\eta=c/N$, keeps the scale-free character of the 2018 formula, since the votes
 cast then count as $c\,f$ random draws whatever the size of the community, and is covered
 by Theorem~\ref{thm:participation}. By~\eqref{eq:implied} it corresponds to a correlation
