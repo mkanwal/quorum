@@ -156,11 +156,26 @@ def test_tempered_family_contains_both_rules():
 
 
 def test_tempered_implied_correlation_limits():
-    assert sq.tempered_implied_correlation(0.3, 400, 1.0) == pytest.approx(1 / 20)
+    # random arrival: close to 1 / sqrt(N)
+    assert sq.tempered_implied_correlation(0.3, 400, 1.0) == pytest.approx(1 / 20, rel=0.02)
     f, n, c = 0.5, 10**6, 10.0
     eta = c / ((1 - f) * n)
-    assert sq.tempered_implied_correlation(f, n, eta) == pytest.approx(
-        sq.legacy_implied_correlation(f, c), rel=1e-3)
+    # the prior keeps the 2018 formula's implied correlation below (1 - f) / sqrt(c)
+    with_prior = sq.tempered_implied_correlation(f, n, eta)
+    assert with_prior == pytest.approx(math.sqrt(0.25 / 13), rel=1e-3)
+    assert with_prior < sq.legacy_implied_correlation(f, c)
+    # with many effective draws the prior no longer matters
+    big = 10_000.0
+    assert sq.tempered_implied_correlation(f, n, big / ((1 - f) * n)) == pytest.approx(
+        sq.legacy_implied_correlation(f, big), rel=1e-2)
+
+
+def test_implied_correlation_formula_against_exact_value():
+    # even tally, half turnout, large community, the rule with c = 10
+    n = 100_000
+    exact = sq.tempered_exact_correlation(25_000, 25_000, n, 10.0 / n)
+    assert exact == pytest.approx(0.184, abs=1e-3)
+    assert sq.rule_implied_correlation(0.5, n) == pytest.approx(exact, rel=0.05)
 
 
 def test_adaptive_quorum_biasing_as_a_gap_assumption():
@@ -195,7 +210,7 @@ def test_rule_counts_every_vote_the_same():
     small = sq.rule_credibility(300, 200, 1000)
     large = sq.rule_credibility(300_000, 200_000, 1_000_000)
     assert abs(small - large) < 0.01
-    assert sq.rule_implied_correlation(0.5, 10**9) == pytest.approx(math.sqrt(0.05), rel=1e-6)
+    assert sq.rule_implied_correlation(0.5, 10**9) == pytest.approx(math.sqrt(0.25 / 8), rel=1e-6)
 
 
 def test_rule_never_rewards_a_vote_against():

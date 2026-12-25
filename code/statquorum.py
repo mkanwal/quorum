@@ -192,7 +192,9 @@ def rule_credibility(yes: float, no: float, population: int, c: float = 10.0,
 def rule_implied_correlation(turnout: float, population: int, c: float = 10.0) -> float:
     """Correlation between voting and opinion that the recommended rule allows for.
 
-    ``sqrt((1 - f) / c + f / N)``, close to ``sqrt((1 - f) / c)`` in a large community.
+    At an even tally in a large community this is about
+    ``sqrt(f * (1 - f) / (3 + c * f))``: 0.18 at half turnout for ``c = 10``.
+    See ``tempered_implied_correlation``.
     """
     return tempered_implied_correlation(turnout, population, c / population)
 
@@ -200,11 +202,34 @@ def rule_implied_correlation(turnout: float, population: int, c: float = 10.0) -
 def tempered_implied_correlation(turnout: float, population: int, eta: float) -> float:
     """Root-mean-square data defect correlation implied by a tempered posterior.
 
-    Large-sample approximation: ``sqrt((f + (1 - f) / eta) / N)``. With ``eta = 1`` this
-    is ``1 / sqrt(N)`` (random arrival); with ``eta = c / K`` it is close to
-    ``(1 - f) / sqrt(c)`` (see ``legacy_implied_correlation``).
+    First-order value at an even tally with the uniform prior:
+    ``sqrt(f * (1 - f) * (1 / (3 + eta * n) + 1 / K))``. The 3 is the prior (two
+    pseudo-votes, plus one from the Beta variance), which does not wash out when the
+    votes cast count as only a few draws. With ``eta = 1`` this is close to
+    ``1 / sqrt(N)`` (random arrival). ``tempered_exact_correlation`` gives the value
+    without the first-order step.
     """
-    return math.sqrt((turnout + (1 - turnout) / eta) / population)
+    n = turnout * population
+    k = population - n
+    return math.sqrt(turnout * (1 - turnout) * (1 / (3 + eta * n) + 1 / k))
+
+
+def tempered_exact_correlation(yes: float, no: float, population: int, eta: float) -> float:
+    """Root-mean-square data defect correlation under the tempered belief at a tally.
+
+    Uses the identity ``xbar - mu = rho * sigma * sqrt((1 - f) / f)`` for every possible
+    number of outstanding yes votes, weighted by the belief.
+    """
+    n = yes + no
+    k = int(round(population - n))
+    f = n / population
+    s = np.arange(k + 1)
+    weights = stats.betabinom.pmf(s, k, 1 + eta * yes, 1 + eta * no)
+    mu = (yes + s) / population
+    sigma = np.sqrt(mu * (1 - mu))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rho = np.where(sigma > 0, (yes / n - mu) / (sigma * math.sqrt((1 - f) / f)), 0.0)
+    return math.sqrt(float(np.sum(weights * rho ** 2)))
 
 
 def data_defect_correlation(votes: Sequence[float], voted: Sequence[bool]) -> float:
@@ -280,8 +305,10 @@ def legacy_implied_correlation(turnout: float, c: float = 10.0) -> float:
     """Correlation the 2018 formula implicitly allows at a given turnout.
 
     The formula treats the votes cast as ``c * f / (1 - f)`` random draws about
-    the non-voters, which corresponds to a data defect correlation of about
-    ``(1 - f) / sqrt(c)`` once the uniform prior no longer dominates.
+    the non-voters, which corresponds to a data defect correlation of at most
+    ``(1 - f) / sqrt(c)``. This ignores the uniform prior and is an upper bound; with
+    the prior, ``tempered_implied_correlation`` gives 0.14 at half turnout for
+    ``c = 10`` where this function gives 0.16.
     """
     return (1 - turnout) / math.sqrt(c)
 

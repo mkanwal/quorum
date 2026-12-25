@@ -2,7 +2,7 @@
 
 A community of 100 with 60 members in favour votes in random order (fixed seed).
 Panel a follows the credibility of acceptance under random arrival and under the
-2018 formula; panel b follows the tipping non-voter share, the yes share among
+recommended rule; panel b follows the tipping non-voter share, the yes share among
 those who have not voted below which the full result would be overturned. Ticks
 mark the vote at which each rule first has quorum.
 

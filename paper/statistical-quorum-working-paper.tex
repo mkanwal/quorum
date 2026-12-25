@@ -420,15 +420,20 @@ examples. Counting a vote as less than one draw is
 the generalized, or tempered, Bayesian update \citep{bissiri2016,grunwald2017}, used when
 the data are known not to be a random sample from the quantity of interest.
 
-What $c$ assumes about non-voters can be stated in the terms of Lemma~\ref{lem:meng}. For
-large $n$ and $K$ the rule allows for a correlation between voting and opinion of
-root-mean-square size
+What $c$ assumes about non-voters can be stated in the terms of Lemma~\ref{lem:meng}. At
+an even tally in a large community the rule allows for a correlation between voting and
+opinion of root-mean-square size
 \begin{equation}\label{eq:rulecorr}
-  \rho_c\approx\sqrt{\frac{1-f}{c}+\frac{f}{N}}\;\approx\;\sqrt{\frac{1-f}{c}}
+  \rho_c\approx\sqrt{\frac{f(1-f)}{3+c\,f}} ,
 \end{equation}
-in a large community: about $0.22$ at half turnout for $c=10$. This is a large-sample
-approximation and not a theorem (Appendix~\ref{app:variants}). A larger $c$ trusts the
-voters more and reaches quorum sooner.
+about $0.18$ at half turnout for $c=10$ (Appendix~\ref{app:variants} gives the derivation
+and exact values). The $3$ comes from the uniform prior, which never washes out because
+the votes cast count as at most $c$ draws. The prior also pulls the believed yes share of
+the non-voters toward one half: at half turnout with $75\%$ of the votes in favour, the
+rule expects $68\%$ in favour among the non-voters. So the rule assumes two things: that
+non-voters may differ from voters in either direction by a correlation of this size, and
+that on average they are somewhat closer to an even split. A larger $c$ trusts the voters
+more and reaches quorum sooner.
 
 Why not count each vote as a full draw? With $w=1$ the rule is exact Bayesian inference
 when votes arrive in random order (Proposition~\ref{prop:random}), and the evidence then
@@ -460,7 +465,8 @@ Figure~\ref{fig:unfolding} follows one vote from both perspectives. In a communi
 $100$ with $60$ members in favour and votes arriving in random order, the credibility
 under random arrival first reaches $90\%$ at the 24th vote and under the rule of
 Definition~\ref{def:rule} at the 45th, while the non-voters' yes share that would overturn the result falls from just under
-one half to zero, which it reaches at the 84th vote when yes has an absolute majority. The
+one half to zero, which it reaches at the 83rd vote, when yes holds half of all members,
+one vote before the absolute majority at the 84th. The
 rules differ in how early on that path they are willing to stop, and the rest of this
 section asks how often each is wrong.
 
@@ -472,8 +478,8 @@ arriving in one random order (a single simulated path, not an average). (a) Cred
 acceptance after each vote under random arrival and under the rule of
 Definition~\ref{def:rule} with $c=10$.
 (b) The tipping non-voter yes share $\xU^{*}$: the full result would be overturned only if
-the members who have not yet voted were less favourable than this; it is zero once yes
-has an absolute majority. Vertical lines mark the first vote at which each rule has quorum
+the members who have not yet voted were less favourable than this; it reaches zero when yes
+holds half of all members (vote 83). Vertical lines mark the first vote at which each rule has quorum
 at the $90\%$ level: random arrival (vote 24), bounded correlation with $r=0.2$ (34), the
 rule of Theorem~\ref{thm:every} (43), the rule of Definition~\ref{def:rule} (45) and
 absolute majority (84).
@@ -598,7 +604,18 @@ numbers. When supporters are twice as eager as opponents and $45$ of $100$ are i
 all three probabilistic rules call acceptance far more often than their nominal $10\%$
 ($81\%$, $19\%$ and $27\%$ of the time), including the one that is safe for every community
 under random arrival. A guarantee is always conditional
-on a bound on selection, and the honest form of a quorum rule states that bound. Estimating
+on a bound on selection, and the honest form of a quorum rule states that bound.
+
+Table~\ref{tab:live} also says plainly what the recommended rule is for. If votes really
+arrive in random order, the rule of Theorem~\ref{thm:every} is the better choice. Its
+error is at most $3.8\%$ for every community, where the recommended rule reaches $12.8\%$
+at an even split, and it calls sooner at seven of the nine splits in the table: after $27$
+votes against $38$ when $30$ members are in favour. The case for the recommended rule is
+robustness to selection, which is the situation a vote in progress is actually in. When
+members in favour are twice as likely to vote next and $40$ are in favour, it is wrong in
+$0.85\%$ of votes against $8.4\%$, and at $45$ in $19\%$ against $27\%$. It is not a cure:
+at $49$ in favour it is wrong in $86\%$ of votes against $64\%$, and no rule that looks
+only at the tally is safe there. Estimating
 it from the arrival of votes, and from past votes of the same community, is the subject of
 Section~\ref{sec:arr}.
 
@@ -715,18 +732,17 @@ Propositions~\ref{prop:tipping}, \ref{prop:duality}, \ref{prop:random},
 \ref{thm:participation} and~\ref{thm:concave}. An independent check with separately written code confirmed each proof, both
 tables and the numbers quoted in the text, and led to the corrections recorded in
 Remark~\ref{rem:legacy}, in the proof of Theorem~\ref{thm:every} and in the statement of
-Proposition~\ref{prop:duality}. That check was made when the 2018 formula was the main
-rule of the draft; the numbers for the rule of Definition~\ref{def:rule} in
-Tables~\ref{tab:tipping} and~\ref{tab:live} and in the figures were computed afterwards
-and have not been checked independently. The proofs have not yet been read by the
-co-authors.
+Proposition~\ref{prop:duality}. A second independent check, made after the rule of
+Definition~\ref{def:rule} became the main rule, reproduced Tables~\ref{tab:tipping}
+and~\ref{tab:live}, both figures and Proposition~\ref{prop:rulemonotone}, and corrected the
+formula~\eqref{eq:rulecorr}. The proofs have not yet been read by the co-authors.
 Section~\ref{sec:arr} was checked separately in the same way: no result was found wrong
 and its Wikipedia tables were reproduced from the raw data. The section was then revised
 to answer that check, and its revised proofs and recomputed numbers have not had a second
 one; Section~\ref{sec:arr:status} gives its own status.
 
 \paragraph{Not proved.} The implied correlations~\eqref{eq:rulecorr}
-and~\eqref{eq:implied} are large-sample approximations. The conservativeness of effective counts for score votes
+and~\eqref{eq:implied} are first-order statements at an even tally. The conservativeness of effective counts for score votes
 (Remark~\ref{rem:score}) is neither proved nor checked. The extent of the 2018 formula's
 violations of participation-monotonicity (Remark~\ref{rem:legacy}) is known only for the
 cases computed.
@@ -797,19 +813,24 @@ evidence weight of a vote being the same from the first vote to the last, and be
 2018 formula costs it the property of Section~\ref{sec:participation}
 (Remark~\ref{rem:legacy}).
 
-\paragraph{What a learning rate assumes.} For large $n$ and $K$ the believed non-voter
-mean $S/K$ has standard deviation close to
-$\sqrt{\xbar(1-\xbar)}\sqrt{1/K+1/(\eta n)}$, and with
-$\delta=\rho\sigma/\sqrt{f(1-f)}$ this corresponds to a correlation between voting and
-opinion of root-mean-square size
+\paragraph{What a learning rate assumes.} At an even tally the believed yes rate $\theta$
+of the non-voters has variance $1/\bigl(4(3+\eta n)\bigr)$, and the believed non-voter mean
+$S/K$ has variance $\tfrac14\bigl(1/(3+\eta n)+1/K\bigr)$ up to a term of order
+$1/\bigl(K(3+\eta n)\bigr)$. With $\delta=\rho\sigma/\sqrt{f(1-f)}$ and $\sigma$ held at
+$\tfrac12$, this corresponds to a correlation between voting and opinion of
+root-mean-square size
 \begin{equation}\label{eq:implied}
-  \rho_\eta\approx\sqrt{\frac{f+(1-f)/\eta}{N}} .
+  \rho_\eta\approx\sqrt{f(1-f)\Bigl(\frac{1}{3+\eta n}+\frac1K\Bigr)} .
 \end{equation}
-This is a large-sample approximation and not a theorem. For $\eta=1$ it gives
+This is a first-order statement at an even tally and not a theorem. The root-mean-square
+correlation computed from the belief without holding $\sigma$ fixed is somewhat larger
+when the votes cast count as few draws: for the rule with $c=10$ in a large community it
+is $0.215$, $0.184$ and $0.121$ at turnouts of $20\%$, $50\%$ and $80\%$, where the
+formula gives $0.179$, $0.177$ and $0.121$. For $\eta=1$ the formula gives about
 $1/\sqrt N$, in agreement with the exact value $\E[\rho^2]=1/(N-1)$ for a simple random
-sample \citep{meng2018}. For $\eta=c/N$ it gives~\eqref{eq:rulecorr}. For the 2018 formula
-it gives $\rho_\eta^2\approx(1-f)^2/c+f/N$, so $\rho_\eta\approx(1-f)/\sqrt c$ in a large
-community: about $0.16$ at half turnout for $c=10$.
+sample \citep{meng2018}. For $\eta=c/N$ in a large community it gives~\eqref{eq:rulecorr}.
+For the 2018 formula $\eta n=c\,f/(1-f)$, and it gives about $0.14$ at half turnout for
+$c=10$; without the prior's $3$ this would be $(1-f)/\sqrt c$, an upper bound.
 
 \begin{remark}[Score votes]\label{rem:score}
 Lemmas~\ref{lem:identity} to~\ref{lem:variance}, Propositions~\ref{prop:tipping}
@@ -912,7 +933,7 @@ formula omits $c$. The values in this paper are computed with $c=10$ throughout.
 \section{Reproducibility}\label{app:code}
 
 All numbers and the figure are produced by the code in the repository:
-\texttt{code/statquorum.py} (credibilities, curves, tipping points; $20$ tests in
+\texttt{code/statquorum.py} (credibilities, curves, tipping points; $21$ tests in
 \texttt{code/test\_statquorum.py}), \texttt{code/paper\_tables.py}
 (Tables~\ref{tab:tipping} and~\ref{tab:live}, the participation checks and the
 counterexamples of Remark~\ref{rem:legacy}, all exact up to double precision) and
