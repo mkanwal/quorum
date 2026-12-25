@@ -479,7 +479,9 @@ a vote's eventual total is typically in by each moment. Call this the \emph{arri
 and write $g$ for its value now. If votes arrive as a Poisson process shaped by that
 curve, then after $n$ votes about $n(1-g)/g$ are still to come, with a negative binomial
 distribution around that value (Proposition~\ref{prop:arr:forecast}). The size of a vote
-is read from its own pace, and the past supplies only the shape. On Wikipedia this is the
+is read from its own pace, and the past supplies only the shape. Votes differ in shape as
+well as in size, so the rules below average over the curves of past votes and do not use a
+single curve. On Wikipedia this is the
 right division of labour. Between the earlier and the later years of the record the
 average size of a vote rose from $58.5$ to $94.0$ votes, while the arrival curve moved by
 at most $2.1$ points on any day.
@@ -496,14 +498,40 @@ that has elapsed, and a small penalty for not knowing how many votes are to come
 membership $N$ does not appear, so a community without a member list can run the rule.
 
 \paragraph{Late voters who differ: the tipping number of late votes.} The tipping point of
-Section~\ref{sec:two} has a counterpart in time. If the late voters' average is below the
-current average by at most $\bar\delta$, a lead $m=\xbar-\tau$ survives exactly when fewer
-than $n\,m/(\bar\delta-m)$ votes are still to come (Theorem~\ref{thm:arr:tipping}). With
-no assumption at all, when every late vote may be against, a simple-majority result is
-safe exactly when fewer votes are still to come than the current lead in votes, $Y-Z$
-(Corollary~\ref{cor:arr:any}). The credibility is then the probability, from the arrival
-curve, that the remaining votes are that few.
+Section~\ref{sec:two} has a counterpart in time: the number of late votes it takes to
+overturn the result.
+\begin{theorem}[How many late votes overturn a result]
+\label{thm:late}
+Let votes be scores in $[0,1]$, let yes lead by $m = \xbar - \tau > 0$ after $n$ votes, and let $K_D$ votes still be to come before the deadline.
+\begin{enumerate}[label=(\roman*)]
+  \item Suppose the late voters' average is at least $\xbar - \bar\delta$ for some $\bar\delta \in (m, \xbar]$.
+        Then the proposal passes at the deadline for every such composition of the late votes if and only if
+        \[
+           K_D \;<\; k^{*}(\bar\delta) \;=\; \frac{n\,m}{\bar\delta - m} .
+        \]
+  \item With no assumption about how late voters vote ($\bar\delta = \xbar$, every late vote may be a no), $k^{*} = (Y - \tau n)/\tau$ for yes/no votes.
+        For a simple majority this is the current lead in votes, $Y - Z$.
+  \item If votes arrive as a Poisson process whose size is unknown, with a scale-invariant prior, and a share $g$ of the arrival curve has elapsed, then $K_D \mid n \sim \NegBin(n, g)$, and for a simple majority
+        \[
+           \Prob(K_D < Y - Z \mid n) \;\le\; \tfrac12 \qquad\text{whenever } g \le \tfrac12 ,
+        \]
+        for every tally, including a unanimous one.
+\end{enumerate}
+\end{theorem}
 
+\begin{proof}
+(i) With $k$ late votes of mean $\xbar_L$, the deadline result exceeds $\tau$ if and only if $n\xbar + k\xbar_L > \tau(n+k)$, that is $k(\tau - \xbar_L) < n m$.
+This holds for every $k$ when $\xbar_L \ge \tau$; otherwise the binding case is the smallest admissible late mean, $\xbar_L = \xbar - \bar\delta$, for which $\tau - \xbar_L = \bar\delta - m$.
+(ii) Put $\bar\delta = \xbar = Y/n$ in (i); at $\tau = \tfrac12$, $(Y - n/2)/\tfrac12 = Y - Z$.
+(iii) The distribution of $K_D$ is Proposition~\ref{prop:arr:forecast}.
+Since $Y - Z \le n$, the probability is at most $\Prob(K_D < n)$, which is the probability of at least $n$ successes in $2n - 1$ trials of success probability $g$; this is $\tfrac12$ at $g = \tfrac12$ and increasing in $g$.
+\end{proof}
+
+Part~(ii) gives a rule with no assumption about how late voters vote: its credibility is
+the probability, from the arrival curve, that fewer votes are still to come than the
+current lead. Part~(iii) is a participation floor that this rule produces without being
+told to. Under a simple majority it calls no result, on any tally, before half of the
+expected votes are in.
 \paragraph{Two clocks.} Supporters and opponents need not arrive at the same pace. Give
 each side its own arrival curve, with $g_y$ of the eventual yes votes and $g_z$ of the
 eventual no votes in by now. Each vote is then weighted by its side's clock: the
@@ -519,19 +547,20 @@ come from the community's past votes, or from a stated bound.
 \includegraphics[width=\textwidth]{figures/story_4_time.png}
 \caption{\textbf{Opposition arrives late, and a rule that knows it stops erring.}
 Wikipedia requests for adminship. \textbf{(a)} Share of a candidacy's eventual support and
-oppose votes cast by each day, averaged over the $281$ earlier candidacies used to learn
-the two curves: after one day $46\%$ of the support is in and $34\%$ of the opposition.
+oppose votes cast by each day, averaged over the $281$ earlier candidacies with at least ten votes on each side, from which the two
+curves are learned: after one day $46\%$ of the support is in and $34\%$ of the opposition.
 \textbf{(b, c)} Early calls on $615$ later candidacies, at a threshold of $70\%$ support
 and the $90\%$ level. With one clock for both sides the rule calls $560$ results after one
 day and gets $24$ wrong ($4.3\%$). With a clock for each side it calls $377$ and gets $2$
-wrong ($0.5\%$). The rule that assumes nothing about late votes is never wrong and has
+wrong ($0.5\%$). The rule with no assumption about how late voters vote is never wrong and has
 called only $49$ results by day four.}
 \label{fig:time}
 \end{figure}
 
 \paragraph{Evidence from Wikipedia.} Requests for adminship on Wikipedia
 \citep{west2014} are a public record of timed votes with a visible running tally. We keep
-the $1{,}794$ candidacies that ran their nominal seven days, learn every quantity that a
+the $1{,}794$ candidacies that ran their nominal seven days (those withdrawn or closed
+early are excluded, which a live rule could not know in advance), learn every quantity that a
 live rule would need in advance on the $1{,}179$ from 2007 or earlier, and test on the
 $615$ from 2008 onwards. No record shows how members who never voted would have voted, so
 the data test the deadline target and not the full-membership one.
@@ -539,16 +568,17 @@ the data test the deadline target and not the full-membership one.
 The two sides do not share a clock (Figure~\ref{fig:time}a). By the end of the first day
 $46\%$ of the eventual support votes are in against $34\%$ of the oppose votes. Within a
 candidacy a support vote precedes an oppose vote with probability $0.589$ (bootstrap
-$95\%$ interval $0.579$ to $0.599$), in every year of the record. The running tally is
+$95\%$ interval $0.579$ to $0.599$, over the $740$ candidacies with at least five votes on
+each side), and support is the earlier side in every year from 2005 to 2012. The running tally is
 biased accordingly: after one day it overstates the final support share by $2.8$ points
 on average, and the two-clock weighting reduces that to $0.4$.
 
 Figure~\ref{fig:time}b and~c replay the later candidacies against the threshold of $70\%$
-support at which adminship is conventionally granted. After one day the one-clock rule
+support near which adminship is conventionally granted. After one day the one-clock rule
 calls $560$ of the $615$ results at the $90\%$ level and is wrong on $24$. The two-clock
 rule calls $377$ and is wrong on $2$. A rule that bounds the gap by its $95$th percentile
-in past candidacies calls $383$ and is wrong on $4$. The rule that assumes nothing about
-late voters makes no call on the first day and no wrong call on any day, and its calls
+in past candidacies calls $383$ and is wrong on $4$. The rule with no assumption about
+how late voters vote makes no call on the first day and no wrong call on any day, and its calls
 begin in earnest on day five. Read as probabilities, the one-clock credibilities are
 overconfident: of the $506$ results it puts above $0.99$ after one day, $97.0\%$ hold.
 The two-clock credibilities are not overconfident in any range and are somewhat cautious
@@ -580,32 +610,29 @@ $0.78$ of $20$ decisions wrong; our rule spends $40$ and gets $0.06$ wrong.}
 \label{fig:attention}
 \end{figure}
 
-\paragraph{What one decision costs.} Under our rule the cost of a decision is a share of
-the community that depends on how lopsided the proposal is and not on the community's
-size (Proposition~\ref{prop:att:rule}). In a community of $100$ it is $40$, $61$ and $78$
-votes on average at margins of $20$, $10$ and $5$ points over a simple majority
+\paragraph{What one decision costs.} Under our rule, in a large community, the cost of a
+decision is a share of the community that depends on how lopsided the proposal is and not
+on the community's size (Proposition~\ref{prop:att:rule}). In a community of $100$ it is
+$40$, $61$ and $78$ votes on average for proposals $20$, $10$ and $5$ points above a
+simple majority, and $38$, $58$ and $74$ for proposals as far below it
 (Figure~\ref{fig:attention}a). A fixed quorum charges every proposal the same. Read
 against the rule, it overcharges the lopsided proposals and under-protects the close ones:
-a $50\%$ quorum is backed by the rule only for margins above $14$ points.
+in a community of $100$ the rule backs a tally of $50$ votes only from $33$ to $17$ on.
 
 \paragraph{Closing settled votes.} Suppose members spread their attention evenly, each new
 vote going to an open proposal with the fewest votes so far, and the only intervention is
-that a settled proposal is closed. Then the budget fills the proposals like water
-(Theorem~\ref{thm:att:level}). There is a level $\ell$, the largest with
-$\sum_j\min(T_j,\ell)\le B$, such that every proposal with cost at most $\ell$ is decided
-with exactly its cost in votes, and every other proposal holds $\ell$ or $\ell+1$ votes.
-No allocation decides every proposal with fewer than $\sum_jT_j$ votes.
+that a settled proposal is closed. Then the budget fills the proposals like water, up to
+a common level. Compare this with a fixed quorum $q$, which needs
+$n_q=\lceil qN\rceil$ votes on each proposal, so that $Jn_q$ votes decide all $J$ if they
+fall exactly evenly.
 
-\paragraph{The same votes as a fixed quorum.} A fixed quorum $q$ needs $n_q=\lceil
-qN\rceil$ votes on each proposal, so $Jn_q$ votes decide all $J$ if they fall exactly
-evenly. Give the same budget to a statistical quorum with early closing
-(Corollary~\ref{cor:att:fixed}). It reaches every decision that the fixed quorum reaches
-with the rule's backing, none of them later. The votes that the fixed quorum would have
-spent on proposals after they were settled, $S=\sum_j(n_q-T_j)^{+}$ in total, pass to the
-proposals still in doubt, each of which is decided or holds at least
-$n_q+\lfloor S/J_>\rfloor$ votes when the budget runs out, where $J_>$ is the number of
-proposals that cost more than $n_q$. The fixed quorum decides those proposals too, at
-$n_q$ votes, but at a credibility below the level the community asked for.
+\input{ec27-attention-theorem}
+
+In words, part~(b) says that on the same votes the statistical quorum decides every
+proposal that the fixed quorum decides with the rule's backing, none of them later. The
+votes that the fixed quorum would have spent on proposals after they were settled pass to
+the proposals still in doubt. The fixed quorum decides those proposals too, at $n_q$
+votes, but at a credibility below the level the community asked for.
 
 The result does not say that a statistical quorum decides more proposals. It says the
 votes go where the evidence is thin. In a community of $100$ with $20$ proposals whose
@@ -620,11 +647,12 @@ open proposal a member is shown next. Measured by the average wait until a propo
 decided, spreading attention evenly with early closing is within a factor of two of any
 steering, including one that knows every cost in advance
 (Proposition~\ref{prop:att:wait}); this is the classical comparison of round robin with
-shortest job first \citep{motwani1994}. Part of the factor can be recovered, and the
-direction is the opposite of the usual advice in active learning. Uncertainty sampling
-sends the next observation to the least settled question. For decisions and waiting,
-votes should go first to the proposal nearest to being settled, and a near tie is a sink
-for attention. In simulations of the setting above, even spreading has an average wait of
+shortest job first \citep{motwani1994}. In simulation part of the factor is recovered,
+and the direction is the opposite of the usual advice in active learning. Uncertainty
+sampling sends the next observation to the least settled question, which is right when
+every question must be answered when the budget ends. Here an unsettled proposal simply
+stays open, so votes should go first to the proposal nearest to being settled, and a near
+tie is a sink for attention. In simulations of the setting above, even spreading has an average wait of
 $556$ votes, steering to the proposal nearest to settled brings it to $385$, steering to
 the most uncertain raises it to $655$, and knowing every cost in advance gives $300$.
 Steering also changes who votes on a proposal, which is the selection that the rest of
