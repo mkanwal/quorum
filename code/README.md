@@ -42,7 +42,7 @@ found none. A learning rate fixed during the vote does not have the defect.
 ## Arrivals section (25 December 2026)
 
 `paper/arrivals.tex` is pulled into the working paper with `\input{arrivals}` as its
-Section 7. Its code is `arrivals.py` (29 tests in `test_arrivals.py`), `arrivals_rfa.py`,
+Section 7. Its code is `arrivals.py` (36 tests in `test_arrivals.py`), `arrivals_rfa.py`,
 `arrivals_rfa_figure.py` and `arrivals_polkadot.py`; its tables are in
 `paper/tables/arrivals/`. To build the paper, compile
 `paper/statistical-quorum-working-paper.tex` from the `paper/` folder.
