@@ -64,7 +64,8 @@ $90\%$ after one day, a rule that assumes yes and no votes share one arrival cur
 on $24$ of $560$ calls; giving each side its own curve, which the record supports, it is
 wrong on $2$ of $377$. A third part counts attention across many proposals: on the votes
 that a fixed quorum would spend, closing settled votes early reaches every decision the
-rule backs, sooner, and passes the votes saved to the proposals still in doubt.
+rule backs, none of them later, and passes the votes saved to the proposals still in
+doubt.
 \end{abstract}
 
 \section{Introduction}
@@ -97,9 +98,9 @@ and what it buys.
 With many proposals open at once the allocation becomes explicit
 (Section~\ref{sec:att}). Give a community of $100$ with $20$ open proposals the $1000$
 votes that a $50\%$ quorum would spend on them. The fixed quorum decides all $20$ and gets
-$0.81$ wrong on average. The rule we recommend, with settled votes closed early, decides
-$19.8$ of them with $798$ votes and gets $0.05$ wrong. A statistical quorum does not
-always need fewer votes: on the $600$ votes of a $30\%$ quorum it decides $12.4$ of the
+$0.78$ wrong on average. The rule we recommend, with settled votes closed early, decides
+$19.9$ of them with $797$ votes and gets $0.06$ wrong. A statistical quorum does not
+always need fewer votes: on the $600$ votes of a $30\%$ quorum it decides $12.3$ of the
 $20$ and leaves the others open, where the fixed quorum decides all $20$ and gets $1.2$
 wrong against fewer than $0.01$ (Table~\ref{tab:att}). What changes is where the votes go:
 away from proposals that are settled and towards those where the evidence is thin
@@ -157,7 +158,7 @@ assumed, and the contribution of a quorum rule is to say what is assumed.
   where supporters and opponents arrive on different clocks.
 \item \emph{Attention across many proposals} (Section~\ref{sec:att}). Counting attention
   in votes, we show that on the votes of a fixed quorum, closing settled votes early
-  reaches every decision the rule backs, sooner, and passes the votes saved to the
+  reaches every decision the rule backs, none of them later, and passes the votes saved to the
   proposals still in doubt, and that spreading attention evenly is within a factor two of
   any steering of members towards proposals.
 \end{enumerate}
@@ -776,9 +777,10 @@ Section~\ref{sec:arr} was checked separately in the same way: no result was foun
 and its Wikipedia tables were reproduced from the raw data. The section was then revised
 to answer that check, and a second check of the revised version read the new proofs and
 replayed the Wikipedia record with its own code without finding an error;
-Section~\ref{sec:arr:status} gives its own status. Section~\ref{sec:att} is the
-newest part: its proofs have been read only by their author and its numbers have not been
-checked independently (Section~\ref{sec:att:status}).
+Section~\ref{sec:arr:status} gives its own status. Section~\ref{sec:att} was
+checked in the same way: its five results were found correct and its tables were
+recomputed with separate code, which replaced two simulated values by exact ones and
+corrected one sentence (Section~\ref{sec:att:status}).
 
 \paragraph{Not proved.} The implied correlations~\eqref{eq:rulecorr}
 and~\eqref{eq:implied} are first-order statements at an even tally. The conservativeness of effective counts for score votes
@@ -991,7 +993,7 @@ All numbers and the figure are produced by the code in the repository:
 counterexamples of Remark~\ref{rem:legacy}, all exact up to double precision) and
 \texttt{code/fig\_quorum\_map.py} and \texttt{code/fig\_vote\_unfolding.py}
 (Figures~\ref{fig:map} and~\ref{fig:unfolding}). Section~\ref{sec:att} is computed by
-\texttt{code/attention.py} ($9$ tests in \texttt{code/test\_attention.py}; its numbers are
+\texttt{code/attention.py} ($10$ tests in \texttt{code/test\_attention.py}; its numbers are
 recorded in \texttt{paper/tables/attention/attention\_numbers.txt}). The national figures are those
 used in the 2018 draft \citep{brexitresults,usaresults1,usaresults2}.
 
