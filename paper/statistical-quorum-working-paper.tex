@@ -168,7 +168,8 @@ replaces it by the members who will have voted by a deadline, models the arrival
 over time, and evaluates the resulting rules on Wikipedia adminship votes; a replay on
 Polkadot referenda is still to come. Section~\ref{sec:att} counts attention across many
 proposals.
-Vote delegation is left to a separate paper. Section~\ref{sec:status} lists what is proved,
+Vote delegation is left to a separate paper; Section~\ref{sec:status} says how it fits.
+That section also lists what is proved,
 what is verified only numerically, and what is still open.
 
 \section{Setting}\label{sec:setting}
@@ -795,6 +796,18 @@ Section~\ref{sec:arr:status}. (iv) The empirical part beyond Wikipedia: Polkadot
 and the size of the voter/non-voter gap, which no voting record reveals. Survey evidence on the opinions of non-voters
 exists for Swiss referenda \citep{leininger2017} and is a candidate source for the size of
 the gap. (v) Stress tests against votes that follow earlier votes.
+
+\paragraph{Delegation.} Throughout, every member who has not voted is described by one
+common belief about non-voters. Where members name delegates, more is known: a delegate's
+vote is a prediction of how the delegating member would have voted, which the member can
+override by voting. The member can be kept as a non-voter and the common belief replaced
+by an individual prediction, trusted to a stated degree. With no delegation, or no trust,
+the rule of Definition~\ref{def:rule} is recovered, and with full trust delegation becomes
+binding. In a large community the effect is to move the predicted result towards the
+delegates' votes and to multiply the standard deviation of the belief about the full
+result by one minus the share of non-voters that delegation covers. This is worked out in
+a companion note that has not yet been checked independently. We leave it, and the risk
+that members who share a delegate are wrong together, to a separate paper.
 
 \paragraph{References not yet read in full.} We have read \citet{meng2018} in full and the
 main text of \citet{bhatt2026}. The other references are cited for the established results
