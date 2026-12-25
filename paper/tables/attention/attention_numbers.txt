@@ -19,25 +19,16 @@
    rule, c = 10, 90%: mean share when the margin is uniform on [0, 1/2]: 39.8%
    rule, c = 10, 90%: margin above which a fixed quorum is backed: 30% quorum: 26.7 pts, 40% quorum: 19.1 pts, 50% quorum: 13.9 pts
    price of caution: r at which the curve rule costs what random arrival costs, alpha = 0.1: N = 100: 0.215, N = 10000: 0.021
-3. Illustration: 20 proposals, community of 100, 30% fixed quorum, same votes
-   rule c=10 90%  {'J': 20, 'N': 100, 'n_q': 30, 'budget': 600, 'fixed: backed by the rule': 9.07, 'fixed: wrong': 1.2, 'stat: decided': 12.35, 'stat: wrong': 0.0, 'stat: votes used': 599.53, 'votes on a proposal still open': 40.72, 'votes saved S': 81.86, 'votes to decide all': 797.29, 'share of periods in which the budget decides everything': 0.018}
-   curve r=0.2    {'J': 20, 'N': 100, 'n_q': 30, 'budget': 600, 'fixed: backed by the rule': 14.16, 'fixed: wrong': 1.2, 'stat: decided': 19.84, 'stat: wrong': 0.43, 'stat: votes used': 399.27, 'votes on a proposal still open': 76.99, 'votes saved S': 328.81, 'votes to decide all': 401.8, 'share of periods in which the budget decides everything': 0.959}
-   curve r=0.3    {'J': 20, 'N': 100, 'n_q': 30, 'budget': 600, 'fixed: backed by the rule': 11.61, 'fixed: wrong': 1.2, 'stat: decided': 15.73, 'stat: wrong': 0.01, 'stat: votes used': 584.62, 'votes on a proposal still open': 57.3, 'votes saved S': 177.02, 'votes to decide all': 700.88, 'share of periods in which the budget decides everything': 0.231}
-3. Illustration: 20 proposals, community of 100, 50% fixed quorum, same votes
-   rule c=10 90%  {'J': 20, 'N': 100, 'n_q': 50, 'budget': 1000, 'fixed: backed by the rule': 14.05, 'fixed: wrong': 0.81, 'stat: decided': 19.84, 'stat: wrong': 0.05, 'stat: votes used': 798.27, 'votes on a proposal still open': 81.49, 'votes saved S': 325.39, 'votes to decide all': 800.17, 'share of periods in which the budget decides everything': 0.961}
-   curve r=0.2    {'J': 20, 'N': 100, 'n_q': 50, 'budget': 1000, 'fixed: backed by the rule': 15.69, 'fixed: wrong': 0.77, 'stat: decided': 20.0, 'stat: wrong': 0.43, 'stat: votes used': 399.9, 'votes on a proposal still open': None, 'votes saved S': 664.12, 'votes to decide all': 399.9, 'share of periods in which the budget decides everything': 1.0}
-   curve r=0.3    {'J': 20, 'N': 100, 'n_q': 50, 'budget': 1000, 'fixed: backed by the rule': 14.15, 'fixed: wrong': 0.77, 'stat: decided': 19.94, 'stat: wrong': 0.02, 'stat: votes used': 699.1, 'votes on a proposal still open': 84.13, 'votes saved S': 447.86, 'votes to decide all': 699.82, 'share of periods in which the budget decides everything': 0.988}
-4. Steering policies, 20 proposals, community of 100, rule c=10 90%
-   level        {'mean wait (votes)': 558.3, 'relative to clairvoyant': 1.85, 'decided within 600 votes': 12.17, 'decided within 1000 votes': 19.89}
-   random       {'mean wait (votes)': 553.8, 'relative to clairvoyant': 1.84, 'decided within 600 votes': 12.11, 'decided within 1000 votes': 19.91}
-   nearest      {'mean wait (votes)': 386.4, 'relative to clairvoyant': 1.28, 'decided within 600 votes': 15.82, 'decided within 1000 votes': 19.97}
-   contested    {'mean wait (votes)': 781.7, 'relative to clairvoyant': 2.59, 'decided within 600 votes': 0.58, 'decided within 1000 votes': 19.65}
-   uncertain    {'mean wait (votes)': 659.0, 'relative to clairvoyant': 2.18, 'decided within 600 votes': 6.32, 'decided within 1000 votes': 19.84}
-   clairvoyant  {'mean wait (votes)': 301.7, 'relative to clairvoyant': 1.0, 'decided within 600 votes': 17.14, 'decided within 1000 votes': 19.97}
-4. Steering policies, 20 proposals, community of 100, curve r=0.3
-   level        {'mean wait (votes)': 402.8, 'relative to clairvoyant': 1.82, 'decided within 600 votes': 15.93}
-   random       {'mean wait (votes)': 400.3, 'relative to clairvoyant': 1.81, 'decided within 600 votes': 15.92}
-   nearest      {'mean wait (votes)': 306.6, 'relative to clairvoyant': 1.39, 'decided within 600 votes': 17.69}
-   contested    {'mean wait (votes)': 669.7, 'relative to clairvoyant': 3.03, 'decided within 600 votes': 6.26}
-   uncertain    {'mean wait (votes)': 606.7, 'relative to clairvoyant': 2.74, 'decided within 600 votes': 9.32}
-   clairvoyant  {'mean wait (votes)': 221.3, 'relative to clairvoyant': 1.0, 'decided within 600 votes': 18.45}
+3. Illustration: 20 proposals, community of 100, the rule with c = 10 at 90%
+   exact, rule: {'votes to decide all': 796.8, 'wrong when all are decided': 0.062}
+   exact, 30% fixed quorum: {'n_q': 30, 'backed by the rule': 9.032, 'wrong': 1.195}
+   simulated, same votes as a 30% quorum: {'J': 20, 'N': 100, 'n_q': 30, 'budget': 600, 'fixed: backed by the rule': 9.028, 'fixed: wrong': 1.199, 'stat: decided': 12.326, 'stat: wrong': 0.002, 'stat: votes used': 599.448, 'votes on a proposal still open': 40.656, 'votes saved S': 81.479, 'votes to decide all': 796.475, 'stat: decided (se)': 0.0317, 'stat: wrong (se)': 0.0004, 'share of periods in which the budget decides everything': 0.02}
+   exact, 50% fixed quorum: {'n_q': 50, 'backed by the rule': 14.118, 'wrong': 0.784}
+   simulated, same votes as a 50% quorum: {'J': 20, 'N': 100, 'n_q': 50, 'budget': 1000, 'fixed: backed by the rule': 14.081, 'fixed: wrong': 0.782, 'stat: decided': 19.877, 'stat: wrong': 0.06, 'stat: votes used': 797.081, 'votes on a proposal still open': 81.819, 'votes saved S': 326.084, 'votes to decide all': 798.434, 'stat: decided (se)': 0.0077, 'stat: wrong (se)': 0.0024, 'share of periods in which the budget decides everything': 0.97}
+4. Steering policies, 20 proposals, community of 100, the rule with c = 10 at 90%
+   level        {'mean wait (votes)': 555.9, 'relative to clairvoyant': 1.85, 'decided within 600 votes': 12.24, 'decided within 1000 votes': 19.86}
+   random       {'mean wait (votes)': 550.9, 'relative to clairvoyant': 1.83, 'decided within 600 votes': 12.23, 'decided within 1000 votes': 19.87}
+   nearest      {'mean wait (votes)': 384.5, 'relative to clairvoyant': 1.28, 'decided within 600 votes': 15.88, 'decided within 1000 votes': 19.95}
+   contested    {'mean wait (votes)': 777.0, 'relative to clairvoyant': 2.59, 'decided within 600 votes': 0.73, 'decided within 1000 votes': 19.55}
+   uncertain    {'mean wait (votes)': 655.2, 'relative to clairvoyant': 2.18, 'decided within 600 votes': 6.52, 'decided within 1000 votes': 19.81}
+   clairvoyant  {'mean wait (votes)': 300.3, 'relative to clairvoyant': 1.0, 'decided within 600 votes': 17.18, 'decided within 1000 votes': 19.97}

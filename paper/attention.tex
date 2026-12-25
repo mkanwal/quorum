@@ -2,7 +2,7 @@
 % Written by the thread "Develop theory of community attention", 2026-12-25.
 % Include with \input{attention}. Labels use the prefix att:. Uses only macros and
 % packages already in the working paper. New \bibitem lines are in comments at the end.
-% Every number comes from code/attention.py (about 4 minutes; tests in
+% Every number comes from code/attention.py (about 8 minutes; tests in
 % code/test_attention.py).
 
 \section{Attention as a fixed resource}\label{sec:att}
@@ -202,22 +202,23 @@ $n\le n_q+S/J_>$. So $\ell\ge n_q+\lfloor S/J_>\rfloor$ unless everything is dec
 \end{proof}
 
 In words: on the same number of votes the statistical quorum reaches every decision that
-the fixed quorum reaches with the rule's backing, each of them sooner, and it passes the
+the fixed quorum reaches with the rule's backing, none of them later, and it passes the
 $S$ votes saved to the proposals that are still in doubt. The fixed quorum decides those
 too, at $n_q$ votes, but at a credibility below the level the community asked for. The
 statistical quorum decides them later or leaves them open, and what it leaves open has had
-more of the community's attention than the fixed quorum would have given it. With any
-smaller budget, $B<Jn_q$, level attention under a fixed quorum validates nothing at all,
-while the statistical quorum still decides every proposal with $T_j\le\ell$.
+more of the community's attention than the fixed quorum would have given it. With a
+smaller budget, level attention under a fixed quorum validates only the $B-J(n_q-1)$
+proposals that reach $n_q$ votes, and none once $B\le J(n_q-1)$, while the statistical
+quorum still decides every proposal with $T_j\le\ell$.
 
 The corollary does not say that a statistical quorum decides more proposals. It says the
 votes go where the evidence is thin. Table~\ref{tab:att} shows both sides for a community
 of $100$ with $20$ proposals open. On the $600$ votes of a $30\%$ quorum, the rule with
-$c=10$ decides $12.4$ of the $20$ on average and leaves the others open with $41$ votes
-each; the fixed quorum decides all $20$, of which the rule backs $9.1$, and gets $1.2$
+$c=10$ decides $12.3$ of the $20$ on average and leaves the others open with $41$ votes
+each; the fixed quorum decides all $20$, of which the rule backs $9.0$, and gets $1.2$
 wrong, where the rule gets fewer than $0.01$ wrong. On the $1000$ votes of a $50\%$
-quorum, the rule decides $19.8$ of the $20$ with $798$ votes and gets $0.05$ wrong, where
-the fixed quorum gets $0.81$ wrong.
+quorum, the rule decides $19.9$ of the $20$ with $797$ votes and gets $0.06$ wrong, where
+the fixed quorum gets $0.78$ wrong.
 
 \begin{table}[t]
 \centering
@@ -227,8 +228,9 @@ to $100$ members, votes arriving in random order, level attention. The statistic
 is the rule of Definition~\ref{def:rule} with $c=10$ at the $90\%$ level, with early
 closing. ``Backed'' counts fixed-quorum decisions whose tally the rule would call.
 ``Wrong'' is a decision other than the full count, as in Table~\ref{tab:live}. Votes on a
-proposal still open are averaged over the periods in which one is. Averages
-over $2000$ simulated periods, computed by \texttt{code/attention.py}.}
+proposal still open are averaged over the periods in which one is. The fixed-quorum rows
+and the votes needed to decide all $20$ are exact; the other rows are averages over
+$10{,}000$ simulated periods. Computed by \texttt{code/attention.py}.}
 \label{tab:att}
 \small
 \begin{tabular}{@{}lrr@{}}
@@ -238,15 +240,15 @@ over $2000$ simulated periods, computed by \texttt{code/attention.py}.}
 \midrule
 \multicolumn{3}{@{}l}{\emph{Fixed quorum}}\\
 Proposals decided & 20 & 20\\
-\quad of which backed by the rule & 9.1 & 14.1\\
-\quad of which wrong & 1.20 & 0.81\\
+\quad of which backed by the rule & 9.0 & 14.1\\
+\quad of which wrong & 1.20 & 0.78\\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Statistical quorum with early closing}}\\
-Proposals decided & 12.4 & 19.8\\
-\quad of which wrong & $<0.01$ & 0.05\\
-Votes used & 600 & 798\\
-Votes on a proposal still open at the end & 41 & 81\\
-Votes needed to decide all $20$ & 797 & 800\\
+Proposals decided & 12.3 & 19.9\\
+\quad of which wrong & $<0.01$ & 0.06\\
+Votes used & 599 & 797\\
+Votes on a proposal still open at the end & 41 & 82\\
+Votes needed to decide all $20$ & 797 & 797\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -306,11 +308,12 @@ thresholding-bandit index of \citet{locatelli2016}, send the next observation to
 question that is least settled. Proposition~\ref{prop:att:wait} says the opposite: for
 decisions and waiting, votes should go first to the proposal nearest to being settled, and
 a near tie is a sink for attention. In the setting of Table~\ref{tab:att}, level
-attention under the rule has an average wait of $558$ votes. Steering each vote to the
+attention under the rule has an average wait of $556$ votes. Steering each vote to the
 proposal that needs the fewest further votes if its present lead holds brings it to
-$386$; steering to the proposal with the smallest $\sqrt n\,|m|$ raises it to $659$; an
-allocation that knows every cost in advance achieves $302$. Within $600$ votes these
-four allocations decide $12.2$, $15.8$, $6.3$ and $17.1$ of the $20$ proposals. These are simulations of $500$ periods under
+$385$; steering to the proposal with the smallest $\sqrt n\,|m|$ raises it to $655$; an
+allocation that knows every cost in advance achieves $300$. Within $600$ votes, where
+level attention decides $12.3$ of the $20$ proposals, these three decide $15.9$, $6.5$
+and $17.2$. These are simulations of $1500$ periods under
 random arrival, with five votes on every proposal before steering begins, and not
 theorems.
 
@@ -324,18 +327,23 @@ allocation used; whether a given way of steering keeps it is an empirical questi
 
 \paragraph{Proved.} Propositions~\ref{prop:att:rule}, \ref{prop:att:cost}
 and~\ref{prop:att:wait}, Theorem~\ref{thm:att:level} and Corollary~\ref{cor:att:fixed}.
-The proofs have been read only by their author. The last three results were also checked
-on $60{,}000$ random instances, and Proposition~\ref{prop:att:cost} on $4{,}000$ arrival
-orders that keep the bound, without a violation; the limit of
-Proposition~\ref{prop:att:rule} was compared with the exact credibility in a community of
-$200{,}000$.
+The last three results were also checked on $60{,}000$ random instances, and
+Proposition~\ref{prop:att:cost} on $4{,}000$ arrival orders that keep the bound, without
+a violation; the limit of Proposition~\ref{prop:att:rule} was compared with the exact
+credibility in a community of $200{,}000$. An independent check with separately written
+code confirmed each proof and reproduced the numbers; it corrected one sentence after
+Corollary~\ref{cor:att:fixed} and replaced simulated entries of Table~\ref{tab:att} by
+exact ones. The proofs have not yet been read by the co-authors, and the citations of
+this section were not checked beyond their bibliographic records.
 
 \paragraph{Computed or simulated, not proved.} Table~\ref{tab:att:cost} is a numerical
 solution of the limit; that the limit credibility rises with turnout at a fixed lead is
-assumed in reading it as a cost and was not proved. The comparison with random arrival in
+assumed in reading it as a cost and was not proved (the independent check found no
+exception in $750$ cases). The comparison with random arrival in
 Remark~\ref{rem:att:caution} is approximate. Table~\ref{tab:att} and the steering figures
-in Remark~\ref{rem:att:steering} are simulations under random arrival with support drawn
-uniformly; they illustrate the results and are not data.
+in Remark~\ref{rem:att:steering} assume random arrival with support drawn uniformly, and
+apart from the exact rows of the table they are simulations; they illustrate the results
+and are not data.
 
 \paragraph{Open.} Level attention is an idealisation: members who pick an open proposal
 at random gave the same average wait in simulation, but Theorem~\ref{thm:att:level} is

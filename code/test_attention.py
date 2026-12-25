@@ -62,3 +62,11 @@ def test_stopping_time_full_count_decides():
     table = np.zeros((5, 5), dtype=int)                 # a rule that never calls
     assert att.stopping_time(np.array([1, 1, 0, 1]), table) == (4, att.ACCEPT)
     assert att.stopping_time(np.array([1, 0, 0, 1]), table) == (4, att.REJECT)
+
+
+def test_exact_fixed_quorum_and_rule_cost():
+    table = att.rule_table(100)
+    fixed = att.exact_fixed_quorum(table, 0.3)
+    assert abs(fixed["wrong"] - 1.195) < 2e-3 and abs(fixed["backed by the rule"] - 9.03) < 1e-2
+    cost = att.exact_rule_cost(table)
+    assert abs(cost["votes to decide all"] - 796.8) < 0.1
