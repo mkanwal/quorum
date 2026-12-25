@@ -1,0 +1,24 @@
+check, 20 members leaning on one early voter (weight 0.3, correlation 0.25): variance 12.054 by the formula, 12.073 simulated
+vote calls 210305, referenda 1985, accounts 7869, standard 195654
+account-referendum pairs with a standard vote 180214; calls per pair 1.09; pairs whose last call differs in side from the first 0.0141
+referenda with at least 30 direct yes or no votes: 1759 (by year of first vote: {2023: 394, 2024: 912, 2025: 396, 2026: 57}); members who can have links (at least 15 votes): 1074 of 7845
+direct voters per referendum: median 89; aye share by head count: median 0.527, between 0.3 and 0.7 in 501 referenda
+== choosing on 394 referenda from 2024-07-01 to 2025-01-01 (log loss, lower is better) ==
+  no delegation: 0.2701
+  strength 0.25: correlation 0.0: 0.2919, correlation 0.02: 0.2891, correlation 0.05: 0.2857, correlation 0.1: 0.2811, correlation 0.2: 0.2748, correlation 0.4: 0.2671, correlation 0.7: 0.2607, correlation 1.0: 0.2572
+  strength 0.5: correlation 0.0: 0.3127, correlation 0.02: 0.3074, correlation 0.05: 0.3006, correlation 0.1: 0.2917, correlation 0.2: 0.2801, correlation 0.4: 0.2675, correlation 0.7: 0.2583, correlation 1.0: 0.2538
+  strength 1.0: correlation 0.0: 0.3439, correlation 0.02: 0.3342, correlation 0.05: 0.3225, correlation 0.1: 0.3075, correlation 0.2: 0.2884, correlation 0.4: 0.2695, correlation 0.7: 0.2571, correlation 1.0: 0.2516
+  chosen: strength 1.0, correlation 1.0
+== calls on the referenda used for choosing ==
+  no delegation (log loss 0.2701): 0.8: called 394, votes in 0.233, wrong 44 (0.112); 0.9: called 394, votes in 0.357, wrong 21 (0.053); 0.95: called 394, votes in 0.424, wrong 15 (0.038); 0.99: called 393, votes in 0.521, wrong 7 (0.018)
+  learned links, no allowance (log loss 0.3439): 0.8: called 394, votes in 0.110, wrong 77 (0.195); 0.9: called 394, votes in 0.169, wrong 54 (0.137); 0.95: called 394, votes in 0.216, wrong 45 (0.114); 0.99: called 391, votes in 0.284, wrong 33 (0.084)
+  learned links with the chosen allowance (log loss 0.2516): 0.8: called 394, votes in 0.136, wrong 69 (0.175); 0.9: called 394, votes in 0.271, wrong 30 (0.076); 0.95: called 394, votes in 0.374, wrong 17 (0.043); 0.99: called 387, votes in 0.514, wrong 4 (0.010)
+== calls on the 453 referenda from 2025-01-01 on (not used for choosing) ==
+  no delegation (log loss 0.2284): 0.8: called 453, votes in 0.236, wrong 39 (0.086); 0.9: called 452, votes in 0.349, wrong 15 (0.033); 0.95: called 451, votes in 0.419, wrong 9 (0.020); 0.99: called 450, votes in 0.521, wrong 2 (0.004)
+  learned links, no allowance (log loss 0.2409): 0.8: called 453, votes in 0.106, wrong 67 (0.148); 0.9: called 453, votes in 0.170, wrong 45 (0.099); 0.95: called 453, votes in 0.215, wrong 31 (0.068); 0.99: called 448, votes in 0.285, wrong 16 (0.036)
+  learned links with the chosen allowance (log loss 0.2009): 0.8: called 453, votes in 0.145, wrong 54 (0.119); 0.9: called 452, votes in 0.275, wrong 22 (0.049); 0.95: called 451, votes in 0.373, wrong 8 (0.018); 0.99: called 443, votes in 0.514, wrong 1 (0.002)
+== for information only, log loss on the later referenda for every setting (not used for choosing) ==
+  no delegation: 0.2284
+  strength 0.25: correlation 0.0: 0.2278, correlation 0.02: 0.2259, correlation 0.05: 0.2236, correlation 0.1: 0.2209, correlation 0.2: 0.2172, correlation 0.4: 0.2131, correlation 0.7: 0.2108, correlation 1.0: 0.2103
+  strength 0.5: correlation 0.0: 0.2323, correlation 0.02: 0.2284, correlation 0.05: 0.2242, correlation 0.1: 0.2194, correlation 0.2: 0.2137, correlation 0.4: 0.2080, correlation 0.7: 0.2053, correlation 1.0: 0.2052
+  strength 1.0: correlation 0.0: 0.2409, correlation 0.02: 0.2347, correlation 0.05: 0.2277, correlation 0.1: 0.2201, correlation 0.2: 0.2116, correlation 0.4: 0.2041, correlation 0.7: 0.2008, correlation 1.0: 0.2009
