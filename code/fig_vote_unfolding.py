@@ -26,7 +26,7 @@ RHO = 0.2
 SEED = 2026
 
 # (key, label) in the order the rules are listed
-RULES = [("random", "Random arrival, 90%"), ("legacy", "2018 formula, 90%"),
+RULES = [("random", "Random arrival, 90%"), ("rule", "Recommended rule, 90%"),
          ("every", "Safe for every community"), ("rho", f"Correlation ≤ {RHO}"),
          ("absolute", "Absolute majority")]
 
@@ -42,12 +42,12 @@ def simulate(seed: int = SEED) -> dict:
     out = {
         "cast": cast, "yes": yes, "no": no,
         "random": np.array([sq.random_arrival_credibility(y, z, N, leading=False) for y, z in zip(yes, no)]),
-        "legacy": np.array([sq.legacy_credibility(y, z, N, leading=False) for y, z in zip(yes, no)]),
+        "rule": np.array([sq.rule_credibility(y, z, N) for y, z in zip(yes, no)]),
         "tipping_share": np.array([sq.tipping_points(y, z, N).nonvoter_yes_share for y, z in zip(yes, no)]),
     }
     accepted = {
         "random": out["random"] >= LEVEL,
-        "legacy": out["legacy"] >= LEVEL,
+        "rule": out["rule"] >= LEVEL,
         "every": np.array([every[y, z] == pt.ACCEPT for y, z in zip(yes, no)]),
         "rho": np.array([pt.curve_rule_accepts(y, z, N, RHO) for y, z in zip(yes, no)]),
         "absolute": yes > 0.5 * N,
@@ -63,7 +63,7 @@ def draw(axes, data: dict | None = None) -> dict:
     cast = data["cast"]
 
     ax_a.plot(cast, data["random"], color=accent, lw=1.2, ls="-.", label="Random arrival")
-    ax_a.plot(cast, data["legacy"], color=accent, lw=1.6, ls="-", label="2018 formula, c = 10")
+    ax_a.plot(cast, data["rule"], color=accent, lw=1.6, ls="-", label="Recommended rule, c = 10")
     ax_a.axhline(LEVEL, color=mid, lw=0.8, ls=":")
     ax_a.text(N - 1, LEVEL + 0.015, "90% level", ha="right", va="bottom", color=mid,
               fontsize=plt.rcParams["legend.fontsize"])
@@ -82,7 +82,7 @@ def draw(axes, data: dict | None = None) -> dict:
     ax_b.set_xlim(0, N)
 
     # first vote at which each rule has quorum, as labelled ticks along the top of panel b
-    styles = {"random": (accent, "-."), "legacy": (accent, "-"), "every": (dark, "--"),
+    styles = {"random": (accent, "-."), "rule": (accent, "-"), "every": (dark, "--"),
               "rho": (mid, "--"), "absolute": (dark, "-")}
     for key, label in RULES:
         t = data["first_call"][key]
@@ -114,7 +114,7 @@ def main(path: str = "vote_unfolding.png") -> None:
                          "xtick.labelsize": 7, "ytick.labelsize": 7,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "savefig.dpi": 400, "savefig.bbox": "tight"})
-    fig, axes = plt.subplots(2, 1, figsize=(5.2, 4.6), sharex=True, layout="constrained",
+    fig, axes = plt.subplots(2, 1, figsize=(4.7, 4.4), sharex=True, layout="constrained",
                              height_ratios=[1.25, 1])
     data = draw(axes)
     add_call_labels(axes[0], data)

@@ -40,6 +40,7 @@ def tipping_table(c: float = 10.0) -> list[dict]:
             "tally": label, "turnout": t.turnout, "yes_share": t.yes_share, "lead": t.lead,
             "nonvoter_yes_share_to_flip": t.nonvoter_yes_share, "gap_to_flip": t.gap,
             "correlation_to_flip": t.correlation, "early_bloc_to_flip": t.early_bloc,
+            "credibility_rule_c10": sq.rule_credibility(yes, no, pop, c=c),
             "credibility_2018_c10": sq.legacy_credibility(yes, no, pop, c=c, leading=False),
             "credibility_random_arrival": sq.random_arrival_credibility(yes, no, pop, leading=False),
         })
@@ -68,12 +69,13 @@ def decision_tables(n: int, alpha: float, majority: float = 0.5,
     """Decision of each rule at every tally (yes, no) with yes + no < n."""
     passing = np.arange(n + 1) > majority * n          # which M make the proposal pass
     out = {name: np.zeros((n + 1, n + 1), dtype=int)
-           for name in ("random arrival", "2018 formula", "every population")}
+           for name in ("random arrival", "rule", "2018 formula", "every population")}
     for yes in range(n + 1):
         for no in range(n + 1 - yes):
             if yes + no in (0, n):
                 continue
             cred = {"random arrival": sq.random_arrival_credibility(yes, no, n, majority=majority, leading=False),
+                    "rule": sq.rule_credibility(yes, no, n, c=c, majority=majority),
                     "2018 formula": sq.legacy_credibility(yes, no, n, majority=majority, c=c, leading=False)}
             for name, value in cred.items():
                 out[name][yes, no] = ACCEPT if value >= 1 - alpha else REJECT if value <= alpha else WAIT

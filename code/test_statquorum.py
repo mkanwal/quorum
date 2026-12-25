@@ -10,6 +10,7 @@ import math
 import numpy as np
 import pytest
 
+import paper_tables as pt
 import statquorum as sq
 
 
@@ -182,3 +183,21 @@ def test_2018_formula_is_not_participation_monotone():
     # a learning rate fixed during the vote does not have the defect
     fixed = lambda z: sq.tempered_credibility(75, z, 150, 1.0 / 150)
     assert fixed(15) <= fixed(14)
+
+
+def test_rule_counts_every_vote_the_same():
+    # the rule is the tempered posterior with weight c / N per vote
+    assert sq.rule_credibility(15, 5, 100) == pytest.approx(
+        sq.tempered_credibility(15, 5, 100, eta=0.1))
+    assert sq.rule_credibility(35, 0, 100) == pytest.approx(0.9976, abs=5e-5)
+    assert sq.rule_credibility(15, 5, 100) == pytest.approx(0.7747, abs=5e-5)
+    # scale-free: the same turnout and split give nearly the same answer at any size
+    small = sq.rule_credibility(300, 200, 1000)
+    large = sq.rule_credibility(300_000, 200_000, 1_000_000)
+    assert abs(small - large) < 0.01
+    assert sq.rule_implied_correlation(0.5, 10**9) == pytest.approx(math.sqrt(0.05), rel=1e-6)
+
+
+def test_rule_never_rewards_a_vote_against():
+    for n in (21, 50, 101, 150):
+        assert pt.check_tempered_monotone(n, lambda k, n=n: 10.0 / n) == 0

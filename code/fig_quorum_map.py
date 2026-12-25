@@ -43,8 +43,7 @@ def compute_curves() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     f = cast / N
     random_arrival = np.array([lead_needed(
         lambda y, z: sq.random_arrival_credibility(y, z, N, leading=False), n) for n in cast])
-    legacy = np.array([lead_needed(
-        lambda y, z: sq.legacy_credibility(y, z, N, leading=False), n) for n in cast])
+    rule = np.array([lead_needed(lambda y, z: sq.rule_credibility(y, z, N), n) for n in cast])
     fine = np.linspace(0.01, 0.995, 400)
 
     def clip(lead):
@@ -52,7 +51,7 @@ def compute_curves() -> dict[str, tuple[np.ndarray, np.ndarray]]:
 
     return {
         "random": (f, random_arrival),
-        "legacy": (f, legacy),
+        "rule": (f, rule),
         "rho01": (fine, clip(np.array([sq.lead_required_bounded_correlation(t, 0.1) for t in fine]))),
         "rho03": (fine, clip(np.array([sq.lead_required_bounded_correlation(t, 0.3) for t in fine]))),
         # yes votes alone must exceed half of the N members (whole votes, as for the two curves above)
@@ -69,7 +68,7 @@ def draw(ax, curves=None):
     ax.plot(*curves["none"], color=dark, lw=1.6, ls="-")
     ax.plot(*curves["rho03"], color=mid, lw=1.2, ls="--")
     ax.plot(*curves["rho01"], color=mid, lw=1.2, ls=":")
-    ax.plot(*curves["legacy"], color=accent, lw=1.6, ls="-")
+    ax.plot(*curves["rule"], color=accent, lw=1.6, ls="-")
     ax.plot(*curves["random"], color=accent, lw=1.2, ls="-.")
     ax.axvline(0.30, color="#B0452C", lw=1.0, ls=(0, (1, 1)))
 
@@ -78,7 +77,7 @@ def draw(ax, curves=None):
     # label offsets in points, chosen so that no label sits on a curve
     offsets = {"35–0": ((6, 0), "left", "center"), "15–5": ((-6, 3), "right", "bottom"),
                "21–10": ((7, -1), "left", "center"), "41–39": ((0, -7), "center", "top"),
-               "Brexit 2016": ((6, 4), "left", "bottom"),
+               "Brexit 2016": ((-7, 3), "right", "bottom"),
                "US 2016 popular vote": ((-7, 0), "right", "center")}
     for label, yes, no, pop in TOY_TALLIES:
         t = sq.tipping_points(yes, no, pop)
@@ -115,7 +114,7 @@ def add_legend(fig, ax):
         Line2D([], [], color=dark, lw=1.6, ls="-", label="No assumption (absolute majority)"),
         Line2D([], [], color=mid, lw=1.2, ls="--", label="Correlation of voting with opinion ≤ 0.3"),
         Line2D([], [], color=mid, lw=1.2, ls=":", label="Correlation of voting with opinion ≤ 0.1"),
-        Line2D([], [], color=accent, lw=1.6, ls="-", label="2018 formula, c = 10 (90% credibility)"),
+        Line2D([], [], color=accent, lw=1.6, ls="-", label="Recommended rule, c = 10 (90% credibility)"),
         Line2D([], [], color=accent, lw=1.2, ls="-.", label="Random arrival (90% credibility)"),
         Line2D([], [], color=DEPLOYED, lw=1.3, ls=(0, (6, 1.5, 1, 1.5, 1, 1.5)),
                label="Polkadot adaptive quorum biasing"),
@@ -131,7 +130,7 @@ def main(path: str = "quorum_map.png") -> None:
                          "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.frameon": False,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "savefig.dpi": 400, "savefig.bbox": "tight"})
-    fig, ax = plt.subplots(figsize=(7.0, 3.4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(6.4, 3.3), layout="constrained")
     draw(ax)
     add_legend(fig, ax)
     fig.savefig(path)

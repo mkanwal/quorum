@@ -178,6 +178,25 @@ def tempered_credibility(yes: float, no: float, population: int, eta: float,
     return _predictive_sf(needed, k, prior[0] + eta * yes, prior[1] + eta * no)
 
 
+def rule_credibility(yes: float, no: float, population: int, c: float = 10.0,
+                     majority: float = 0.5) -> float:
+    """Credibility of acceptance under the recommended rule.
+
+    Every vote cast counts as ``c / population`` of a random draw from the non-voters,
+    the same weight from the first vote to the last, so the votes cast count together as
+    ``c * turnout`` draws whatever the size of the community.
+    """
+    return tempered_credibility(yes, no, population, eta=c / population, majority=majority)
+
+
+def rule_implied_correlation(turnout: float, population: int, c: float = 10.0) -> float:
+    """Correlation between voting and opinion that the recommended rule allows for.
+
+    ``sqrt((1 - f) / c + f / N)``, close to ``sqrt((1 - f) / c)`` in a large community.
+    """
+    return tempered_implied_correlation(turnout, population, c / population)
+
+
 def tempered_implied_correlation(turnout: float, population: int, eta: float) -> float:
     """Root-mean-square data defect correlation implied by a tempered posterior.
 

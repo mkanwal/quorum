@@ -46,3 +46,13 @@ Section 7. Its code is `arrivals.py` (29 tests in `test_arrivals.py`), `arrivals
 `arrivals_rfa_figure.py` and `arrivals_polkadot.py`; its tables are in
 `paper/tables/arrivals/`. To build the paper, compile
 `paper/statistical-quorum-working-paper.tex` from the `paper/` folder.
+
+## One main rule (25 December 2026)
+
+The paper's main text now carries one rule, `statquorum.rule_credibility`: every vote
+cast counts as `c / N` of a random draw from the non-voters, with `c = 10` in the
+examples. What is fixed is the evidence weight of a vote; an early vote still moves the
+predicted result more, because it stands in for more non-voters. The 2018 formula
+(`legacy_credibility`, weight `c / K`) and random arrival (weight 1) are variants,
+compared in the paper's Appendix A. Tables and both figures use the rule; the CSV tables
+keep a column for the 2018 formula.
