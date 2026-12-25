@@ -1,0 +1,16 @@
+each member's first vote call; settings fixed in advance: sparseness 0.0, strength 1.0, correlation 1.0
+vote calls 131411, referenda 574, accounts 3307, standard 128137
+account-referendum pairs with a standard vote 116963; calls per pair 1.10; pairs whose last call differs in side from the first 0.0149
+referenda with at least 30 direct yes or no votes: 481 (by year of first vote: {2022: 47, 2023: 281, 2024: 142, 2025: 9, 2026: 2}); members who can have links (at least 15 votes): 918 of 3295
+direct voters per referendum: median 261; aye share by head count: median 0.853, between 0.3 and 0.7 in 86 referenda
+== 241 referenda scored, first vote from 2023-07-17 12:29:36 on; 240 earlier referenda only teach links ==
+  no delegation (log loss 0.2457): 0.9: called 241, votes in 0.263, wrong 19 (0.079); 0.95: called 241, votes in 0.330, wrong 11 (0.046); 0.99: called 241, votes in 0.428, wrong 6 (0.025)
+  learned links, no allowance (log loss 0.4382): 0.9: called 241, votes in 0.093, wrong 46 (0.191); 0.95: called 241, votes in 0.114, wrong 42 (0.174); 0.99: called 241, votes in 0.144, wrong 31 (0.129)
+  learned links with the allowance (log loss 0.2242): 0.9: called 241, votes in 0.173, wrong 28 (0.116); 0.95: called 241, votes in 0.267, wrong 18 (0.075); 0.99: called 239, votes in 0.426, wrong 4 (0.017)
+== the measures written down in advance ==
+  A, forecast: log loss with the allowance minus without delegation -0.0215, interval -0.0417 to -0.0062 (bootstrap over referenda): PASS
+  B, level 0.9: wrong 28 of 241 calls (0.1162), allowed 0.10: OVER
+  B, level 0.95: wrong 18 of 241 calls (0.0747), allowed 0.05: OVER
+  B, level 0.99: wrong 4 of 239 calls (0.0167), allowed 0.01: OVER
+  B, within the stated level at all three levels: FAIL
+  C, links without the allowance at level 0.99: wrong 31 of 241 (0.1286); overconfident (above 0.01): yes

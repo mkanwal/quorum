@@ -875,6 +875,42 @@ of the three. It calls earlier than the rule without delegation at every level, 
 wrong more often at the same level, so the gain is in the quality of the forecast more
 than in speed.
 
+\paragraph{A test written down in advance: Kusama.} Polkadot's sister network had taken
+no part in anything above. Before any of its votes was downloaded, the rule, the three
+fixed numbers and two measures were written down and committed
+(\path{kusama-preregistration.md}): (A) the log loss with links and the allowance is
+below that of the rule without delegation, with a $95\%$ interval over referenda that
+excludes zero; (B) wrong calls are at most $10\%$, $5\%$ and $1\%$ at levels $0.9$,
+$0.95$ and $0.99$. The script was then run once. Kusama gave $131{,}411$ vote calls,
+$481$ referenda with at least $30$ direct votes (median $261$ direct voters, median aye
+share $0.86$); the later half by time, $241$ referenda from July 2023 on, was scored.
+
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Kusama & & \multicolumn{2}{c}{Level $0.9$} & \multicolumn{2}{c}{Level $0.95$} & \multicolumn{2}{c}{Level $0.99$} \\
+Rule & Log loss & Votes in & Wrong & Votes in & Wrong & Votes in & Wrong \\
+\midrule
+no delegation               & $0.229$ & $26\%$ & $7.9\%$  & $33\%$ & $5.4\%$  & $42\%$ & $2.1\%$ \\
+learned links               & $0.426$ & $10\%$ & $17.0\%$ & $11\%$ & $15.4\%$ & $15\%$ & $11.6\%$ \\
+learned links, allowance    & $0.214$ & $17\%$ & $11.6\%$ & $27\%$ & $7.1\%$  & $42\%$ & $0.8\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Measure A passes: the difference in log loss is $-0.015$, with interval $-0.026$ to
+$-0.005$. Measure B fails: $28$ wrong of $241$ calls at level $0.9$ and $17$ of $240$ at
+level $0.95$ are over the stated level; $2$ of $238$ at level $0.99$ is within it. With
+first vote calls A passes again and B fails at all three levels ($11.6\%$, $7.5\%$,
+$1.7\%$). So the result on unseen votes is mixed. Learned links with the allowance are
+again the best forecast, and without the allowance they are far worse on Kusama than
+anywhere else (one call in nine wrong at level $0.99$), so the allowance is needed. But
+the rule with links does not keep its stated level on Kusama at $0.9$ and $0.95$. Two
+things belong beside that verdict and were not among the measures written down: the rule
+without delegation is itself over its level on Kusama at $0.95$ and $0.99$, and $132$ of
+Kusama's $706$ referenda returned no vote calls from the data source. Nothing else was
+tried on Kusama.
+
 \section{The first paper's results, with delegation}\label{sec:map}
 
 Max's plan for the second paper is to take each result of the first paper and ask what
@@ -882,6 +918,7 @@ delegation does to it. Table~\ref{tab:map} is the state of that plan.
 
 \begin{table}[!ht]
 \footnotesize
+\setlength{\defaultaddspace}{0.3em}
 \begin{tabularx}{\textwidth}{@{}p{2.3cm}XXX@{}}
 \toprule
 First paper & Known (this note) & Expected & To prove or test \\
@@ -909,13 +946,13 @@ A reading of trust as an assumed correlation, as for $c$. &
 That reading. \\
 \addlinespace
 Watching the tally after every vote &
-Simulation: right trust, $0.8\%$ to $1.7\%$ of calls wrong at level $0.9$; trust in
-uninformative delegations, $7\%$ to $27\%$ (Tables~\ref{tab:seq}, \ref{tab:bp}).
-Real votes: learned links $10\%$, or $5\%$ with the allowance, on Polkadot and
-Wikipedia (Section~\ref{sec:polkadot}). &
+Wrong calls at level $0.9$. Simulation: $0.8\%$ to $1.7\%$ with the right trust, $7\%$
+to $27\%$ with uninformative delegations (Tables~\ref{tab:seq}, \ref{tab:bp}).
+Learned links without, with the allowance: $10\%$, $5\%$ on Polkadot and Wikipedia;
+$17\%$, $12\%$ on Kusama (Section~\ref{sec:polkadot}). &
 Calibration on average carries over when the trust is right; no guarantee without an
 assumption on the trust. &
-Both statements. Why the allowance is so large; a test on unseen data. \\
+Both statements. Why the allowance fell short on Kusama. \\
 \addlinespace
 No reward for staying home &
 Nothing. &
@@ -1045,8 +1082,9 @@ cites Yamakawa et al.\ (2007), which the review could not locate.
   rules out the manipulation of Section~\ref{sec:bp}. It should be stated and proved.
 \item \emph{Which model of shared deviation.} The correlation $\varrho$ was chosen on
   Polkadot's 2024 referenda for learned links and came out at its upper limit
-  (Section~\ref{sec:polkadot}); sparser links did not make it smaller, and the same
-  values held up on Wikipedia. Why, and whether declared delegations need the same, is
+  (Section~\ref{sec:polkadot}); sparser links did not make it smaller. The same values
+  held up on Wikipedia and, in a test written down in advance, fell short on Kusama at
+  levels $0.9$ and $0.95$. Why, and whether declared delegations need the same, is
   open. At that limit the term is an allowance and not a joint law.
 \item \emph{Score votes and abstentions.} Proposition~\ref{prop:prediction} and
   Lemma~\ref{lem:identity} hold for scores as written; the variance results are stated
@@ -1062,7 +1100,8 @@ cites Yamakawa et al.\ (2007), which the review could not locate.
   person and changes over time; it needs data with dated delegations and weighting by
   tokens. The independent check reproduced every number in this note; it also found
   that Polkadot's 2025 referenda had been looked at before the allowance was designed,
-  so a clean test needs referenda not yet seen, the $57$ of 2026 or another chain.
+  so a clean test needed votes not yet seen; Kusama was that test
+  (Section~\ref{sec:polkadot}).
 \end{enumerate}
 
 \begin{thebibliography}{99}
