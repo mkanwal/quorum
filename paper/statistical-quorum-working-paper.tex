@@ -618,40 +618,66 @@ the 2018 formula as a conjecture.
 
 \section{Related work}\label{sec:related}
 
-\paragraph{Quorum rules.} That no yes/no rule can represent the membership under abstention
-without restricting what abstainers want, and that the rule should be derived from a
-reading of abstention, is argued axiomatically by \citet{cortereal2004}. The perverse
-incentives of participation quorums are analysed by \citet{herrera2010} and
-\citet{aguiar2010}, and \citet{maniquet2015} show that approval quorums avoid them. Our
-contribution to this line is quantitative: the reading of abstention is a distribution or
-a bound on the voter/non-voter gap, and the rule, its error rate and its participation
-property follow from it.
+\paragraph{Quorum rules in referendums.} That no yes/no rule can represent the membership
+under abstention without restricting what abstainers want, and that the rule should be
+derived from a chosen reading of abstention, is argued axiomatically by
+\citet{cortereal2004}; \citet{zwart2010} studies how a turnout quorum would have to be set
+for the outcome to match the population's preference. The perverse incentives of
+participation quorums are analysed by \citet{herrera2010} and \citet{aguiar2010}, and
+\citet{maniquet2015} show that approval quorums avoid them. This literature treats the
+quorum as a threshold fixed in advance and studies behaviour under it. Our contribution to
+it is quantitative: the reading of abstention is a distribution or a bound on the
+voter/non-voter gap, and the rule, its error rate and its participation property follow
+from it. The approval quorum that the literature recommends is one corner of the framework,
+the rule under no assumption (Theorem~\ref{thm:curves}(a)).
 
 \paragraph{Inference about non-voters.} The closest work is \citet{bhatt2026}, who derive
 dynamic majority-quorum rules from Bayesian inference about non-voters with a uniform
 prior and arrival that does not depend on the vote, solve the optimal stopping problem
 with a deadline, and calibrate on Polkadot referenda. Their baseline belief is the case
-$\eta=1$ of our family. They observe that early participation is unrepresentative and
-absorb it in a calibrated parameter; they leave asymmetric arrival to future work. We
-treat selection as the primary object, through the identity of Lemma~\ref{lem:identity}
-and the data defect correlation of \citet{meng2018}, and give guarantees conditional on a
-bound on it.
+$\eta=1$ of our family, and results that hold under random arrival are shared ground with
+them. They observe that early participation is unrepresentative and absorb it in a
+calibrated parameter; they leave asymmetric arrival to future work. We treat selection as
+the primary object, through the identity of Lemma~\ref{lem:identity}, and give guarantees
+conditional on a bound on it.
 
-\paragraph{Deciding from a sample of ballots.} Risk-limiting audits
-\citep{lindeman2012} and confidence sequences for sampling without replacement
-\citep{waudbysmith2020,howard2021} control the error of a decision taken from a growing
-random sample of ballots. The same idea is used for continuously monitored
-experiments under the name always-valid inference \citep{johari2022}.
-Theorem~\ref{thm:every} applies that machinery to a vote in progress and claims no novelty
-for it; Proposition~\ref{prop:impossible} and Table~\ref{tab:live} show where it stops when
-the sample selects itself.
+\paragraph{Non-voters as missing data.} Statistics treats those who did not respond as
+missing data and concludes that the answer rests on an assumption the data cannot test.
+With no assumption the data only bound the population quantity \citep{manski1989};
+tipping-point analysis reports how different the missing outcomes must be to overturn a
+conclusion \citep{liublinska2014}; and \citet{meng2018} expresses the error of a
+self-selected sample through the correlation between responding and the answer, with large
+surveys that were confidently wrong as examples \citep{bradley2021}. Political scientists
+have estimated what full turnout would change, in the Swiss case from surveys that asked
+non-voters how they would have voted \citep{leininger2017}. We use these ideas for a
+decision rule on a vote in progress, which this literature does not consider.
+
+\paragraph{Deciding from a partial tally.} Computational social choice studies the winner
+under missing votes with the missing votes either unconstrained, as in the necessary
+winner problem \citep{xia2011}, or drawn uniformly at random, as in winner prediction from
+samples \citep{dey2015}. Risk-limiting audits \citep{lindeman2012}, confidence sequences
+for sampling without replacement \citep{waudbysmith2020,howard2021} and always-valid
+inference for monitored experiments \citep{johari2022} control the error of a decision
+taken from a growing random sample at any stopping time. Theorem~\ref{thm:every} applies
+that machinery to a vote in progress and claims no novelty for it. The case between the
+two ends, missing votes that are constrained but not random, is the one a quorum rule
+faces, and Proposition~\ref{prop:impossible} and Table~\ref{tab:live} show that the
+random-sampling guarantees do not carry over to it.
+
+\paragraph{Deployed rules.} Online governance already uses hand-chosen rules of the kind
+we derive: Polkadot's adaptive quorum biasing is a lead-versus-turnout curve
+(Example~\ref{ex:aqb}), and fixed approval quorums in units of voting weight are common in
+token-based organisations \citep{messias2023}. Remark~\ref{rem:weights} is what allows
+the framework to be applied to them.
 
 \paragraph{Limits: strategic timing and herding.} We assume that a member's vote does not
 depend on when it is cast. With a public running tally this can fail: voters may wait for
-the last minute or follow the interim majority \citep{yaish2024}. A rule that closes the
+the last minute or follow the interim majority \citep{yaish2024}, and later responses have
+been found to depend on earlier ones in open polls \citep{zou2015}. A rule that closes the
 vote early changes those incentives, and the participation result of
 Section~\ref{sec:participation} addresses only the decision whether to vote, not when.
-Strategic timing is outside this draft.
+Strategic timing and votes that follow earlier votes are outside this draft; both are
+stress tests the framework still owes.
 
 \section{Status of this draft and next steps}\label{sec:status}
 
@@ -676,7 +702,7 @@ the target changed to the members who will have voted by the deadline. (iv) The 
 part: how large the voter/non-voter gap and the early/late gap are in open voting records,
 and how the rules would have performed. Survey evidence on the opinions of non-voters
 exists for Swiss referenda \citep{leininger2017} and is a candidate source for the size of
-the gap.
+the gap. (v) Stress tests against votes that follow earlier votes.
 
 \paragraph{References not yet read in full.} We have read \citet{meng2018} in full and the
 main text of \citet{bhatt2026}. The other references are cited for the established results
@@ -724,6 +750,12 @@ B.~N. Bhatt, J.~Gehrlein, and K.~Valkanova.
 \newblock Optimal dynamic majority-quorum rules: Theory and evidence.
 \newblock arXiv:2610.14391, 2026.
 
+\bibitem[Bradley et~al.(2021)]{bradley2021}
+V.~C. Bradley, S.~Kuriwaki, M.~Isakov, D.~Sejdinovic, X.-L. Meng, and S.~Flaxman.
+\newblock Unrepresentative big surveys significantly overestimated US vaccine uptake.
+\newblock \emph{Nature}, 600(7890):695--700, 2021.
+\newblock \href{https://doi.org/10.1038/s41586-021-04198-4}{doi:10.1038/s41586-021-04198-4}.
+
 \bibitem[Bissiri et~al.(2016)Bissiri, Holmes, and Walker]{bissiri2016}
 P.~G. Bissiri, C.~C. Holmes, and S.~G. Walker.
 \newblock A general framework for updating belief distributions.
@@ -740,6 +772,11 @@ P.~P. C\^orte-Real and P.~T. Pereira.
 \newblock The voter who wasn't there: Referenda, representation and abstention.
 \newblock \emph{Social Choice and Welfare}, 22(2):349--369, 2004.
 \newblock \href{https://doi.org/10.1007/s00355-003-0219-9}{doi:10.1007/s00355-003-0219-9}.
+
+\bibitem[Dey and Bhattacharyya(2015)]{dey2015}
+P.~Dey and A.~Bhattacharyya.
+\newblock Sample complexity for winner prediction in elections.
+\newblock arXiv:1502.04354, 2015.
 
 \bibitem[Federal Election Commission(2016)]{usaresults1}
 Federal Election Commission.
@@ -807,6 +844,12 @@ C.~F. Manski.
 \newblock \emph{The Journal of Human Resources}, 24(3):343--360, 1989.
 \newblock \href{https://doi.org/10.2307/145818}{doi:10.2307/145818}.
 
+\bibitem[Messias et~al.(2023)]{messias2023}
+J.~Messias, V.~Pahari, B.~Chandrasekaran, K.~P. Gummadi, and P.~Loiseau.
+\newblock Understanding blockchain governance: Analyzing decentralized voting to amend
+  DeFi smart contracts.
+\newblock arXiv:2305.17655, 2023.
+
 \bibitem[Meng(2018)]{meng2018}
 X.-L. Meng.
 \newblock Statistical paradises and paradoxes in big data (I): Law of large populations,
@@ -854,6 +897,20 @@ L.~Xia and V.~Conitzer.
 A.~Yaish, S.~Abramova, and R.~B\"ohme.
 \newblock Strategic vote timing in online elections with public tallies.
 \newblock arXiv:2402.09776, 2024.
+
+\bibitem[Zou et~al.(2015)Zou, Meir, and Parkes]{zou2015}
+J.~Zou, R.~Meir, and D.~Parkes.
+\newblock Strategic voting behavior in Doodle polls.
+\newblock In \emph{Proceedings of the 18th ACM Conference on Computer Supported
+  Cooperative Work \& Social Computing}, pages 464--472, 2015.
+\newblock \href{https://doi.org/10.1145/2675133.2675273}{doi:10.1145/2675133.2675273}.
+
+\bibitem[Zwart(2010)]{zwart2010}
+S.~Zwart.
+\newblock Ensuring a representative referendum outcome: the daunting task of setting the
+  quorum right.
+\newblock \emph{Social Choice and Welfare}, 34(4):643--677, 2010.
+\newblock \href{https://doi.org/10.1007/s00355-009-0422-4}{doi:10.1007/s00355-009-0422-4}.
 
 \end{thebibliography}
 
