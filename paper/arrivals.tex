@@ -4,6 +4,13 @@
 % theorem environments.  All labels are prefixed arr:.
 % Numbers in Section~\ref{sec:arr:data} are produced by code/arrivals_rfa.py.
 
+% \ifsubmission (set by the main file) leaves out what an anonymous submission must not
+% carry: the note on the 2018 formulation and the status notes at the end.  It is false
+% when the main file does not define it.
+\expandafter\ifx\csname ifsubmission\endcsname\relax
+  \expandafter\newif\csname ifsubmission\endcsname
+\fi
+
 \section{Votes that arrive over time}
 \label{sec:arr}
 
@@ -94,7 +101,9 @@ By independent increments $K_D \mid \Lambda \sim \mathrm{Poisson}(\Lambda(1-g))$
 If the scale were known, independent increments would make the votes to come independent of the votes so far: a proposal that has drawn four hundred votes in a day would be forecast the same remainder as one that has drawn ten.
 \citet{bhatt2026}, the closest related work, use that forecast with the historical mean in place of $\Lambda$, and note that a rule running live ``cannot fit the intensity of the referendum at hand''.
 Proposition~\ref{prop:arr:forecast} is that fit: the shape comes from the past, the size from the vote in progress.
+\ifsubmission\else
 The 2018 formulation of the dynamic statistical quorum made the same move with an exponentially decaying rate, which is the curve $G(t) = (1-\gamma^{t})/(1-\gamma^{D})$.
+\fi
 \end{remark}
 
 \begin{remark}[Votes with their own curves]
@@ -533,6 +542,10 @@ On days two and three the pattern is the same: the leaders that the shared-curve
 The two-curve rule pays for this with fewer certain calls on the first day, $122$ against $506$ above $0.99$.
 The shared-clock rule claims information that it does not have; the two-clock rule, as set up here, claims somewhat less than it has.
 
+\ifsubmission
+\subsection{Open questions}
+\label{sec:arr:status}
+\else
 \subsection{Status of this section}
 \label{sec:arr:status}
 
@@ -549,6 +562,7 @@ It reproduces Table~\ref{tab:arr:calls} exactly in $28$ of its $30$ cells; the o
 The exact credibilities computed in \texttt{code/arrivals.py} agree with direct simulation of the model, and in a simulation with the yes rate drawn uniformly and the scale drawn from a wide distribution unknown to the rule, the stated and realised frequencies agree to within sampling error at shares $g = 0.2$, $0.5$ and $0.8$ of the curve.
 
 \paragraph{Open.}
+\fi
 (i) A guarantee under continuous monitoring.
 Theorem~\ref{thm:prior} applies to a credibility that is a posterior probability given everything observed, under a proper prior.
 $C_D$ is one when the arrival curve is known and the prior on the scale is proper.
@@ -560,6 +574,7 @@ So neither Theorem~\ref{thm:prior} nor Theorem~\ref{thm:every} covers the rules 
 (v) Votes that follow earlier votes, and voters who choose when to vote once an early call is possible. The late arrival of opposition on Wikipedia is consistent with either.
 (vi) A replay on the Polkadot record, and a comparison there with the rule of \citet{bhatt2026}.
 
+\ifsubmission\else
 \paragraph{Reproducibility.}
 \begin{itemize}[nosep]
 \item \texttt{code/arrivals.py}: forecast, credibilities, scores, the error bound of Theorem~\ref{thm:arr:clock} and the burst test.
@@ -570,6 +585,7 @@ So neither Theorem~\ref{thm:prior} nor Theorem~\ref{thm:every} covers the rules 
 \item \texttt{code/arrivals\_polkadot.py}: download and timing test for Polkadot.
 \item \texttt{paper/tables/arrivals/}: the tables the scripts write.
 \end{itemize}
+\fi
 
 % References to add to the working paper's bibliography:
 % \bibitem[Kaas and Buhrman(1980)]{kaas1980}
