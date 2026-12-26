@@ -184,17 +184,19 @@ as a summary of the paper.
 \end{enumerate}
 
 \paragraph{What is new.} The closest work is \citet{bhatt2026}, who derive quorum rules
-from Bayesian inference about non-voters under the assumption that the order of voting
-carries no information about the vote. Our rule without an allowance is their baseline
-belief, and we claim nothing new for it. What we add starts where that assumption ends:
-voters may not be typical of the community. The identity makes the gap between voters and
-silent members the primary object and puts every quorum rule on one map. The allowance
-states in one number how untypical early voters may be, and the tipping eagerness reports
-it for any result. Every rule's wrong calls are set against the confidence it stated, in
-exact computations and on two public records, where the baseline belief is overconfident.
-The attention results and the frontier say what a quorum costs and which rules are best
-under a belief. The guarantees under random order use the tools of risk-limiting audits
-\citep{lindeman2012,waudbysmith2020} and are shared ground. Proofs are in the appendix.
+from Bayesian inference about non-voters when the order of voting carries no information
+about the vote. Neither the criterion nor our rule without an allowance is new: judging a
+quorum by the probability that a partial body decides as the full body would goes back to
+\citet{rodgers1985} and \citet{felsenthal1991}, and the rule is the stopping rule of a
+Bayesian election audit \citep{rivest2012,vora2019} and the baseline belief of Bhatt et
+al. What we add starts where random order ends: voters may not be typical of the
+community. An accounting identity puts every quorum rule on one map. The allowance places
+a known sensitivity parameter, the ratio of the two sides' propensities to vote
+\citep{wallenius1963,magder2003}, inside a sequential rule for votes. Every rule's wrong
+calls are set against the confidence it stated, in exact computations and on two public
+records, where the rule without an allowance is overconfident. The attention results and
+the frontier say what a quorum costs and which rules are best under a belief. Proofs are
+in the appendix.
 
 \section{What a decision process is judged by}\label{sec:quantities}
 
@@ -412,8 +414,10 @@ members to be in favour. In Figure~\ref{fig:idea} the tally of $35$ to $0$ gives
 $\Beta(36,1)$ and a credibility above $99.9\%$, and $18$ to $17$ gives $\Beta(19,18)$ and
 a credibility of $55\%$. Every vote counts as one whole observation, and nothing is tuned.
 The rule is exact Bayesian inference when every number of members in favour is equally
-likely beforehand and votes arrive in random order (Proposition~\ref{prop:random}), and it
-is the baseline belief of \citet{bhatt2026}; the appendix calls it the random-sample rule.
+likely beforehand and votes arrive in random order (Proposition~\ref{prop:random}). It is
+the stopping rule of a Bayesian election audit with a uniform prior
+\citep{rivest2012,vora2019} and the baseline belief of
+\citet{bhatt2026}; the appendix calls it the random-sample rule.
 It treats the voters as typical of the community, and it is only as good as that
 assumption.
 
@@ -704,12 +708,11 @@ every thinning. We chose it after seeing these numbers, so they are a fit to two
 and not a test of the rule. The price of the allowance is attention: the rule then waits
 for $38\%$ of a Wikipedia vote's votes where the clean rule waits for $12\%$.
 
-\paragraph{Can a community read its belief off its own record?} We tested one way of
-fitting the belief to past votes, with the criteria fixed in advance, and it failed. A
-belief fitted to the earlier half of each record was overconfident on the later half: on
-Wikipedia it stated $84$ wrong calls at the $90\%$ level and made $197$.
-Figure~\ref{fig:evidence}a shows why: eagerness changes within a vote, which a belief
-with one eagerness per vote cannot express. A single allowance tuned on the earlier half
+\paragraph{Can a community read its belief off its own record?} One way of fitting the
+belief to past votes, with the criteria fixed in advance, failed. A belief fitted to the
+earlier half of each record was overconfident on the later half (on Wikipedia it stated
+$84$ wrong calls at the $90\%$ level and made $197$), because eagerness changes within a
+vote (Figure~\ref{fig:evidence}a). A single allowance tuned on the earlier half
 held up on Wikipedia and not on Polkadot (Appendix~\ref{app:fitted}). Until there is a
 better recipe, the allowance is a stated choice.
 
@@ -885,10 +888,8 @@ as eager to vote as the other, a rule that is told which side is eager is wrong 
 of votes at $22$ votes, against $4.2\%$ for the best rule we found that sees only the
 tally. A delegate's vote, read as a prediction of how a silent member would have voted,
 may be such a signal, and is the subject of a separate paper. The clock of
-Section~\ref{sec:evidence} did something else on Wikipedia. It did not change which
-results the rule was surest of: the $377$ first-day calls of the two-clock rule hold $2$
-wrong calls, and so do the $377$ most confident calls of the one-clock rule. It changed
-what the rule states. A rule built on a false belief need not be on the frontier of the
+Section~\ref{sec:evidence} did something else on Wikipedia: it changed what the rule
+states, and not which results the rule was surest of. A rule built on a false belief need not be on the frontier of the
 true one, and it sits at a point that its own accounts misstate. Only a calibrated rule
 sits where it says it sits.
 
@@ -898,9 +899,8 @@ $4.1$ of the $20$ at the $99\%$ level, $7.8$ at $95\%$, $11.4$ at $90\%$ and $19
 $80\%$, and gets $0.00$, $0.01$, $0.09$ and $1.1$ of them wrong (simulation): reliability
 is paid for in decisiveness. So is fairness. If the votes are sent wherever they decide
 the most proposals, with every cost known in advance, $16.8$ of the $20$ are decided and
-a question left open is promised no hearing. Promising every open question half the votes it would hold under even
-spreading, $27$ votes, leaves $15.7$ decided, and promising the full even share, $54$
-votes, leaves $11.7$.
+a question left open is promised no hearing. Promising every open question its even
+share, $54$ votes, leaves $11.7$ decided.
 
 \section{Related work}\label{sec:related}
 
@@ -909,51 +909,53 @@ no yes/no rule can represent the membership under abstention without restricting
 abstainers want, and \citet{zwart2010} studies how a turnout quorum must be set for the
 outcome to match the population's preference. Participation quorums create perverse
 incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
-\citep{maniquet2015}. This literature fixes the quorum in advance and studies behaviour
-under it. We make the reading of abstention quantitative: a distribution or a bound on the
-gap between voters and silent members.
+\citep{maniquet2015}. \citet{rodgers1985} and \citet{felsenthal1991} judge a quorum as we do, by the
+probability that the body present decides as the full body would. We condition it on the
+running tally and let those present be untypical.
 
 \paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
 rules from Bayesian inference about non-voters with a uniform prior and arrival that does
-not depend on the vote, solve the optimal stopping problem with a deadline, and calibrate
-on Polkadot referenda. Their baseline belief counts each vote as a full random draw. It is
-our clean rule, and results under random arrival are shared ground with them. They observe
-that early participation is unrepresentative, absorb it in a calibrated parameter, and
-leave asymmetric arrival to future work. We treat selection as the primary object: the
-identity and the map of rules, an allowance and a tipping eagerness that state the
-selection a result survives, wrong calls set against stated confidence on two records,
-and guarantees conditional on a bound on selection. We also measure asymmetric arrival
-and model it (Appendix~\ref{sec:deadline}).
+not depend on the vote, solve optimal stopping with a deadline, and calibrate
+on Polkadot referenda. Their baseline belief is our clean rule, and so is the stopping
+rule of a Bayesian election audit \citep{rivest2012,vora2019}, which ends once the
+probability that the reported winner won passes a set level.
+\citet{vora2019} shows that this level is an average over possible tallies and that the
+error rate of a close contest can be several times larger \citep[see also][]{glazer2020};
+our wrong calls stated and made, and the audit rule of Theorem~\ref{thm:every}, restate
+this for votes. Auditors draw ballots at random, and voters select themselves. Bhatt et al.\ observe that early participation is unrepresentative,
+absorb it in a calibrated parameter, and leave asymmetric arrival to future work. We
+put selection inside the rule as an allowance, check calibration on two records, and
+model asymmetric arrival (Appendix~\ref{sec:deadline}).
 
 \paragraph{Non-voters as missing data.} Statistics treats those who did not respond as
 missing data, and the answer then rests on an assumption the data cannot test
 \citep{manski1989,liublinska2014,meng2018}; large surveys that were confidently wrong are
-the standard warning \citep{bradley2021}. We use these ideas for a decision rule on a vote
-in progress.
+the standard warning \citep{bradley2021}. Our eagerness is such a parameter: a fixed ratio between the chances that a member of each side comes next is the
+biased urn of \citet{wallenius1963}, and the ratio of response probabilities is a
+sensitivity parameter for missing binary outcomes \citep{magder2003}. We put a prior on
+that ratio inside a sequential rule and test it on real votes.
 
 \paragraph{Deciding from a partial tally.} Computational social choice studies the winner
-under missing votes that are unconstrained, as in the necessary winner problem
-\citep{xia2011}, or drawn uniformly at random \citep{dey2015}; a quorum rule faces the
-case between the two. Risk-limiting audits \citep{lindeman2012}, confidence sequences
+when the missing votes are unconstrained \citep{xia2011} or drawn uniformly at random
+\citep{dey2015}; a quorum rule faces the case between the two. Risk-limiting audits \citep{lindeman2012}, confidence sequences
 \citep{waudbysmith2020,howard2021} and always-valid inference \citep{johari2022} control
 the error of a decision taken from a growing random sample at any stopping time, and
-Theorem~\ref{thm:every} applies that machinery. That the best sequential rules stop when
-the remaining risk is no longer worth another observation goes back to \citet{wald1945},
-\citet{wald1948} and \citet{arrow1949}; Section~\ref{sec:frontier} uses it to place
-quorum rules.
+Theorem~\ref{thm:every} applies that machinery. Ending a trial once its
+result is nearly certain is stochastic curtailment \citep{lan1982}, the counterpart of a
+statistical quorum. That the best sequential rules stop when the
+remaining risk is no longer worth another observation goes back to \citet{wald1945},
+\citet{wald1948} and \citet{arrow1949}; Section~\ref{sec:frontier} builds on it.
 
-\paragraph{Deployed rules and attention.} Online governance already uses hand-chosen
-rules of the kind we derive: Polkadot's adaptive quorum biasing is a curve on our map,
-and fixed approval quorums in units of voting weight are common in token-based
-organisations \citep{messias2023}. Choosing which proposal the next vote goes to is close
-to allocating a labelling budget in crowdsourcing \citep{chen2013,abraham2013} and to the
-thresholding bandit \citep{locatelli2016,tao2019}, except that an unsettled proposal stays
-open instead of being forced to a label.
+\paragraph{Deployed rules and attention.} Online governance uses hand-chosen
+rules of this kind: Polkadot's adaptive quorum biasing is a curve on our map,
+and fixed approval quorums are common in token-based
+organisations \citep{messias2023}. Choosing where the next vote goes resembles budget
+allocation in crowdsourcing \citep{chen2013} and the thresholding bandit
+\citep{locatelli2016}, but an unsettled proposal stays open.
 
 \section{Limitations and conclusion}\label{sec:conclusion}
 
-\paragraph{Limitations.} The allowance is a choice and not an estimate. It states how
-untypical a community believes its early voters may be. We picked $8$ after seeing two
+\paragraph{Limitations.} The allowance is a choice and not an estimate. We picked $8$ after seeing two
 records, no single value was calibrated on both, and one way of fitting the belief to a
 community's past votes failed its test. The rule has no participation floor: a few
 unanimous early votes settle a proposal at any community size. On both records the
@@ -966,16 +968,13 @@ running tally this can fail: voters may wait for the last minute or follow the i
 majority \citep{yaish2024,zou2015}, and a rule that closes votes early changes those
 incentives. Our participation result concerns whether to vote and not when, and it is
 proved for the clean rule and only computed with an allowance. The evidence is two
-communities. The deadline results of Appendix~\ref{sec:deadline} need a history of
-comparable votes, and the attention results assume that closing one proposal does not
-change who votes on another.
+communities, and the attention results assume that closing one proposal does not change
+who votes on another.
 
 \paragraph{Conclusion.} A quorum is a claim that the members who voted can speak for
-those who did not. The identity of Section~\ref{sec:two} says exactly what that claim
-requires, and the rest of the paper follows from taking it seriously: a rule that looks
-at the tally, counts every vote in full, states in one number how untypical it allows
-early voters to be, is judged by the confidence it stated, and spends a community's
-attention on the proposals that need it.
+those who did not. The identity of Section~\ref{sec:two} says what that claim
+requires, and the rest follows: a rule that looks at the tally,
+counts every vote in full, states in one number how untypical early voters may be, is judged by the confidence it stated, and spends attention where it is needed.
 
 \clearpage
 \appendix
