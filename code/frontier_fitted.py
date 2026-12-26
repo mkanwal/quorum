@@ -39,6 +39,21 @@ C3 early group   For a belief fitted to a community whose votes are usually clos
 that C3 is not read as a blind test: with a symmetric Beta(s, s) and an allowance of 2 the
 number of unanimous votes that settles a proposal was 3, 5, 8, 12 for s = 1, 3, 10, 30.
 
+Second recipe: one number set by a backtest (added 26 Dec 2026, 01:25 UTC)
+---------------------------------------------------------------------------
+Added after the first recipe had failed C1 on Wikipedia and before any Polkadot vote had
+been replayed. So it is a blind test on Polkadot only; on Wikipedia the testing half had
+already been seen with allowances of 2 and 4, and its result there is exploratory.
+  backtested allowance   whole votes, every number in favour equally likely, log w spread
+                         evenly on [-log k, log k]; k is the value in ALLOWANCES for which,
+                         on the fitting half, the wrong calls made are closest to the wrong
+                         calls stated at the 90% and 99% bars together (least z90^2 + z99^2,
+                         z = (made - stated) / sd).
+  the same with the fitted split Beta(a, b) in place of "equally likely".
+  backtested weight      the current rule, its constant c chosen from CS the same way.
+Criteria: C1 and C2 as above, for the backtested allowance, on the testing half; in C2 the
+hindsight rival is the allowance backtested on the testing half itself.
+
 Data
 ----
 Wikipedia requests for adminship (SNAP wiki-RfA): support and oppose votes with a
@@ -73,6 +88,8 @@ LOGW = np.log(16.0) * np.linspace(-1, 1, 33)          # grid of log eagerness; s
 BARS = (0.1, 0.01)
 LEVELS = (0.4, 0.3, 0.2, 0.15, 0.1, 0.07, 0.05, 0.03, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0003, 0.0001)
 TARGETS = (0.05, 0.02, 0.01)
+ALLOWANCES = tuple(float(k) for k in np.exp(LOGW[16:]))     # 1 to 16 in steps of 2 ** 0.25
+CS = (2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0, 30.0, 50.0, 100.0)
 SEED = 20261226
 
 
@@ -414,6 +431,89 @@ def run_community(name: str, votes: list[dict], tau: float, pr) -> dict:
     return dict(fits=fits, c1=c1, c2=c2, res=res, shares=shares, n=n)
 
 
+def _mismatch(rows: np.ndarray) -> float:
+    total = 0.0
+    for bar in BARS:
+        r = rows[np.argmin(np.abs(rows[:, 0] - bar))]
+        total += ((r[4] - r[3]) / r[5]) ** 2 if r[5] > 0 else 0.0
+    return total
+
+
+def _bar_line(rows: np.ndarray) -> tuple[str, list]:
+    cells, zs = [], []
+    for bar in BARS:
+        r = rows[np.argmin(np.abs(rows[:, 0] - bar))]
+        z = (r[4] - r[3]) / r[5] if r[5] > 0 else float("nan")
+        zs.append(z)
+        cells.append(f"{int(100 * (1 - bar))}%: calls {int(r[1])}, used {100 * r[2]:.1f}%, stated {r[3]:.1f}, made {int(r[4])}, sd {r[5]:.1f}, z {z:+.1f}")
+    return " | ".join(cells), zs
+
+
+def backtest_tables(votes: list[dict], tau: float, split=None) -> dict:
+    """tables[N][rule] for every allowance in ALLOWANCES (uniform split, and the given
+    Beta split if any) and every constant in CS of the current rule."""
+    tables = {}
+    for N in sorted({len(v["yes"]) for v in votes}):
+        beliefs = {f"allowance {k:.2f}": (uniform_weights(k), np.full(N + 1, 1 / (N + 1))) for k in ALLOWANCES}
+        if split is not None:
+            beliefs.update({f"fitted split, allowance {k:.2f}": (uniform_weights(k), beta_prior(N, *split)) for k in ALLOWANCES})
+        tables[N] = credibilities(N, beliefs, tau)
+        for c in CS:
+            tables[N][f"current rule, c = {c:g}"] = fr.credibility(N, c, tau)
+    return tables
+
+
+def run_backtest(name: str, votes: list[dict], tau: float, pr) -> dict:
+    half = len(votes) // 2
+    train, test = votes[:half], votes[half:]
+    split = fit_split(train)
+    pr("=" * 100)
+    pr(f"{name}: second recipe, one number set by a backtest on the fitting half")
+    res_train = replay(train, backtest_tables(train, tau, split), tau, levels=BARS)
+    res_test = replay(test, backtest_tables(test, tau, split), tau)
+    families = {"backtested allowance": "allowance ", "fitted split, backtested allowance": "fitted split, allowance ",
+                "backtested weight": "current rule, c = "}
+    chosen, hind = {}, {}
+    for fam, prefix in families.items():
+        names = [r for r in res_train if r.startswith(prefix)]
+        chosen[fam] = min(names, key=lambda r: _mismatch(res_train[r]))
+        hind[fam] = min(names, key=lambda r: _mismatch(res_test[r]))
+        pr(f"  {fam}: chosen on the fitting half: {chosen[fam]} (there: {_bar_line(res_train[chosen[fam]])[0]}); "
+           f"in hindsight on the testing half: {hind[fam]}")
+    n = len(test)
+    pr(f"  on the {n} testing votes")
+    shown = {fam: chosen[fam] for fam in families}
+    shown.update({f"{fam}, hindsight": hind[fam] for fam in families})
+    shown.update({"whole votes, allowance 2": "allowance 2.00", "whole votes, allowance 4": "allowance 4.00",
+                  "current rule": "current rule, c = 10"})
+    zs, shares = {}, {}
+    for label, rule in shown.items():
+        line, zs[label] = _bar_line(res_test[rule])
+        shares[label] = [share_at(res_test[rule], t, n) for t in TARGETS]
+        pr(f"    {label:46s} {line}")
+    pr("  share of votes used (%) at equal wrong calls made:                 " + "".join(f"{100 * t:>8.0f}%" for t in TARGETS))
+    for label in shown:
+        pr(f"    {label:46s}                    " + "".join(f"{100 * s:>9.1f}" for s in shares[label]))
+    c1 = all(abs(z) <= 2 for z in zs["backtested allowance"])
+    rivals = ("backtested allowance, hindsight", "whole votes, allowance 2", "whole votes, allowance 4", "current rule")
+    gaps = [shares["backtested allowance"][j] - np.nanmin([shares[r][j] for r in rivals]) for j in range(len(TARGETS))]
+    c2 = all(g <= 0.02 for g in gaps)
+    pr(f"  C1 calibration (backtested allowance, both bars within 2 sd): {'PASS' if c1 else 'FAIL'}")
+    pr("  C2 frontier (gap to the best rival, votes in 100: " + ", ".join(f"{100 * g:+.1f}" for g in gaps) + f"): {'PASS' if c2 else 'FAIL'}")
+    k = float(chosen["backtested allowance"].split()[-1])
+    for N in (100, 400):
+        C = credibilities(N, {"x": (uniform_weights(k), np.full(N + 1, 1 / (N + 1)))}, tau)["x"]
+        line = f"  unanimous first votes that settle (in favour / against), allowance {k:.2f}, community of {N}:"
+        for alpha in BARS:
+            u = unanimous(C, alpha)
+            line += f" {int(100 * (1 - alpha))}%: {u} / {unanimous(C, alpha, accept=False)}"
+            if N == 100 and u:
+                hit, failed = first_votes_record(test, u, tau)
+                line += f" (testing votes whose first {u} were all in favour: {hit}, failed {failed})"
+        pr(line)
+    return dict(c1=c1, c2=c2, chosen=chosen, hind=hind)
+
+
 def early_group(pr, fits_by_name: dict) -> bool:
     """C3 and the reported numbers: unanimous first votes and blocs, at 100 and 400."""
     pr("=" * 100)
@@ -476,8 +576,13 @@ def main(wiki_path: str, polkadot_path: str) -> None:
     c1 = all(r["c1"] for r in results.values())
     c2 = all(r["c2"] for r in results.values())
     pr("=" * 100)
-    pr(f"C1 calibration: {'PASS' if c1 else 'FAIL'}   C2 frontier: {'PASS' if c2 else 'FAIL'}   C3 early group: {'PASS' if c3 else 'FAIL'}")
+    pr(f"First recipe (fitted belief). C1 calibration: {'PASS' if c1 else 'FAIL'}   C2 frontier: {'PASS' if c2 else 'FAIL'}"
+       f"   C3 early group: {'PASS' if c3 else 'FAIL'}")
     pr(f"The claim {'HOLDS' if c1 and c2 and c3 else 'DOES NOT HOLD as stated'}.")
+    second = {name: run_backtest(name, votes, tau, pr) for name, (votes, tau) in communities.items()}
+    pr("=" * 100)
+    for name, r in second.items():
+        pr(f"Second recipe (one number by backtest), {name}: C1 {'PASS' if r['c1'] else 'FAIL'}, C2 {'PASS' if r['c2'] else 'FAIL'}")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "fitted_report.txt").write_text("\n".join(lines) + "\n")
 
