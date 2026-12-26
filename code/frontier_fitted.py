@@ -103,8 +103,10 @@ def _thin(yes: np.ndarray, rng) -> np.ndarray:
     return yes[keep]
 
 
-def load_wikipedia(path: str) -> list[dict]:
-    """Candidacies as dict(start, yes): votes in favour or against in order of arrival."""
+def load_wikipedia(path: str, full_term: bool = False) -> list[dict]:
+    """Candidacies as dict(start, yes): votes in favour or against in order of arrival.
+    ``full_term`` keeps only candidacies whose last vote came 6 to 10 days after the first,
+    and their votes of the first 7 days (the selection of the arrivals section)."""
     events, cur = {}, {}
 
     def flush():
@@ -135,7 +137,14 @@ def load_wikipedia(path: str) -> list[dict]:
     out = []
     for key in sorted(events, key=str):
         timed = sorted((v for v in events[key] if v[0] is not None), key=lambda v: v[0])
-        if len(timed) < SIZES[0] or len(timed) < 0.95 * len(events[key]):
+        if len(timed) < 0.95 * len(events[key]):
+            continue
+        if full_term:
+            days = [(v[0] - timed[0][0]).total_seconds() / 86400 for v in timed]
+            if not 6.0 <= days[-1] <= 10.0:
+                continue
+            timed = [v for v, d in zip(timed, days) if d <= 7.0]
+        if len(timed) < SIZES[0]:
             continue
         out.append(dict(start=timed[0][0].timestamp(), yes=_thin(np.array([v[1] for v in timed]), rng)))
     return sorted(out, key=lambda e: e["start"])

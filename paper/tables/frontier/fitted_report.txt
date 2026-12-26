@@ -1,0 +1,153 @@
+Can a community calibrate the whole-vote rule from its own past votes? (criteria in frontier_fitted.py)
+====================================================================================================
+Wikipedia admin votes: threshold 70%
+  fitting half: 945 votes, 714 pass, median size 50, median share in favour 95%, within 10 points of the threshold 18%
+  testing half: 946 votes, 631 pass, median size 60, median share in favour 89%, within 10 points of the threshold 17%
+  fitted: split Beta(1.93, 0.37) (mean 84% in favour, sd 20 points); eagerness of supporters: typical 1.35x, spread sigma 0.33 (95% between 0.71x and 2.56x); without direction sigma 0.45
+  hindsight: split Beta(1.73, 0.46) (mean 79% in favour, sd 23 points); eagerness of supporters: typical 1.30x, spread sigma 0.33 (95% between 0.68x and 2.51x); without direction sigma 0.43
+  on the 946 testing votes. rule: at each bar, calls, share of votes used, wrong calls stated, made, sd, z
+    whole votes, allowance 2     90%: calls 946, used 14.9%, stated 77.6, made 115, sd 8.4, z +4.4 | 99%: calls 938, used 35.8%, stated 6.6, made 44, sd 2.6, z +14.5
+    whole votes, allowance 4     90%: calls 943, used 24.0%, stated 79.5, made 80, sd 8.5, z +0.1 | 99%: calls 936, used 49.2%, stated 5.9, made 12, sd 2.4, z +2.5
+    fitted                       90%: calls 945, used 5.3%, stated 83.6, made 197, sd 8.7, z +13.0 | 99%: calls 939, used 27.6%, stated 7.2, made 66, sd 2.7, z +22.0
+    fitted, no direction         90%: calls 944, used 6.0%, stated 72.2, made 200, sd 8.2, z +15.7 | 99%: calls 942, used 27.0%, stated 6.7, made 75, sd 2.6, z +26.5
+    fitted split only            90%: calls 946, used 5.1%, stated 69.6, made 200, sd 8.0, z +16.2 | 99%: calls 943, used 21.1%, stated 6.5, made 90, sd 2.5, z +32.9
+    hindsight                    90%: calls 946, used 7.6%, stated 79.4, made 167, sd 8.5, z +10.3 | 99%: calls 939, used 29.1%, stated 7.2, made 63, sd 2.7, z +20.9
+    hindsight, no direction      90%: calls 945, used 8.5%, stated 68.3, made 168, sd 8.0, z +12.5 | 99%: calls 940, used 28.8%, stated 6.8, made 67, sd 2.6, z +23.2
+    hindsight split only         90%: calls 946, used 7.3%, stated 64.2, made 177, sd 7.7, z +14.6 | 99%: calls 943, used 22.4%, stated 6.5, made 83, sd 2.5, z +30.2
+    current rule                 90%: calls 942, used 41.1%, stated 83.0, made 29, sd 8.7, z -6.2 | 99%: calls 935, used 59.0%, stated 6.5, made 6, sd 2.5, z -0.2
+  share of votes used (%) at equal wrong calls made:          5%       2%       1%
+    whole votes, allowance 2                                 34.0     44.9     52.1
+    whole votes, allowance 4                                 33.8     45.0     51.1
+    fitted                                                   33.7     46.3     51.7
+    fitted, no direction                                     36.4     48.6     53.4
+    fitted split only                                        36.0      nan      nan
+    hindsight                                                33.8     46.1     52.1
+    hindsight, no direction                                  36.2     48.0     53.0
+    hindsight split only                                     35.1      nan      nan
+    current rule                                             32.5     47.5     56.5
+  C1 calibration (fitted rule, both bars within 2 sd): FAIL
+  C2 frontier (gap to the best rival, votes in 100: +1.3, +1.4, +0.6): PASS
+  record: fitted accepts after 2 unanimous first votes (community of 100); testing votes whose first 2 votes were all in favour: 788, of which failed 188
+  record: whole votes, allowance 2 accepts after 7 unanimous first votes (community of 100); testing votes whose first 7 votes were all in favour: 595, of which failed 76
+  record: current rule accepts after 32 unanimous first votes (community of 100); testing votes whose first 32 votes were all in favour: 277, of which failed 1
+====================================================================================================
+Polkadot referenda (accounts): threshold 50%
+  fitting half: 141 votes, 76 pass, median size 80, median share in favour 54%, within 10 points of the threshold 14%
+  testing half: 141 votes, 73 pass, median size 60, median share in favour 55%, within 10 points of the threshold 14%
+  fitted: split Beta(0.75, 0.71) (mean 51% in favour, sd 32 points); eagerness of supporters: typical 0.67x, spread sigma 0.88 (95% between 0.12x and 3.80x); without direction sigma 0.97
+  hindsight: split Beta(0.98, 0.79) (mean 55% in favour, sd 30 points); eagerness of supporters: typical 0.83x, spread sigma 0.41 (95% between 0.37x and 1.85x); without direction sigma 0.45
+  on the 141 testing votes. rule: at each bar, calls, share of votes used, wrong calls stated, made, sd, z
+    whole votes, allowance 2     90%: calls 141, used 15.7%, stated 10.7, made 17, sd 3.1, z +2.0 | 99%: calls 140, used 36.6%, stated 1.0, made 3, sd 1.0, z +2.0
+    whole votes, allowance 4     90%: calls 140, used 25.1%, stated 11.2, made 8, sd 3.2, z -1.0 | 99%: calls 140, used 49.1%, stated 0.9, made 1, sd 0.9, z +0.1
+    fitted                       90%: calls 141, used 21.7%, stated 10.4, made 17, sd 3.1, z +2.1 | 99%: calls 140, used 50.2%, stated 0.8, made 1, sd 0.9, z +0.3
+    fitted, no direction         90%: calls 140, used 22.5%, stated 12.0, made 12, sd 3.3, z +0.0 | 99%: calls 140, used 54.9%, stated 0.8, made 1, sd 0.9, z +0.3
+    fitted split only            90%: calls 141, used 8.3%, stated 12.7, made 35, sd 3.4, z +6.6 | 99%: calls 141, used 25.0%, stated 1.0, made 11, sd 1.0, z +9.9
+    hindsight                    90%: calls 141, used 12.7%, stated 11.8, made 28, sd 3.3, z +5.0 | 99%: calls 140, used 34.2%, stated 1.0, made 4, sd 1.0, z +2.9
+    hindsight, no direction      90%: calls 141, used 15.6%, stated 9.6, made 17, sd 3.0, z +2.5 | 99%: calls 140, used 37.2%, stated 1.0, made 2, sd 1.0, z +1.0
+    hindsight split only         90%: calls 141, used 10.0%, stated 11.4, made 29, sd 3.2, z +5.4 | 99%: calls 141, used 25.3%, stated 1.1, made 10, sd 1.0, z +8.7
+    current rule                 90%: calls 141, used 34.5%, stated 12.4, made 4, sd 3.4, z -2.5 | 99%: calls 140, used 52.3%, stated 1.0, made 0, sd 1.0, z -1.0
+  share of votes used (%) at equal wrong calls made:          5%       2%       1%
+    whole votes, allowance 2                                 28.1     37.2     42.6
+    whole votes, allowance 4                                 27.3     41.1     47.3
+    fitted                                                   32.6     41.7     44.4
+    fitted, no direction                                     29.2     45.4     52.7
+    fitted split only                                        29.0     37.7      nan
+    hindsight                                                29.0     37.5     42.6
+    hindsight, no direction                                  27.8     35.1     44.0
+    hindsight split only                                     28.9     35.8      nan
+    current rule                                             28.5     44.1     47.1
+  C1 calibration (fitted rule, both bars within 2 sd): FAIL
+  C2 frontier (gap to the best rival, votes in 100: +5.3, +4.5, +1.8): FAIL
+  record: fitted accepts after 3 unanimous first votes (community of 100); testing votes whose first 3 votes were all in favour: 45, of which failed 7
+  record: whole votes, allowance 2 accepts after 3 unanimous first votes (community of 100); testing votes whose first 3 votes were all in favour: 45, of which failed 7
+  record: current rule accepts after 17 unanimous first votes (community of 100); testing votes whose first 17 votes were all in favour: 8, of which failed 0
+====================================================================================================
+A small early group: unanimous first votes that settle a proposal (in favour / against) and wrong calls with a bloc
+  community of 100
+    usually close, random order                                90%: 9 / 8 99%: 16 / 15 | 90% bar, wrong calls %: no bloc 8.3, bloc 5: 12.3, bloc 10: 26.7, bloc 20: 7.4, bloc 40: 0.0
+      C3 at 100 members (more than ten unanimous votes needed, bloc of ten adds at most 2 points): FAIL
+    Polkadot referenda (accounts) fit                          90%: 3 / 4 99%: 8 / 13 | 90% bar, wrong calls %: no bloc 2.4, bloc 5: 46.6, bloc 10: 44.2, bloc 20: 38.7, bloc 40: 21.2
+    Polkadot referenda (accounts) fit, split only              90%: 2 / 2 99%: 5 / 5 | 90% bar, wrong calls %: no bloc 9.4, bloc 5: 46.6, bloc 10: 44.2, bloc 20: 38.7, bloc 40: 21.2
+    Polkadot referenda (accounts) fit, no direction            90%: 3 / 3 99%: 11 / 11 | 90% bar, wrong calls %: no bloc 2.6, bloc 5: 46.6, bloc 10: 44.2, bloc 20: 38.7, bloc 40: 21.2
+    usually close, Wikipedia's eagerness without direction     90%: 14 / 12 99%: 29 / 27 | 90% bar, wrong calls %: no bloc 0.2, bloc 5: 0.2, bloc 10: 1.6, bloc 20: 7.4, bloc 40: 0.0
+    current rule, threshold 50%                                90%: 17 / 16 99%: 30 / 29 | 90% bar, wrong calls %: no bloc 0.3, bloc 5: 0.4, bloc 10: 0.7, bloc 20: 38.3, bloc 40: 18.0
+    Wikipedia admin votes fit                                  90%: 2 / 3 99%: 9 / 5 | 90% bar, wrong calls %: no bloc 7.3, bloc 5: 19.6, bloc 10: 18.3, bloc 20: 15.7, bloc 40: 9.5
+    Wikipedia admin votes fit, split only                      90%: 2 / 3 99%: 7 / 5 | 90% bar, wrong calls %: no bloc 7.5, bloc 5: 19.6, bloc 10: 18.3, bloc 20: 15.7, bloc 40: 9.5
+    Wikipedia admin votes fit, no direction                    90%: 2 / 3 99%: 8 / 6 | 90% bar, wrong calls %: no bloc 6.5, bloc 5: 19.6, bloc 10: 18.3, bloc 20: 15.7, bloc 40: 9.5
+    current rule, threshold 70%                                90%: 32 / 7 99%: 49 / 17 | 90% bar, wrong calls %: no bloc 0.3, bloc 5: 0.2, bloc 10: 0.3, bloc 20: 0.5, bloc 40: 50.8
+  community of 400
+    usually close, random order                                90%: 11 / 11 99%: 20 / 20 | 90% bar, wrong calls %: no bloc 9.1, bloc 5: 12.4, bloc 10: 32.6, bloc 20: 35.3, bloc 40: 20.7
+      C3 at 400 members (more than ten unanimous votes needed, bloc of ten adds at most 2 points): FAIL
+    Polkadot referenda (accounts) fit                          90%: 3 / 4 99%: 8 / 15 | 90% bar, wrong calls %: no bloc 2.4, bloc 5: 47.9, bloc 10: 47.3, bloc 20: 46.2, bloc 40: 43.9
+    Polkadot referenda (accounts) fit, split only              90%: 2 / 3 99%: 5 / 6 | 90% bar, wrong calls %: no bloc 8.1, bloc 5: 47.9, bloc 10: 47.3, bloc 20: 46.2, bloc 40: 43.9
+    Polkadot referenda (accounts) fit, no direction            90%: 3 / 3 99%: 13 / 13 | 90% bar, wrong calls %: no bloc 2.7, bloc 5: 47.9, bloc 10: 47.3, bloc 20: 46.2, bloc 40: 43.9
+    usually close, Wikipedia's eagerness without direction     90%: 19 / 18 99%: 58 / 56 | 90% bar, wrong calls %: no bloc 0.0, bloc 5: 0.0, bloc 10: 0.1, bloc 20: 35.3, bloc 40: 20.7
+    current rule, threshold 50%                                90%: 64 / 63 99%: 115 / 115 | 90% bar, wrong calls %: no bloc 0.1, bloc 5: 0.1, bloc 10: 0.1, bloc 20: 0.1, bloc 40: 0.1
+    Wikipedia admin votes fit                                  90%: 2 / 3 99%: 9 / 5 | 90% bar, wrong calls %: no bloc 7.2, bloc 5: 20.1, bloc 10: 19.8, bloc 20: 19.2, bloc 40: 17.9
+    Wikipedia admin votes fit, split only                      90%: 2 / 3 99%: 7 / 5 | 90% bar, wrong calls %: no bloc 7.4, bloc 5: 20.1, bloc 10: 19.8, bloc 20: 19.2, bloc 40: 17.9
+    Wikipedia admin votes fit, no direction                    90%: 2 / 3 99%: 8 / 6 | 90% bar, wrong calls %: no bloc 6.4, bloc 5: 20.1, bloc 10: 19.8, bloc 20: 19.2, bloc 40: 17.9
+    current rule, threshold 70%                                90%: 124 / 27 99%: 188 / 64 | 90% bar, wrong calls %: no bloc 0.1, bloc 5: 0.1, bloc 10: 0.1, bloc 20: 0.1, bloc 40: 0.1
+====================================================================================================
+First recipe (fitted belief). C1 calibration: FAIL   C2 frontier: FAIL   C3 early group: FAIL
+The claim DOES NOT HOLD as stated.
+====================================================================================================
+Wikipedia admin votes: second recipe, one number set by a backtest on the fitting half
+  backtested allowance: chosen on the fitting half: allowance 4.76 (there: 90%: calls 937, used 28.1%, stated 79.8, made 58, sd 8.5, z -2.6 | 99%: calls 931, used 54.8%, stated 5.7, made 9, sd 2.4, z +1.4); in hindsight on the testing half: allowance 4.76
+  fitted split, backtested allowance: chosen on the fitting half: fitted split, allowance 16.00 (there: 90%: calls 942, used 15.1%, stated 76.6, made 109, sd 8.3, z +3.9 | 99%: calls 931, used 57.7%, stated 5.1, made 6, sd 2.3, z +0.4); in hindsight on the testing half: fitted split, allowance 16.00
+  backtested weight: chosen on the fitting half: current rule, c = 20 (there: 90%: calls 944, used 28.5%, stated 83.0, made 60, sd 8.7, z -2.6 | 99%: calls 935, used 49.0%, stated 6.6, made 16, sd 2.6, z +3.7); in hindsight on the testing half: current rule, c = 20
+  on the 946 testing votes
+    backtested allowance                           90%: calls 942, used 27.7%, stated 76.5, made 65, sd 8.3, z -1.4 | 99%: calls 934, used 53.0%, stated 5.4, made 7, sd 2.3, z +0.7
+    fitted split, backtested allowance             90%: calls 943, used 13.2%, stated 79.1, made 170, sd 8.5, z +10.7 | 99%: calls 934, used 57.6%, stated 4.4, made 4, sd 2.1, z -0.2
+    backtested weight                              90%: calls 945, used 29.5%, stated 82.5, made 57, sd 8.7, z -2.9 | 99%: calls 936, used 48.7%, stated 6.8, made 14, sd 2.6, z +2.8
+    backtested allowance, hindsight                90%: calls 942, used 27.7%, stated 76.5, made 65, sd 8.3, z -1.4 | 99%: calls 934, used 53.0%, stated 5.4, made 7, sd 2.3, z +0.7
+    fitted split, backtested allowance, hindsight  90%: calls 943, used 13.2%, stated 79.1, made 170, sd 8.5, z +10.7 | 99%: calls 934, used 57.6%, stated 4.4, made 4, sd 2.1, z -0.2
+    backtested weight, hindsight                   90%: calls 945, used 29.5%, stated 82.5, made 57, sd 8.7, z -2.9 | 99%: calls 936, used 48.7%, stated 6.8, made 14, sd 2.6, z +2.8
+    whole votes, allowance 2                       90%: calls 946, used 14.9%, stated 77.6, made 115, sd 8.4, z +4.4 | 99%: calls 938, used 35.8%, stated 6.6, made 44, sd 2.6, z +14.5
+    whole votes, allowance 4                       90%: calls 943, used 24.0%, stated 79.5, made 80, sd 8.5, z +0.1 | 99%: calls 936, used 49.2%, stated 5.9, made 12, sd 2.4, z +2.5
+    current rule                                   90%: calls 942, used 41.1%, stated 83.0, made 29, sd 8.7, z -6.2 | 99%: calls 935, used 59.0%, stated 6.5, made 6, sd 2.5, z -0.2
+  share of votes used (%) at equal wrong calls made:                        5%       2%       1%
+    backtested allowance                                                   33.5     45.9     51.6
+    fitted split, backtested allowance                                     39.5     48.8     54.0
+    backtested weight                                                      32.6     46.3     53.1
+    backtested allowance, hindsight                                        33.5     45.9     51.6
+    fitted split, backtested allowance, hindsight                          39.5     48.8     54.0
+    backtested weight, hindsight                                           32.6     46.3     53.1
+    whole votes, allowance 2                                               34.0     44.9     52.1
+    whole votes, allowance 4                                               33.8     45.0     51.1
+    current rule                                                           32.5     47.5     56.5
+  C1 calibration (backtested allowance, both bars within 2 sd): PASS
+  C2 frontier (gap to the best rival, votes in 100: +1.1, +1.1, +0.5): PASS
+  unanimous first votes that settle (in favour / against), allowance 4.76, community of 100: 90%: 11 / 2 (testing votes whose first 11 were all in favour: 513, failed 49) 99%: 26 / 5 (testing votes whose first 26 were all in favour: 339, failed 5)
+  unanimous first votes that settle (in favour / against), allowance 4.76, community of 400: 90%: 11 / 2 99%: 31 / 5
+====================================================================================================
+Polkadot referenda (accounts): second recipe, one number set by a backtest on the fitting half
+  backtested allowance: chosen on the fitting half: allowance 13.45 (there: 90%: calls 140, used 38.4%, stated 10.5, made 10, sd 3.1, z -0.2 | 99%: calls 139, used 58.0%, stated 0.6, made 0, sd 0.8, z -0.8); in hindsight on the testing half: allowance 4.00
+  fitted split, backtested allowance: chosen on the fitting half: fitted split, allowance 13.45 (there: 90%: calls 140, used 34.7%, stated 10.9, made 12, sd 3.1, z +0.4 | 99%: calls 139, used 56.7%, stated 0.6, made 1, sd 0.8, z +0.4); in hindsight on the testing half: fitted split, allowance 4.76
+  backtested weight: chosen on the fitting half: current rule, c = 2 (there: 90%: calls 141, used 50.2%, stated 12.6, made 5, sd 3.4, z -2.2 | 99%: calls 139, used 61.6%, stated 0.9, made 1, sd 0.9, z +0.1); in hindsight on the testing half: current rule, c = 20
+  on the 141 testing votes
+    backtested allowance                           90%: calls 140, used 48.0%, stated 9.1, made 3, sd 2.9, z -2.1 | 99%: calls 140, used 63.4%, stated 0.4, made 0, sd 0.6, z -0.6
+    fitted split, backtested allowance             90%: calls 140, used 41.9%, stated 10.1, made 5, sd 3.0, z -1.7 | 99%: calls 140, used 62.5%, stated 0.4, made 0, sd 0.7, z -0.7
+    backtested weight                              90%: calls 140, used 53.8%, stated 12.0, made 0, sd 3.3, z -3.6 | 99%: calls 140, used 64.7%, stated 0.7, made 0, sd 0.8, z -0.8
+    backtested allowance, hindsight                90%: calls 140, used 25.1%, stated 11.2, made 8, sd 3.2, z -1.0 | 99%: calls 140, used 49.1%, stated 0.9, made 1, sd 0.9, z +0.1
+    fitted split, backtested allowance, hindsight  90%: calls 140, used 23.5%, stated 11.7, made 11, sd 3.3, z -0.2 | 99%: calls 140, used 50.6%, stated 0.8, made 1, sd 0.9, z +0.2
+    backtested weight, hindsight                   90%: calls 141, used 26.4%, stated 12.1, made 8, sd 3.3, z -1.2 | 99%: calls 140, used 43.3%, stated 1.0, made 1, sd 1.0, z +0.0
+    whole votes, allowance 2                       90%: calls 141, used 15.7%, stated 10.7, made 17, sd 3.1, z +2.0 | 99%: calls 140, used 36.6%, stated 1.0, made 3, sd 1.0, z +2.0
+    whole votes, allowance 4                       90%: calls 140, used 25.1%, stated 11.2, made 8, sd 3.2, z -1.0 | 99%: calls 140, used 49.1%, stated 0.9, made 1, sd 0.9, z +0.1
+    current rule                                   90%: calls 141, used 34.5%, stated 12.4, made 4, sd 3.4, z -2.5 | 99%: calls 140, used 52.3%, stated 1.0, made 0, sd 1.0, z -1.0
+  share of votes used (%) at equal wrong calls made:                        5%       2%       1%
+    backtested allowance                                                   34.5     48.9     54.1
+    fitted split, backtested allowance                                     36.9     47.9     54.8
+    backtested weight                                                      34.8     46.0     49.8
+    backtested allowance, hindsight                                        27.3     41.1     47.3
+    fitted split, backtested allowance, hindsight                          28.7     42.7     48.6
+    backtested weight, hindsight                                           29.2     40.6     42.7
+    whole votes, allowance 2                                               28.1     37.2     42.6
+    whole votes, allowance 4                                               27.3     41.1     47.3
+    current rule                                                           28.5     44.1     47.1
+  C1 calibration (backtested allowance, both bars within 2 sd): FAIL
+  C2 frontier (gap to the best rival, votes in 100: +7.2, +11.8, +11.6): FAIL
+  unanimous first votes that settle (in favour / against), allowance 13.45, community of 100: 90%: 7 / 6 (testing votes whose first 7 were all in favour: 21, failed 1) 99%: 20 / 19 (testing votes whose first 20 were all in favour: 6, failed 0)
+  unanimous first votes that settle (in favour / against), allowance 13.45, community of 400: 90%: 7 / 7 99%: 25 / 25
+====================================================================================================
+Second recipe (one number by backtest), Wikipedia admin votes: C1 PASS, C2 PASS
+Second recipe (one number by backtest), Polkadot referenda (accounts): C1 FAIL, C2 FAIL
