@@ -1,0 +1,413 @@
+% Attention section for the statistical quorum working paper.
+% Written by the thread "Develop theory of community attention", 2026-12-25.
+% Include with \input{attention}. Labels use the prefix att:. Uses only macros and
+% packages already in the working paper. New \bibitem lines are in comments at the end.
+% Every number comes from code/attention.py (about 8 minutes; tests in
+% code/test_attention.py).
+
+% Text inside \ifsubmission\else ... \fi is left out of an anonymous submission. The
+% switch is defined here if the main file has not defined it (default: not a submission).
+\expandafter\ifx\csname ifsubmission\endcsname\relax
+  \expandafter\newif\csname ifsubmission\endcsname
+\fi
+
+\section{Attention as a fixed resource}\label{sec:att}
+
+A community has many proposals open at once, and its members will cast only so many votes
+between them. A quorum rule decides how much of that attention each proposal takes before
+the community acts on it. This section counts attention in votes and asks three questions:
+what one decision costs, what a community gains over a fixed quorum when settled votes are
+closed, and how much more it could gain by steering members towards particular proposals.
+
+\subsection{Setting}\label{sec:att:setting}
+
+Over a period the community has $J$ proposals open and casts $B$ votes on them in total;
+$B$ is its \emph{attention budget}. Each proposal $j$ has its own order of arrival, and a
+quorum rule is applied to its tally after every vote, as in Section~\ref{sec:live}: at
+each tally the rule calls accept, calls reject, or makes no call, and after the $N$th vote
+the full count decides. The \emph{attention cost} of proposal $j$ is the number $T_j\le N$
+of its votes at which the rule first calls. A proposal that has been called is
+\emph{closed} and receives no more votes. An \emph{allocation} decides, vote by vote,
+which open proposal the next vote goes to.
+
+We assume in this section that the allocation does not change a proposal's order of
+arrival: who votes on a proposal, and in which order, does not depend on what else is
+open. The costs $T_1,\dots,T_J$ are then fixed numbers, and an allocation only determines
+how many votes each proposal has received so far. Theorem~\ref{thm:att:level},
+Corollary~\ref{cor:att:fixed} and Proposition~\ref{prop:att:wait} hold for every quorum
+rule, because they only count votes.
+
+\subsection{The cost of one decision}\label{sec:att:cost}
+
+Under the rule of Definition~\ref{def:rule} the cost of a decision is a share of the
+community that depends on how lopsided the vote is, and not on the community's size.
+
+\begin{proposition}[The rule in a large community]\label{prop:att:rule}
+Let $N\to\infty$ with the turnout $n/N\to f\in(0,1)$ and the voters' mean $Y/n\to\xbar$,
+and let $\xU^{*}=(\tau-f\xbar)/(1-f)$ be the tipping non-voter mean, with
+$\xU^{*}\notin\{0,1\}$. Then the credibility of Definition~\ref{def:rule} converges to
+\[
+  C_\infty(f,\xbar)=\Prob\bigl(\theta>\xU^{*}\bigr),\qquad
+  \theta\sim\Beta\bigl(1+c\,f\,\xbar,\;1+c\,f\,(1-\xbar)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+The parameters $1+wY=1+c\,(n/N)(Y/n)$ and $1+wZ$ of the belief about $\theta$ converge to
+those in the statement. Given $\theta$, $S/K$ has mean $\theta$ and variance at most
+$1/(4K)$ with $K=N-n\to\infty$, so $S/K$ converges in distribution to the limiting
+$\theta$. The proposal passes in full iff $S/K>(\tau N-Y)/K$, and the right-hand side
+converges to $\xU^{*}$. If $0<\xU^{*}<1$ this is a continuity point of the limit, which
+gives the claim; if $\xU^{*}<0$ the limit is $1$ and if $\xU^{*}>1$ it is $0$.
+\end{proof}
+
+We write $c_{\mathrm{rule}}(\Delta)$ for the smallest turnout at which a lead equal to
+$\Delta$ has $C_\infty\ge1-\alpha$: the share of a large community that has to vote before
+a proposal with margin $\Delta$, whose voters are typical, is decided. It has no closed
+form; Table~\ref{tab:att:cost} gives values. We have not proved that $C_\infty$ rises
+with the turnout at a fixed lead, which reading $c_{\mathrm{rule}}$ as a cost assumes; it
+did in every case we computed. In a community of $100$ the mean number of
+votes at the call under random arrival (Table~\ref{tab:live}) is $39.9$, $61.4$ and
+$78.0$ at margins of $20$, $10$ and $5$ points, against $38.6\%$, $59.8\%$ and $76.6\%$
+from the limit.
+
+The bounded-correlation curve of Theorem~\ref{thm:curves}(b) gives the cost in closed
+form. Use it in both directions: with $s=\sqrt{\tau(1-\tau)}$ and a bound $r\in(0,1]$,
+accept when $Y>\tau N$ or $m>r\,s\sqrt{(1-f)/f}$, and reject when acceptance has become
+impossible, $n-Y\ge(1-\tau)N$, or $-m>r\,s\sqrt{(1-f)/f}$.
+
+\begin{proposition}[The cost of a decision under a bound on selection]\label{prop:att:cost}
+Consider a proposal with full result $\mu\ne\tau$, margin $\Delta=|\mu-\tau|$ and standard
+deviation $\sigma$, and suppose that the data defect correlation $\rho_n$ of the first $n$
+voters satisfies $|\rho_n|\le r$ for every $0<n<N$. Then the bounded-correlation rule is
+never wrong, and with $a=r(s+\sigma)$
+\[
+  T\;\le\;\Bigl\lfloor N\,\frac{a^{2}}{a^{2}+\Delta^{2}}\Bigr\rfloor+1 .
+\]
+Since $s+\sigma\le1$, the turnout needed is at most $r^{2}/(r^{2}+\Delta^{2})$, up to one
+vote. A lead that stays equal to the full margin $\Delta$ clears the curve exactly when
+the turnout exceeds
+\begin{equation}\label{eq:att:cost}
+  c_r(\Delta)=\frac{r^{2}s^{2}}{r^{2}s^{2}+\Delta^{2}} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+The rule is never wrong by Theorem~\ref{thm:curves}(b), applied to the votes $x_i$ with
+$\rho_n\le r$ for acceptance and to the votes $1-x_i$ with majority $1-\tau$ and
+$-\rho_n\le r$ for rejection; under either absolute clause no votes of the non-voters
+can change the result (Proposition~\ref{prop:tipping}).
+Let $\mu>\tau$; the other case is the mirror image. Write $k=\sqrt{(1-f)/f}$. By
+Lemma~\ref{lem:meng}, $\xbar-\mu=\rho_n\sigma k\ge-r\sigma k$, and this also holds when
+$\sigma=0$. So $m=\xbar-\tau\ge\Delta-r\sigma k$, and the rule accepts as soon as
+$\Delta-r\sigma k>r\,s\,k$, that is $k<\Delta/a$, that is $f>a^{2}/(a^{2}+\Delta^{2})$.
+The first number of votes with this property is the one in the statement; if it exceeds
+$N$ the bound is trivial. The last claim is the same computation with $m=\Delta$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{The cost of one decision: the share of the members (\%) that has to vote before
+a proposal is decided, by its margin over a simple majority, when the voters' lead equals
+the margin. Rows for the rule of Definition~\ref{def:rule} are the large-community limit
+of Proposition~\ref{prop:att:rule}; the last row is~\eqref{eq:att:cost}. A margin of $50$
+points is a unanimous vote. Computed by \texttt{code/attention.py}.}
+\label{tab:att:cost}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Margin (points)}\\
+\cmidrule(l){2-6}
+ & 5 & 10 & 20 & 30 & 50\\
+\midrule
+Rule, $c=10$, $90\%$ level & 76.6 & 59.8 & 38.6 & 26.9 & 15.6\\
+Rule, $c=10$, $95\%$ level & 80.9 & 66.2 & 46.1 & 33.7 & 20.3\\
+Rule, $c=20$, $90\%$ level & 69.8 & 49.9 & 28.0 & 17.7 & 9.4\\
+Bounded correlation, $r=0.2$ & 80.0 & 50.0 & 20.0 & 10.0 & 3.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A fixed quorum $q$ charges every proposal the same $qN$ votes, whatever its margin. Read
+against Table~\ref{tab:att:cost}, it overcharges the lopsided proposals and under-protects
+the close ones: under the rule with $c=10$ at the $90\%$ level, a $30\%$ quorum is backed
+only for margins above $27$ points and a $50\%$ quorum for margins above $14$ points. If
+margins are spread evenly between $0$ and $50$ points the rule costs $40\%$ of the members
+on average, and a fixed quorum of $40\%$ spends the same and is backed only above $19$
+points. For the bounded-correlation curve the average is $r\arctan(1/r)$, which is
+$27.5\%$ for $r=0.2$, and a fixed quorum $q$ is backed for margins above
+$r\,s\sqrt{(1-q)/q}$.
+
+\begin{remark}[The price of caution]\label{rem:att:caution}
+How far voters are trusted to be typical is set by $c$ in the rule and by $r$ in the
+curve, and Table~\ref{tab:att:cost} prices it. At a margin of $20$ points the rule needs
+$48\%$, $39\%$, $28\%$ and $18\%$ of the members for $c=5$, $10$, $20$ and $40$. For the
+curve, $c_r$ rises with $r$ with elasticity $2(1-c_r)$: where decisions are cheap, halving
+the trust placed in voters quadruples the votes needed. In both cases the cost is a
+\emph{share} of the community. Under random arrival a decision of margin $\Delta$ needs
+about $\log(1/\alpha)/(2\Delta^{2})$ votes for an error of $\alpha$ at a single look,
+whatever the size of the community \citep{dey2015}. For a simple majority and a cheap
+decision this equals $Nc_r(\Delta)$ when $r^{2}\approx2\log(1/\alpha)/N$: about $r=0.21$
+in a community of $100$ at $\alpha=0.1$, and $r=0.021$ in a community of $10{,}000$, where
+a bound of $r=0.2$ asks for about $87$ times the votes. Not trusting voters to be typical
+is what turns the cost of a decision from a number of votes into a share of the community.
+This is the law of large populations of \citet{meng2018} read as a cost. The comparison
+with random arrival is a back-of-envelope one: that figure is a bound for a single look
+and not the cost of a rule that is watched after every vote.
+\end{remark}
+
+\subsection{Closing settled votes against a fixed quorum}\label{sec:att:level}
+
+Suppose members spread their attention evenly: each new vote goes to an open proposal with
+the fewest votes so far. We call this \emph{level attention}. Nobody is steered; the only
+intervention is that a settled proposal is closed.
+
+\begin{theorem}[Level attention with early closing]\label{thm:att:level}
+Let $W(n)=\sum_{j=1}^{J}\min(T_j,n)$. Under level attention with early closing and a budget
+$B$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item If $B\ge\sum_jT_j$, every proposal is decided, proposal $j$ with exactly $T_j$
+  votes, and $B-\sum_jT_j$ votes are left over. No allocation decides every proposal with
+  fewer than $\sum_jT_j$ votes.
+\item If $B<\sum_jT_j$, let $\ell=\max\{n:W(n)\le B\}$. Every proposal with $T_j\le\ell$
+  is decided with exactly $T_j$ votes, no proposal with $T_j>\ell+1$ is decided, and every
+  proposal still open holds $\ell$ or $\ell+1$ votes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Among open proposals the numbers of votes never differ by more than one: a vote goes to an
+open proposal with the fewest votes, and closing a proposal only removes it. Hence every
+proposal with $T_j\ge n$ receives its $n$th vote before any proposal receives its
+$(n+1)$th. Call the votes that are an $n$th vote round $n$. Round $n$ has
+$\#\{j:T_j\ge n\}=W(n)-W(n-1)$ votes, so rounds $1$ to $n$ take $W(n)$ votes, and a
+proposal with $T_j=n$ is decided in round $n$. If $B\ge W(N)=\sum_jT_j$ all rounds are
+completed. Otherwise rounds $1$ to $\ell$ are completed and round $\ell+1$ is not, which
+is~(b). The last claim of~(a) holds because proposal $j$ is not decided before its
+$T_j$th vote under any allocation.
+\end{proof}
+
+A fixed quorum $q$ needs $n_q=\lceil qN\rceil$ votes on a proposal before its result
+counts, and then decides by the majority of the votes cast. With a budget of $Jn_q$ votes
+it can decide all $J$ proposals, provided the votes fall exactly evenly; any other way of
+spending them leaves some proposal without a quorum. Give the same budget to a statistical
+quorum.
+
+\begin{corollary}[The same votes as a fixed quorum]\label{cor:att:fixed}
+Let $B=Jn_q$, and let level attention with early closing run under a quorum rule with
+costs $T_j$. Let $S=\sum_j(n_q-T_j)^{+}$ be the votes that the fixed quorum spends on
+proposals after the rule has called them, and let $J_>=\#\{j:T_j>n_q\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item Every proposal with $T_j\le n_q$ is decided, with $T_j$ votes in place of $n_q$.
+  These include every proposal whose tally at the fixed quorum the rule would call.
+\item If $J_>\ge1$, every other proposal is either decided or holds at least
+  $n_q+\lfloor S/J_>\rfloor$ votes when the budget runs out.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+$W(n_q)\le Jn_q=B$, so either everything is decided or $\ell\ge n_q$, and (a) follows
+from Theorem~\ref{thm:att:level}; a proposal whose tally of $n_q$ votes the rule calls
+has $T_j\le n_q$ by the definition of $T_j$. For $n\ge n_q$,
+$W(n)\le\sum_{T_j\le n_q}T_j+J_>n=(J-J_>)\,n_q-S+J_>n$, which is at most $B$ whenever
+$n\le n_q+S/J_>$. So $\ell\ge n_q+\lfloor S/J_>\rfloor$ unless everything is decided.
+\end{proof}
+
+In words: on the same number of votes the statistical quorum decides every proposal that
+the fixed quorum decides with the rule's backing, none of them later, and it passes the
+$S$ votes saved to the proposals that are still in doubt. The fixed quorum decides those
+too, at $n_q$ votes, but at a credibility below the level the community asked for. The
+statistical quorum decides them later or leaves them open, and what it leaves open has had
+more of the community's attention than the fixed quorum would have given it. With a
+smaller budget, level attention under a fixed quorum validates only the $B-J(n_q-1)$
+proposals that reach $n_q$ votes, and none once $B\le J(n_q-1)$, while the statistical
+quorum still decides every proposal with $T_j\le\ell$.
+
+The corollary does not say that a statistical quorum decides more proposals. It says the
+votes go where the evidence is thin. Table~\ref{tab:att} shows both sides for a community
+of $100$ with $20$ proposals open. On the $600$ votes of a $30\%$ quorum, the rule with
+$c=10$ decides $12.3$ of the $20$ on average and leaves the others open with $41$ votes
+each; the fixed quorum decides all $20$, of which the rule backs $9.0$, and gets $1.2$
+wrong, where the rule gets fewer than $0.01$ wrong. On the $1000$ votes of a $50\%$
+quorum, the rule decides $19.9$ of the $20$ with $797$ votes and gets $0.06$ wrong, where
+the fixed quorum gets $0.78$ wrong.
+
+\begin{table}[t]
+\centering
+\caption{The same votes under a fixed and a statistical quorum: $20$ proposals in a
+community of $100$, simple majority, support for each proposal drawn uniformly from $0$
+to $100$ members, votes arriving in random order, level attention. The statistical quorum
+is the rule of Definition~\ref{def:rule} with $c=10$ at the $90\%$ level, with early
+closing. ``Backed'' counts fixed-quorum decisions whose tally the rule would call.
+``Wrong'' is a decision other than the full count, as in Table~\ref{tab:live}. Votes on a
+proposal still open are averaged over the periods in which one is. The fixed-quorum rows
+and the votes needed to decide all $20$ are exact; the other rows are averages over
+$10{,}000$ simulated periods. Computed by \texttt{code/attention.py}.}
+\label{tab:att}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & $30\%$ quorum & $50\%$ quorum\\
+ & $600$ votes & $1000$ votes\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fixed quorum}}\\
+Proposals decided & 20 & 20\\
+\quad of which backed by the rule & 9.0 & 14.1\\
+\quad of which wrong & 1.20 & 0.78\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Statistical quorum with early closing}}\\
+Proposals decided & 12.3 & 19.9\\
+\quad of which wrong & $<0.01$ & 0.06\\
+Votes used & 599 & 797\\
+Votes on a proposal still open at the end & 41 & 82\\
+Votes needed to decide all $20$ & 797 & 797\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How much steering could add}\label{sec:att:steer}
+
+Closing settled votes sends attention to the proposals that are still contested without
+steering anyone. A platform could go further and choose which open proposal a member is
+shown next. The next result bounds what any such steering can gain in waiting time. Let
+the \emph{wait} $C_j$ of proposal $j$ be the number of votes the community has cast, on
+all proposals, when $j$ is decided; if votes come at a steady rate it is proportional to
+the time to a decision.
+
+\begin{proposition}[Level attention is within a factor two of any steering]
+\label{prop:att:wait}
+Let the budget suffice to decide every proposal, and order the costs
+$T_{(1)}\le\dots\le T_{(J)}$. Under every allocation
+$\sum_jC_j\ge\sum_{k=1}^{J}(J-k+1)\,T_{(k)}$, with equality for the allocation that takes
+the proposals in increasing order of cost. Under level attention with early closing
+\[
+  \sum_jC_j\;\le\;2\sum_{k=1}^{J}(J-k+1)\,T_{(k)}-\sum_jT_j .
+\]
+\end{proposition}
+\begin{proof}
+When the $k$th decision is made, $k$ proposals have received all their votes, which is at
+least $T_{(1)}+\dots+T_{(k)}$ votes; summing over $k$ gives the lower bound, and taking
+the proposals in increasing order of cost attains it \citep{smith1956}. Under level
+attention proposal $j$ is decided during round $T_j$, so $C_j\le W(T_j)$ in the notation of
+Theorem~\ref{thm:att:level}, and
+$\sum_jW(T_j)=\sum_j\sum_i\min(T_i,T_j)=\sum_k\bigl(2(J-k)+1\bigr)T_{(k)}$.
+\end{proof}
+
+The allocation that attains the lower bound has to know every cost in advance. The
+proposition is the scheduling result that round robin is within a factor two of the
+shortest job first, and \citet{motwani1994} show that no deterministic rule that learns the
+length of a job only when the job ends can do better in the worst case. Steering can
+therefore at most halve the average wait that early closing achieves by itself. A tally
+does say something about the votes a proposal still needs, so part of that factor can be
+recovered.
+
+\begin{remark}[Steering and active learning]\label{rem:att:steering}
+Choosing where the next vote goes is a problem of active learning: the proposals are
+unknown quantities, a vote is a noisy observation of one of them, and attention is the
+budget. Its closest forms are the allocation of a labelling budget across crowdsourced
+questions \citep{chen2013,abraham2013} and the thresholding bandit, which asks for each
+of several unknown means whether it lies above a threshold \citep{locatelli2016,tao2019};
+level attention with early closing is the successive-elimination strategy of that
+literature \citep{evendar2006}. Three things differ in a community. The votes are not
+draws made by the platform but whoever chooses to vote, so the cost of a decision is
+governed by what is assumed about selection (Section~\ref{sec:att:cost}); the community is
+finite, so a cost never exceeds $N$ and certainty can be reached; and a proposal that is
+not settled stays open and is not forced to a label when the budget ends, so the aim is
+decisions made and time to decision, not the accuracy of a forced labelling.
+
+The third difference reverses the usual advice. Uncertainty sampling, and the
+thresholding-bandit index of \citet{locatelli2016}, send the next observation to the
+question that is least settled. Proposition~\ref{prop:att:wait} says the opposite: for
+decisions and waiting, votes should go first to the proposal nearest to being settled, and
+a near tie is a sink for attention. In the setting of Table~\ref{tab:att}, level
+attention under the rule has an average wait of $556$ votes. Steering each vote to the
+proposal that needs the fewest further votes if its present lead holds brings it to
+$385$; steering to the proposal with the smallest $\sqrt n\,|m|$ raises it to $655$; an
+allocation that knows every cost in advance achieves $300$. Within $600$ votes, where
+level attention decides $12.3$ of the $20$ proposals, these three decide $15.9$, $6.5$
+and $17.2$. These are simulations of $1500$ periods under
+random arrival, with five votes on every proposal before steering begins, and not
+theorems.
+
+Steering also has a cost that this section assumes away. A platform that chooses who is
+shown a proposal changes who votes on it, which is the selection that the rest of the paper
+is about. The results above hold as long as the assumption about selection holds under the
+allocation used; whether a given way of steering keeps it is an empirical question.
+\end{remark}
+
+\ifsubmission\else
+\subsection{Status of this section}\label{sec:att:status}
+
+\paragraph{Proved.} Propositions~\ref{prop:att:rule}, \ref{prop:att:cost}
+and~\ref{prop:att:wait}, Theorem~\ref{thm:att:level} and Corollary~\ref{cor:att:fixed}.
+The last three results were also checked on $60{,}000$ random instances, and
+Proposition~\ref{prop:att:cost} on $4{,}000$ arrival orders that keep the bound, without
+a violation; the limit of Proposition~\ref{prop:att:rule} was compared with the exact
+credibility in a community of $200{,}000$. An independent check with separately written
+code confirmed each proof and reproduced the numbers; it corrected one sentence after
+Corollary~\ref{cor:att:fixed} and replaced simulated entries of Table~\ref{tab:att} by
+exact ones. The proofs have not yet been read by the co-authors, and the citations of
+this section were not checked beyond their bibliographic records.
+
+\paragraph{Computed or simulated, not proved.} Table~\ref{tab:att:cost} is a numerical
+solution of the limit; that the limit credibility rises with turnout at a fixed lead is
+assumed in reading it as a cost and was not proved (the independent check found no
+exception in $750$ cases). The comparison with random arrival in
+Remark~\ref{rem:att:caution} is approximate. Table~\ref{tab:att} and the steering figures
+in Remark~\ref{rem:att:steering} assume random arrival with support drawn uniformly, and
+apart from the exact rows of the table they are simulations; they illustrate the results
+and are not data.
+
+\paragraph{Open.} Level attention is an idealisation: members who pick an open proposal
+at random gave the same average wait in simulation, but Theorem~\ref{thm:att:level} is
+not stated for them. An attention budget per member, where one member cannot vote twice
+on a proposal. Proposals that arrive and expire during the period. Proposals of unequal
+importance, for which the order of Proposition~\ref{prop:att:wait} becomes cost divided by
+importance \citep{smith1956}. A steering rule with a guarantee, and whether steering keeps
+voters typical. A measurement on the Wikipedia record of Section~\ref{sec:arr} of the
+share of votes cast after a candidacy had already reached quorum.
+\fi
+
+% ---------------------------------------------------------------------------------------
+% New references (not yet in the working paper). Checked 2026-12-25: motwani1994 and
+% smith1956 against Crossref; locatelli2016, chen2013 and abraham2013 against their PMLR
+% records by web search; tao2019 by web search (authors and venue only); evendar2006 from
+% memory, not checked. Only abstracts or summaries were read, not the full papers.
+%
+% \bibitem[Abraham et~al.(2013)Abraham, Alonso, Kandylas, and Slivkins]{abraham2013}
+% I.~Abraham, O.~Alonso, V.~Kandylas, and A.~Slivkins.
+% \newblock Adaptive crowdsourcing algorithms for the bandit survey problem.
+% \newblock In \emph{Proceedings of the 26th Annual Conference on Learning Theory (COLT)},
+%   PMLR 30:882--910, 2013.
+%
+% \bibitem[Chen et~al.(2013)Chen, Lin, and Zhou]{chen2013}
+% X.~Chen, Q.~Lin, and D.~Zhou.
+% \newblock Optimistic knowledge gradient policy for optimal budget allocation in
+%   crowdsourcing.
+% \newblock In \emph{Proceedings of the 30th International Conference on Machine Learning
+%   (ICML)}, PMLR 28(3):64--72, 2013.
+%
+% \bibitem[Even-Dar et~al.(2006)Even-Dar, Mannor, and Mansour]{evendar2006}
+% E.~Even-Dar, S.~Mannor, and Y.~Mansour.
+% \newblock Action elimination and stopping conditions for the multi-armed bandit and
+%   reinforcement learning problems.
+% \newblock \emph{Journal of Machine Learning Research}, 7:1079--1105, 2006.
+%
+% \bibitem[Locatelli et~al.(2016)Locatelli, Gutzeit, and Carpentier]{locatelli2016}
+% A.~Locatelli, M.~Gutzeit, and A.~Carpentier.
+% \newblock An optimal algorithm for the thresholding bandit problem.
+% \newblock In \emph{Proceedings of the 33rd International Conference on Machine Learning
+%   (ICML)}, PMLR 48:1690--1698, 2016.
+%
+% \bibitem[Motwani et~al.(1994)Motwani, Phillips, and Torng]{motwani1994}
+% R.~Motwani, S.~Phillips, and E.~Torng.
+% \newblock Nonclairvoyant scheduling.
+% \newblock \emph{Theoretical Computer Science}, 130(1):17--47, 1994.
+% \newblock doi:10.1016/0304-3975(94)90151-1.
+%
+% \bibitem[Smith(1956)]{smith1956}
+% W.~E. Smith.
+% \newblock Various optimizers for single-stage production.
+% \newblock \emph{Naval Research Logistics Quarterly}, 3(1--2):59--66, 1956.
+% \newblock doi:10.1002/nav.3800030106.
+%
+% \bibitem[Tao et~al.(2019)Tao, Blanco, Peng, and Zhou]{tao2019}
+% C.~Tao, S.~Blanco, J.~Peng, and Y.~Zhou.
+% \newblock Thresholding bandit with optimal aggregate regret.
+% \newblock In \emph{Advances in Neural Information Processing Systems 32 (NeurIPS)}, 2019.

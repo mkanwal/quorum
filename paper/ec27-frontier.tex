@@ -1,0 +1,92 @@
+% Appendix: proofs of Theorem~\ref{thm:frontiermain} (the frontier).
+% Input under the appendix section labelled app:frontier. Uses \E and amsthm's proof.
+% Safe for an anonymous submission: no names, no status notes, no self-references.
+
+Throughout, a \emph{world} is a set of members in favour together with an order in which
+the members vote, and a \emph{belief} is a probability distribution over worlds. A
+\emph{history} is the sequence of votes cast so far. A rule may call accept or reject
+after any history, may toss coins, and if it has not called when the last member votes
+the full count decides. Under a belief a rule has an expected attention $a$, the mean
+number of votes at its call, and a probability $e$ of a wrong call. The credibility $C$
+of a history is the probability under the belief that the proposal passes in full, given
+that history.
+
+\paragraph{Statement in full.} Part~(b) of Theorem~\ref{thm:frontiermain} is the
+following. Fix a belief and consider all rules, including rules that toss coins.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt,topsep=3pt]
+\item The set of achievable pairs $(a,e)$ is a convex polygon. A rule that no rule
+  dominates minimises $e+\lambda a$ for some price $\lambda\ge0$ of one vote, in units of
+  wrong calls, or spends the fewest votes possible.
+\item For each $\lambda>0$ the minimum is attained as follows. Define the loss from a
+  history onward by backward induction from the last vote, where it is zero:
+  \[
+    V=\min\bigl\{\min(C,1-C),\ \lambda+\E[V_{\mathrm{next}}]\bigr\},
+  \]
+  where $V_{\mathrm{next}}$ is the loss after the next vote. Stop at the first history at
+  which $\min(C,1-C)\le\lambda+\E[V_{\mathrm{next}}]$, and call the side whose
+  credibility is above one half.
+\item If votes arrive in random order, $C$ and the level
+  $\alpha=\lambda+\E[V_{\mathrm{next}}]$ depend on the history only through the tally.
+\end{enumerate}
+The level $\alpha$ may differ from one history to the next. In every case we computed
+under random order (communities of $20$, $51$, $100$ and $200$ members, every number in
+favour equally likely) there is one level for each number of votes cast; we do not have
+a proof of that.
+
+\begin{proof}[Proof of Theorem~\ref{thm:frontiermain}(a)]
+Call a history \emph{determined} if every continuation of it leads the rule to the same
+call. The modified rule makes that call at the first determined history. It calls at a
+history only when every continuation leads the original rule to that call, so the two
+rules make the same call in every world. The modified rule never calls later, and it
+calls strictly earlier in every world that passes through a history at which the original
+rule wastes votes. Under any belief that gives such a history positive probability it
+therefore has the same $e$ and a smaller $a$.
+
+For a fixed quorum of $n_q\ge2$ votes and threshold $\tau$, which accepts if more than
+$\tau n_q$ of the first $n_q$ votes are in favour: after $n<n_q$ votes of which $Y$ are in
+favour, if $Y>\tau n_q$ the rule will accept, and if $Y+(n_q-n)\le\tau n_q$ it cannot. Let
+$m$ be the least whole number above $\tau n_q$. If $m\le n_q-1$, the history of $m$ votes
+in favour is determined before the quorum is reached. If $m=n_q$, the history of one vote
+against is. Either way the rule wastes votes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:frontiermain}(b)]
+(i) Tossing a coin once to choose between two rules gives the average of their two pairs
+$(a,e)$, so the achievable set is convex. There are finitely many rules that toss no
+coins, and every rule is a mixture of them, so the set is a polygon. A point of a convex
+polygon that no other point dominates lies on its lower-left boundary and therefore
+minimises $\lambda_e e+\lambda_a a$ over the set for some weights
+$\lambda_e,\lambda_a\ge0$, not both zero. If $\lambda_e>0$, divide by it. If
+$\lambda_e=0$, the point minimises $a$.
+
+(ii) For $\lambda>0$, $e+\lambda a$ is the expectation of $\lambda T$ plus the indicator
+of a wrong call, where $T$ is the number of votes at the call. Given the history, calling
+accept is wrong with probability $1-C$ and calling reject with probability $C$, so
+stopping costs $\min(C,1-C)$ and the better call is the side above one half. Continuing
+costs $\lambda$ plus the expected loss from the next history on. The vote ends after at
+most $N$ votes, where the count is known and the loss is zero, so backward induction
+gives the least expected loss $V$, and stopping exactly when stopping is no costlier than
+continuing attains it. A coin is needed only to mix two such rules, for points of the
+frontier between two corners of the polygon.
+
+(iii) Under random order the conditional distribution of the community and of the
+remaining votes, given the history, depends only on the tally, and so do $C$ and $V$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:frontiermain}(c)]
+A rule that sees the votes and a further signal may ignore the signal. So every pair
+$(a,e)$ achievable from the votes alone is achievable with the signal, the second
+achievable set contains the first, and its frontier lies on or below the other.
+\end{proof}
+
+\paragraph{How the frontier is computed.} Under random order with every number of
+members in favour equally likely, part~(ii) is a backward induction over the $5{,}151$
+tallies of a community of $100$, run at $141$ prices; the points are joined by straight
+lines, which a coin toss achieves. With $1{,}200$ prices the curve is lower by at most
+$0.01$ percentage points. For a community of $4$ the result agrees with a search over
+all $3^{9}$ rules without coins, and for communities of $6$ and $8$ with a linear
+programme over all rules. When one side is more eager to vote than the other the tally no
+longer carries all the information in the history, and both curves shown for that case,
+with and without knowledge of which side is eager, join the best rules found by a search
+among rules that see only the tally. Every such rule exists and its position is exact, so
+the curves show what is achievable; rules that do better may exist.

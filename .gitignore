@@ -19,3 +19,5 @@ statistical-quorum*.pdf
 delegation*.pdf
 *.DS_Store
 acm
+__pycache__/
+.pytest_cache/

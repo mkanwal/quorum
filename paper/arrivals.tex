@@ -1,0 +1,645 @@
+% Arrival-process part of the statistical quorum paper.
+% Body file: no preamble.  Pulled in with \input{arrivals} from the working paper.
+% Uses the working paper's macros (\xbar, \Prob, \E, \Bin, \BetaBin, \NegBin) and
+% theorem environments.  All labels are prefixed arr:.
+% Numbers in Section~\ref{sec:arr:data} are produced by code/arrivals_rfa.py.
+
+% \ifsubmission (set by the main file) leaves out what an anonymous submission must not
+% carry: the note on the 2018 formulation and the status notes at the end.  It is false
+% when the main file does not define it.
+\expandafter\ifx\csname ifsubmission\endcsname\relax
+  \expandafter\newif\csname ifsubmission\endcsname
+\fi
+
+\section{Votes that arrive over time}
+\label{sec:arr}
+
+The results so far ask whether a decision would stand if every one of the $N$ members voted.
+Two things make that target awkward in practice.
+Many communities have no meaningful $N$: an open project or a wiki has no member list, only the people who turn up.
+And on most proposals most members never vote, so a rule that waits for evidence about all of them asks the community to spend attention on people who were never going to take part.
+This section changes the target to the people who vote by the deadline, and predicts how many of them are still to come from the pace of the vote itself.
+The statistical work then splits into two questions that the tally alone could not separate: \emph{how many} votes are still to come, and \emph{how they will split}.
+
+\subsection{The deadline result}
+\label{sec:arr:target}
+
+Voting opens at time $0$ and closes at a deadline $D$.
+Let $V_D$ be the set of members who vote by $D$, $N_D = |V_D|$, and
+\[
+  \mu_D = \frac{1}{N_D}\sum_{i \in V_D} x_i
+\]
+the \emph{deadline result}; the proposal passes at the deadline if $\mu_D > \tau$.
+At time $t < D$ we have seen $n$ votes with mean $\xbar$, of which $Y$ are effective yes votes and $Z = n - Y$ effective no votes.
+Write $K_D = N_D - n$ for the votes still to come, $f_D = n/N_D$ for the share of the deadline votes already cast, $\xbar_{L}$ for the mean of the late votes, and $\delta_D = \xbar - \xbar_{L}$ for the gap between the votes cast so far and the votes still to come.
+Lemma~\ref{lem:identity} applies verbatim to the population $V_D$:
+\begin{equation}
+  \label{eq:arr:identity}
+  \mu_D = \xbar - (1 - f_D)\,\delta_D .
+\end{equation}
+The only change from the full-membership analysis is that $N_D$, and with it $K_D$ and $f_D$, is not known at time $t$.
+
+\begin{definition}[Deadline credibility]
+\label{def:arr:credibility}
+The deadline credibility of acceptance at time $t$ is
+\[
+  C_D = \Prob\bigl(\mu_D > \tau \,\big|\, \text{the votes cast by time } t\bigr),
+\]
+the probability of acceptance at the deadline given the tally at time $t$ (for a yes/no vote, given $Y$ and $Z$).
+As in Definition~\ref{def:credibility}, the vote has a statistical quorum for the deadline result at level $1-\alpha$ for acceptance when $C_D \ge 1 - \alpha$ and for rejection when $C_D \le \alpha$.
+\end{definition}
+
+The definition conditions on the tally and not on the times at which the votes arrived.
+When the arrival curve is known the two coincide, because the arrival times then carry no further information about the votes to come (Proposition~\ref{prop:arr:forecast}).
+When the curve of the vote in progress is itself uncertain (Remark~\ref{rem:arr:mixture}) the times say something about the curve, and $C_D$ as defined does not use it; Section~\ref{sec:arr:status} returns to this.
+
+If every member is certain to vote by the deadline then $N_D = N$, $K_D = N - n$, and $C_D$ is the credibility of Definition~\ref{def:credibility}.
+The full-membership theory is the special case in which the number of votes to come is known.
+
+\subsection{How many votes are still to come}
+\label{sec:arr:forecast}
+
+\begin{definition}[One shared arrival process]
+\label{def:arr:model}
+A vote follows the shared arrival model with \emph{arrival curve} $G$ and \emph{scale} $\Lambda$ if
+\begin{enumerate}[label=(A\arabic*)]
+  \item $N_D \mid \Lambda \sim \mathrm{Poisson}(\Lambda)$;
+  \item given $N_D$, the arrival times of the votes are independent draws from a distribution function $G$ on $[0, D]$ with $G(D) = 1$;
+  \item arrival times are independent of the votes $x_i$.
+\end{enumerate}
+Equivalently, votes arrive as a Poisson process with mean measure $\Lambda\, G$, and yes and no votes share one clock.
+The curve $G$ is a property of the community and is learned from its past votes.
+The scale $\Lambda$ is a property of the proposal and is unknown, with prior $\Lambda \sim \mathrm{Gamma}(a, b)$ (shape $a$, rate $b$).
+\end{definition}
+
+The curve says what share of a vote's eventual votes is typically in by time $t$; we write $g = G(t)$ for the share of the curve that has elapsed.
+The Poisson assumption (A1) is the limit of a large membership in which each member votes with small probability.
+Assumption (A3) is the simplification that Section~\ref{sec:arr:two} removes.
+
+\begin{proposition}[Votes still to come]
+\label{prop:arr:forecast}
+Under (A1) and (A2), given the history up to time $t$, with $n$ votes cast and $g = G(t)$:
+\begin{enumerate}[label=(\roman*)]
+  \item the count $n$ is sufficient for $\Lambda$: given $n$, the arrival times carry no further information about the scale;
+  \item $\Lambda \mid n \sim \mathrm{Gamma}(a + n,\; b + g)$;
+  \item $K_D \mid n \sim \NegBin\!\bigl(a + n,\; \tfrac{b+g}{b+1}\bigr)$, with
+  \[
+     \E[K_D \mid n] = (a+n)\,\frac{1-g}{b+g}, \qquad \Var[K_D \mid n] = (a+n)\,\frac{(1-g)(1+b)}{(b+g)^2}.
+  \]
+\end{enumerate}
+Under the scale-invariant prior $a = b = 0$ the forecast is $\E[K_D \mid n] = n(1-g)/g$: thirty votes at the halfway point of the curve predict thirty more.
+\end{proposition}
+
+\begin{proof}
+The likelihood of $n$ arrivals at times $t_1, \dots, t_n$ in $[0,t]$ under a Poisson process with mean measure $\Lambda G$ is $e^{-\Lambda g}\,\Lambda^n \prod_j \mathrm{d}G(t_j)$, which depends on $\Lambda$ only through $\Lambda^n e^{-\Lambda g}$.
+This gives (i), and multiplying by the gamma prior gives (ii).
+By independent increments $K_D \mid \Lambda \sim \mathrm{Poisson}(\Lambda(1-g))$ whatever the history, and a gamma mixture of Poisson variables is negative binomial, which is (iii).
+\end{proof}
+
+\begin{remark}[Reading the size of a vote from its pace]
+\label{rem:arr:pace}
+If the scale were known, independent increments would make the votes to come independent of the votes so far: a proposal that has drawn four hundred votes in a day would be forecast the same remainder as one that has drawn ten.
+\citet{bhatt2026}, the closest related work, use that forecast with the historical mean in place of $\Lambda$, and note that a rule running live ``cannot fit the intensity of the referendum at hand''.
+Proposition~\ref{prop:arr:forecast} is that fit: the shape comes from the past, the size from the vote in progress.
+\ifsubmission\else
+The 2018 formulation of the dynamic statistical quorum made the same move with an exponentially decaying rate, which is the curve $G(t) = (1-\gamma^{t})/(1-\gamma^{D})$.
+\fi
+\end{remark}
+
+\begin{remark}[Votes with their own curves]
+\label{rem:arr:mixture}
+Votes differ in shape as well as in size.
+Let the curve of the vote in progress be a draw from the same population as the curves $G_1, \dots, G_J$ of past votes, and write $g_j = G_j(t)$.
+Under the scale-invariant prior the marginal likelihood of $n$ does not depend on $g$, so the count says nothing about whether a vote is large or merely ahead of the curve, and
+\begin{equation}
+  \label{eq:arr:mixture}
+  K_D \mid n \;\sim\; \frac{1}{J}\sum_{j=1}^{J} \NegBin(n,\; g_j).
+\end{equation}
+With an informative prior the weights are proportional to $g_j^{\,n}/(b+g_j)^{n+a}$.
+Every credibility below is linear in the law of $K_D$, so it is averaged over the past votes in the same way.
+Section~\ref{sec:arr:data} shows that this matters: a single average curve is overconfident about the votes to come.
+\end{remark}
+
+\subsection{One process: the clock replaces turnout}
+\label{sec:arr:one}
+
+Because the belief about how late votes split is separate from the forecast of how many there are, the credibility is an average of the earlier one.
+
+\begin{proposition}
+\label{prop:arr:average}
+Let $C_\eta(Y, Z; k)$ be the credibility of Definition~\ref{def:tempered} when exactly $k$ votes are outstanding, that is, with $K = k$ and $N = n + k$.
+Under the shared arrival model with that belief about how late votes split,
+\[
+  C_D = \E\bigl[\,C_\eta(Y, Z; K_D) \mid n\,\bigr],
+\]
+with $K_D$ distributed as in Proposition~\ref{prop:arr:forecast} or \eqref{eq:arr:mixture}.
+\end{proposition}
+
+For random arrival ($\eta = 1$) the average has a simple form.
+
+\begin{theorem}[The clock replaces turnout]
+\label{thm:arr:clock}
+Consider a yes/no vote under the shared arrival model with a uniform prior on the yes rate $\theta$, independent of the scale, and the prior $\Lambda \sim \mathrm{Gamma}(a, 0)$ with $a \ge 0$.
+Let $M = (1-\tau)Y - \tau Z$ be the weighted lead in votes, so that the yes share exceeds $\tau$ exactly when $M > 0$, and let
+\begin{equation}
+  \label{eq:arr:score}
+  s \;=\; \frac{M}{\sqrt{\bigl((1-\tau)^2 Y + \tau^2 Z\bigr)(1-g)}}
+    \;=\; \frac{m\sqrt{n}}{\sqrt{(\sigma^2 + m^2)(1-g)}},
+\end{equation}
+with $m = \xbar - \tau$ and $\sigma^2 = \xbar(1-\xbar)$.
+Then for every $g \in (0,1)$, every $n \ge 1$ and every tally with $Y + Z = n$,
+\[
+  \bigl|\, C_D - \Phi(s) \,\bigr| \;\le\; \frac{c(g, \tau, a)}{\sqrt{n}} ,
+\]
+where the constant, given in the proof, does not depend on the tally.
+For a simple majority, $s = (Y - Z) / \sqrt{n(1-g)}$.
+\end{theorem}
+
+\begin{proof}
+Given $\Lambda$ and $\theta$, by (A3) and Poisson thinning the late yes and no votes $S_y$ and $S_z$ are independent Poisson variables with means $\Lambda\theta(1-g)$ and $\Lambda(1-\theta)(1-g)$, and the deadline lead is $M_D = M + (1-\tau)S_y - \tau S_z$.
+The likelihood of the tally is proportional to $\Lambda^{n} e^{-\Lambda g}\,\theta^{Y}(1-\theta)^{Z}$, so the posterior has $\Lambda \sim \mathrm{Gamma}(a+n, g)$ independent of $\theta \sim \Beta(Y+1, Z+1)$.
+
+\emph{Step 1: the case $a = 2$.}
+A $\mathrm{Gamma}(n+2, g)$ variable times an independent $\Beta(Y+1, Z+1)$ proportion and its complement are independent $\mathrm{Gamma}(Y+1, g)$ and $\mathrm{Gamma}(Z+1, g)$ variables.
+Hence $S_y \sim \NegBin(Y+1, g)$ and $S_z \sim \NegBin(Z+1, g)$ are independent, and $M_D - M$ is a sum of $Y+1$ independent copies of $(1-\tau)X$ and $Z+1$ independent copies of $-\tau X$, where $X$ is geometric on $\{0, 1, \dots\}$ with success probability $g$: mean $(1-g)/g$, variance $(1-g)/g^2$ and fourth central moment $(1-g)(9 - 9g + g^2)/g^4$.
+So $M_D$ has mean $\mu^{*} = \bigl(M + (1-2\tau)(1-g)\bigr)/g$ and variance $V^{*} = \bigl((1-\tau)^2(Y+1) + \tau^2(Z+1)\bigr)(1-g)/g^2$.
+The Berry--Esseen inequality for independent summands that need not be identically distributed bounds $\sup_x |\Prob(M_D \le x) - \Phi((x - \mu^{*})/\sqrt{V^{*}})|$ by $C_0$ times the sum of the third absolute central moments over $V^{*3/2}$, with an absolute constant $C_0 < 0.8$.
+Each third absolute moment is at most the fourth central moment to the power $3/4$, and $\sum_i w_i^3 \le \max_i w_i \sum_i w_i^2$ for the weights $w_i \in \{1-\tau, \tau\}$, so with
+\begin{gather*}
+  r_\tau = \frac{\max(\tau, 1-\tau)}{\min(\tau, 1-\tau)}, \qquad
+  \kappa_g = \Bigl(\frac{9 - 9g + g^2}{1-g}\Bigr)^{3/4}, \\
+  s^{*} = \frac{\mu^{*}}{\sqrt{V^{*}}} = \frac{M + (1-2\tau)(1-g)}{\sqrt{\bigl((1-\tau)^2(Y+1) + \tau^2(Z+1)\bigr)(1-g)}} ,
+\end{gather*}
+we get $|\Prob(M_D > 0) - \Phi(s^{*})| \le 0.8\, r_\tau \kappa_g / \sqrt{n+2}$.
+
+\emph{Step 2: from $s^{*}$ to $s$.}
+Write $W = ((1-\tau)^2 Y + \tau^2 Z)(1-g)$ and $W^{*} = W + ((1-\tau)^2 + \tau^2)(1-g)$, so that $s = M/\sqrt{W}$ and $s^{*} = (M + (1-2\tau)(1-g))/\sqrt{W^{*}}$, with $W \ge \min(\tau,1-\tau)^2\, n\,(1-g)$.
+Since $\Phi$ has slope at most $1/\sqrt{2\pi}$, moving the numerator changes $\Phi$ by at most $|1-2\tau|(1-g)/\sqrt{2\pi W^{*}}$.
+Rescaling the argument by $\lambda = \sqrt{W/W^{*}}$ changes it by at most $(\lambda^{-1} - 1)\sup_v |v|\phi(v) \le (W^{*} - W)/(2W\sqrt{2\pi e})$.
+Together, $|\Phi(s^{*}) - \Phi(s)| \le \bigl(|1-2\tau|\sqrt{1-g}/(\sqrt{2\pi}\min(\tau,1-\tau)) + r_\tau^2/4\bigr)/\sqrt{n}$.
+
+\emph{Step 3: other shapes $a$.}
+$C_D$ is the posterior expectation of $\Prob(M_D > 0 \mid \Lambda)$, a function of $\Lambda$ with values in $[0,1]$ that does not depend on $a$.
+Changing the prior shape from $2$ to $a$ therefore changes $C_D$ by at most the total variation distance between $\mathrm{Gamma}(n+a, g)$ and $\mathrm{Gamma}(n+2, g)$.
+The Kullback--Leibler divergence between gamma laws with a common rate and shapes $\alpha, \alpha'$ is $\ln\Gamma(\alpha') - \ln\Gamma(\alpha) - (\alpha'-\alpha)\psi(\alpha) = \tfrac12(\alpha'-\alpha)^2\psi'(\xi)$ for some $\xi$ between them, and $\psi'(x) = \sum_{k \ge 0}(x+k)^{-2} \le 1/x^2 + 1/x \le 2/x$ for $x \ge 1$.
+By Pinsker's inequality the distance is at most $|a - 2|/\sqrt{2n}$.
+
+Adding the three steps gives the claim with
+\[
+  c(g, \tau, a) \;=\; 0.8\, r_\tau \kappa_g \;+\; \frac{|1-2\tau|\sqrt{1-g}}{\sqrt{2\pi}\,\min(\tau, 1-\tau)} \;+\; \frac{r_\tau^2}{4} \;+\; \frac{|a-2|}{\sqrt{2}} . \qedhere
+\]
+\end{proof}
+
+The constant is not sharp.
+For a simple majority and the scale-invariant prior it is about $6$ at $g = 0.5$, while the largest error over all tallies, computed exactly for $n$ from $25$ to $400$, is at most $0.08/\sqrt{n}$ at $g = 0.3$, $0.20/\sqrt{n}$ at $g = 0.6$ and $0.60/\sqrt{n}$ at $g = 0.9$ (and at most $0.22/\sqrt{n}$ at these shares for $\tau = 0.7$); the approximation is worst late in a vote, when few votes are still to come and their number is far from normal.
+With a prior rate $b > 0$ the theorem holds with $g$ replaced by $(b+g)/(b+1)$, and under the mixture~\eqref{eq:arr:mixture} it holds with $\Phi(s)$ and the constant averaged over the past votes, since $C_D$ is then the same average.
+The constant grows without bound as $g \to 1$; a past vote with $g = 1$ leaves no votes to come, so its term in the average is the indicator of $M > 0$, known exactly, and it is left out of the average of constants.
+
+The exact value of $C_D$ is the sum of Proposition~\ref{prop:arr:average} with $\eta = 1$, each term a beta-binomial tail.
+With $a = 2$, $b = 0$ it is also the probability that $(1-\tau)(Y + S_y) > \tau(Z + S_z)$ for independent $S_y \sim \NegBin(Y+1, g)$ and $S_z \sim \NegBin(Z+1, g)$.
+
+\begin{corollary}[Quorum curve under random arrival]
+\label{cor:arr:curve}
+For a simple majority, the lead needed for a quorum at level $1-\alpha$ is approximately
+\[
+   |m| \;\ge\; \frac{z_\alpha}{2}\sqrt{\frac{1-g}{n}} ,
+\]
+where $z_\alpha$ is the upper $\alpha$ point of the standard normal distribution.
+\end{corollary}
+
+For comparison, the normal approximation to the random-arrival credibility $C_1$ of Proposition~\ref{prop:random} is $\Phi\bigl(m\sqrt{n}/(\sigma\sqrt{1-f})\bigr)$.
+Theorem~\ref{thm:arr:clock} is the same expression with two substitutions.
+Turnout $f$ is replaced by the share $g$ of the arrival curve that has elapsed, and the variance $\sigma^2$ is replaced by $\sigma^2 + m^2$, the extra $m^2$ being the price of not knowing how many votes are to come.
+The membership $N$ does not appear.
+A community without a member list can run the rule, and for a close vote, where $m^2 \ll \sigma^2$, it gives up nothing for not knowing its size.
+
+\subsection{Late voters who differ: the tipping number of late votes}
+\label{sec:arr:tipping}
+
+Random arrival assumes that late voters split like early voters.
+The full-membership theory replaces that assumption by a bound on the gap between voters and non-voters, and asks how large the gap would have to be to overturn the result (Proposition~\ref{prop:tipping}).
+With arrivals the same question has a second reading, which needs no model of how late voters vote: how \emph{many} late votes would it take?
+
+\begin{theorem}[Tipping number of late votes]
+\label{thm:arr:tipping}
+Let votes be scores in $[0,1]$, let yes lead ($m = \xbar - \tau > 0$), and suppose the late voters' mean is at least $\xbar - \bar\delta$ for some bound $\bar\delta \in (m, \xbar]$ on the gap.
+Then the proposal passes at the deadline for every such composition of late votes if and only if
+\begin{equation}
+  \label{eq:arr:kstar}
+  K_D \;<\; k^{*}(\bar\delta) \;=\; \frac{n\,m}{\bar\delta - m} .
+\end{equation}
+If $\bar\delta \le m$ it passes whatever $K_D$ is.
+Consequently, under (A1) and (A2),
+\[
+   C_D^{\bar\delta} \;=\; \Prob\bigl(K_D < k^{*}(\bar\delta) \mid n\bigr)
+\]
+is a negative binomial distribution function (or the mixture \eqref{eq:arr:mixture} of them), and if the gap bound holds with probability at least $1-\beta$ then $C_D \ge C_D^{\bar\delta} - \beta$.
+The mirror statement holds for rejection when no leads, with $K_D \le n|m|/(\bar\delta - |m|)$.
+\end{theorem}
+
+\begin{proof}
+With $K_D = k$ late votes of mean $\xbar_L$, $\mu_D > \tau$ if and only if $n\xbar + k\xbar_L > \tau(n+k)$, that is $k(\tau - \xbar_L) < n m$.
+This holds for every $k$ when $\xbar_L \ge \tau$.
+Otherwise the binding case is the smallest admissible late mean, $\xbar_L = \xbar - \bar\delta$, for which $\tau - \xbar_L = \bar\delta - m$.
+\end{proof}
+
+The bound \eqref{eq:arr:kstar} is the tipping gap $\delta^{*} = m/(1-f)$ of Definition~\ref{def:tipping} solved for the other unknown.
+There the number of outstanding votes was fixed and the gap tipped the result; here the gap is fixed and the number of late votes tips it.
+The two perspectives of Section~\ref{sec:two} carry over: $C_D^{\bar\delta}$ is a probability of acceptance at the deadline, and $k^{*}$ says how many late votes, of what composition, it would take to overturn the result.
+
+\begin{corollary}[No assumption about how late voters vote]
+\label{cor:arr:any}
+Let yes lead and take $\bar\delta = \xbar$, so that every late vote may be a no.
+Then $k^{*} = (Y - \tau n)/\tau$, which for a simple majority is $Y - Z$: the result is safe if and only if fewer votes are still to come than the current lead in votes, and
+\[
+   C_D^{\mathrm{any}} = \Prob(K_D < Y - Z \mid n).
+\]
+Under the single-curve forecast with $a = b = 0$:
+\begin{enumerate}[label=(\roman*)]
+  \item a quorum at level $1-\alpha$ requires approximately $\dfrac{Y - Z}{n} \;\ge\; \dfrac{1-g}{g} + \dfrac{z_\alpha}{g}\sqrt{\dfrac{1-g}{n}}$;
+  \item if $g \le \tfrac12$ then $C_D^{\mathrm{any}} \le \tfrac12$ for every tally, including a unanimous one.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) is the normal approximation to the negative binomial of Proposition~\ref{prop:arr:forecast}, with mean $n(1-g)/g$ and variance $n(1-g)/g^2$.
+For (ii), $Y - Z \le n$, and $\Prob(K_D < n)$ for $K_D \sim \NegBin(n, g)$ is the probability of at least $n$ successes in $2n-1$ trials of success probability $g$, which is $\tfrac12$ at $g = \tfrac12$ and increasing in $g$.
+\end{proof}
+
+The corollary assumes nothing about the content of the late votes.
+It does rely on the forecast of their number, and that forecast is Proposition~\ref{prop:arr:forecast}, which treats the count of votes as one Poisson process with a known curve or the mixture~\eqref{eq:arr:mixture} of them.
+Under the two-process model of Section~\ref{sec:arr:two} the count is not of that form: given the tally, $K_D$ is the sum of the two negative binomials of Theorem~\ref{thm:arr:two}(i).
+Whether the simpler count forecast is adequate is an empirical matter, which the coverage of its intervals in Table~\ref{tab:arr:curve} addresses.
+
+Part (i) is the no-assumption curve of Theorem~\ref{thm:curves}(a), which for a simple majority reads $(Y-Z)/n > (1-f)/f$, with $g$ in place of $f$ and a margin for the uncertainty of the forecast.
+An absolute majority of all members is out of reach for most votes.
+Its arrival counterpart is not: it asks only that the lead exceed the number of votes that can still plausibly arrive, and it becomes attainable once the arrival curve has passed its midpoint.
+Part (ii) is a participation floor that the rule produces without being told to: no result can be called, on any tally, before half of the expected votes are in.
+
+\subsection{Two processes: when one side arrives late}
+\label{sec:arr:two}
+
+Assumption (A3) says that when a member votes has nothing to do with how the member votes.
+It is the random-sample assumption of the full-membership theory, moved from who votes to when, and it can fail for the same reason: who people are affects both when they vote and how they vote, so the members who come early need not lean the way the latecomers do.
+A familiar case from public elections is the count of a United States presidential election, in which the ballots counted after election day have tended to favour the Democratic candidate since 2004 \citep{foley2020}: the votes that enter a tally late are not a random sample of the votes.
+
+A full account would give each group of members its own clock.
+A tally does not record who the voters are; it records the side each one took.
+The next proposition says what the groups look like through it: however many there are, on a given proposal they produce one arrival process for each side.
+
+\begin{proposition}[Groups seen through the tally]
+\label{prop:arr:groups}
+Let the members fall into groups $j = 1, \dots, J$, unseen by the tally.
+Let group $j$ follow the shared arrival model of Definition~\ref{def:arr:model} with its own scale $\Lambda_j$ and arrival curve $G_j$, independently of the other groups, and let each of its votes be a yes with probability $\theta_j$, independently.
+Then, given the scales and the yes rates, the yes votes and the no votes of the whole community arrive as two independent Poisson processes with mean measures $\Lambda_y G_y$ and $\Lambda_z G_z$, where
+\begin{align*}
+  \Lambda_y &= \sum_j \theta_j \Lambda_j, &
+  G_y &= \frac{1}{\Lambda_y}\sum_j \theta_j \Lambda_j\, G_j , \\
+  \Lambda_z &= \sum_j (1-\theta_j) \Lambda_j, &
+  G_z &= \frac{1}{\Lambda_z}\sum_j (1-\theta_j) \Lambda_j\, G_j .
+\end{align*}
+With $\Lambda = \sum_j \Lambda_j$, $w_j = \Lambda_j/\Lambda$ and $\theta = \sum_j w_j\theta_j$ the overall yes rate, the two clocks differ at time $t$ by
+\[
+  G_y(t) - G_z(t) \;=\; \frac{\sum_j w_j\,(\theta_j - \theta)\,G_j(t)}{\theta(1-\theta)} ,
+\]
+the covariance across groups of yes rate and clock, weighted by size and divided by $\theta(1-\theta)$.
+The two sides share a clock exactly when yes rate and clock are uncorrelated across groups at every time, in particular when the groups share a clock or share a yes rate.
+\end{proposition}
+
+\begin{proof}
+Within group $j$, marking each point of a Poisson process independently as yes with probability $\theta_j$ gives two independent Poisson processes, with mean measures $\theta_j \Lambda_j G_j$ and $(1-\theta_j)\Lambda_j G_j$.
+Sums of independent Poisson processes are Poisson processes, with the mean measures added, and the yes processes of all groups are independent of the no processes of all groups.
+For the difference, $\Lambda_y = \theta\Lambda$ and $\Lambda_z = (1-\theta)\Lambda$, so
+$G_y - G_z = \sum_j w_j G_j \bigl(\theta_j/\theta - (1-\theta_j)/(1-\theta)\bigr) = \sum_j w_j G_j (\theta_j - \theta)/(\theta(1-\theta))$.
+\end{proof}
+
+So a clock for each side is not an arbitrary layer on top of the single clock.
+On any one proposal it is what groups with their own clocks look like when only the side of each vote is recorded, and the single clock is the special case in which timing and opinion are uncorrelated across groups.
+The statement is exact when each group's votes arrive as a Poisson process and are cast independently; it does not need the number of groups to be fixed or the groups to be the same on every proposal.
+With a fixed membership it is the same large-membership approximation as (A1).
+
+The proposition is conditional on the sizes and yes rates of the groups, and these change with every proposal and are not known.
+Definition~\ref{def:arr:two} below therefore adds two simplifications: it takes the side curves as known from past votes, and it gives the two sides independent sizes.
+Neither holds exactly under the group picture.
+The side curves move with the mix of groups on the proposal at hand, the sizes of the two sides are related through the groups that feed both, and the times at which a side's votes arrived then say something about its late votes that its count alone does not.
+How much this matters in a community is an empirical question, and the mixture over the side curves of past votes (Remark~\ref{rem:arr:pairs}) is the allowance the rule makes for it.
+The model therefore earns its place in a community only if past votes show two things: that the sides differ in timing, and that the difference is stable enough to be learned.
+Section~\ref{sec:arr:data} finds both on Wikipedia, in the direction of the difference though not in its size, and it finds the first without the second on Polkadot, where the lateness of a side can only be bounded as in Section~\ref{sec:arr:tipping}.
+The data show the difference in timing and not its cause.
+
+\begin{definition}[Two arrival processes]
+\label{def:arr:two}
+Yes votes arrive as a Poisson process with mean measure $\Lambda_y G_y$ and no votes as an independent Poisson process with mean measure $\Lambda_z G_z$, where $G_y$ and $G_z$ are arrival curves on $[0, D]$ and the scales have independent priors $\Lambda_y, \Lambda_z \sim \mathrm{Gamma}(a_s, 0)$.
+Write $g_y = G_y(t)$ and $g_z = G_z(t)$.
+\end{definition}
+
+\begin{theorem}[Each vote weighted by its side's clock]
+\label{thm:arr:two}
+Under the two-process model:
+\begin{enumerate}[label=(\roman*)]
+  \item given the tally at time $t$, the late votes are independent with $S_y \sim \NegBin(Y + a_s, g_y)$ and $S_z \sim \NegBin(Z + a_s, g_z)$, and $C_D = \Prob\bigl((1-\tau)(Y + S_y) > \tau(Z + S_z)\bigr)$;
+  \item for every $n \ge 1$ and every tally with $Y + Z = n$, $|C_D - \Phi(s_2)| \le c_2/\sqrt{n}$, where
+  \begin{equation}
+    \label{eq:arr:score2}
+    s_2 \;=\; \frac{(1-\tau)\,Y/g_y \;-\; \tau\, Z/g_z}{\sqrt{(1-\tau)^2\, Y(1-g_y)/g_y^{2} \;+\; \tau^2\, Z(1-g_z)/g_z^{2}}}
+  \end{equation}
+  and the constant $c_2$ depends only on $\tau$, $g_y$, $g_z \in (0,1)$ and $a_s$;
+  \item when $G_y = G_z$ the model is the shared arrival model with $\Lambda \sim \mathrm{Gamma}(2a_s, 0)$ and $\theta \sim \Beta(a_s, a_s)$, and $s_2$ is the score $s$ of Theorem~\ref{thm:arr:clock}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) is Proposition~\ref{prop:arr:forecast} applied to each side.
+
+(ii) By (i), $S_y$ is a sum of $Y$ independent geometric variables with success probability $g_y$ and an independent remainder $R_y \sim \NegBin(a_s, g_y)$ (zero if $a_s = 0$), and likewise $S_z$.
+The deadline lead $M_D = M + (1-\tau)S_y - \tau S_z$ is therefore a constant plus $n + 2$ independent terms.
+Its variance is $V^{*} = V + a_s q$ and its mean $\mu^{*} = \mu + a_s d$, where $\mu$ and $V$ are the numerator and the squared denominator of $s_2$, $d = (1-\tau)(1-g_y)/g_y - \tau(1-g_z)/g_z$ and $q = (1-\tau)^2(1-g_y)/g_y^2 + \tau^2(1-g_z)/g_z^2$.
+Let $v = \min\bigl((1-\tau)^2(1-g_y)/g_y^2,\; \tau^2(1-g_z)/g_z^2\bigr)$, so that $V \ge n v$, let $\rho$ be the larger of the third absolute central moments of $(1-\tau)X_y$ and $\tau X_z$ for geometric $X_y, X_z$, and $\rho_R$ the sum of those of $(1-\tau)R_y$ and $\tau R_z$.
+The Berry--Esseen inequality, with the constant $C_0$ of the proof of Theorem~\ref{thm:arr:clock}, gives $|\Prob(M_D > 0) - \Phi(\mu^{*}/\sqrt{V^{*}})| \le C_0 (n\rho + \rho_R)/(n v)^{3/2} \le C_0(\rho + \rho_R)v^{-3/2}/\sqrt{n}$.
+The argument of Step~2 of that proof gives $|\Phi(\mu^{*}/\sqrt{V^{*}}) - \Phi(s_2)| \le a_s\bigl(|d|/\sqrt{2\pi v} + q/(2v\sqrt{2\pi e})\bigr)/\sqrt{n}$.
+The sum of the two bounds is $c_2/\sqrt{n}$.
+
+(iii) is the factorisation of independent gamma variables with a common rate into an independent sum and proportion.
+\end{proof}
+
+The score \eqref{eq:arr:score2} weights each vote by one over the share of its own side's curve that has elapsed: a vote from the side that tends to arrive late stands for more votes still to come.
+This is the inverse-probability weighting of survey sampling, with the arrival curve as the response propensity.
+Computed exactly for $n$ up to $1600$, the largest error of $\Phi(s_2)$ over all tallies is between $0.10/\sqrt{n}$ and $0.22/\sqrt{n}$ for the pairs of shares $(0.46, 0.34)$, $(0.6, 0.6)$ and $(0.8, 0.5)$ at $\tau = 0.5$ and $0.7$.
+
+\begin{remark}[Pairs of curves from past votes, and the choice of $a_s$]
+\label{rem:arr:pairs}
+As in Remark~\ref{rem:arr:mixture}, let the pair of curves of the vote in progress be a draw from the pairs $(G_{y,j}, G_{z,j})$ of past votes.
+The marginal likelihood of $Y$ yes votes by time $t$ is $\int_0^\infty \Lambda^{a_s - 1} e^{-\Lambda g_y}(\Lambda g_y)^{Y}/Y!\;\mathrm{d}\Lambda = g_y^{-a_s}\,\Gamma(Y + a_s)/Y!$, so the posterior weight of pair $j$ is proportional to $(g_{y,j}\, g_{z,j})^{-a_s}$ and
+\[
+  C_D \;=\; \sum_j w_j\, C_D(g_{y,j}, g_{z,j}), \qquad w_j \propto (g_{y,j}\, g_{z,j})^{-a_s}.
+\]
+The weights are equal only for $a_s = 0$.
+That choice is scale-invariant but forecasts that a side with no votes so far will receive none, which is the wrong answer for an opposition that has not yet arrived.
+We use $a_s = \tfrac12$, the Jeffreys prior for the rate of a Poisson count, throughout.
+\end{remark}
+
+\begin{proposition}[What the vote in progress cannot tell]
+\label{prop:arr:ident}
+The likelihood of the history up to time $t$ depends on $(\Lambda_z, G_z)$ only through the product $\Lambda_z G_z(t)$ and the shape of $G_z$ on $[0,t]$, and likewise for yes.
+For any $c > 0$ with $c\,G_z(t) \le 1$, a no side with scale $\Lambda_z / c$ whose curve equals $c\, G_z$ on $[0,t]$ produces the same law for everything observed by time $t$ and a deadline total that differs by the factor $1/c$.
+\end{proposition}
+
+\begin{proof}
+The likelihood of the no votes up to $t$ is $e^{-\Lambda_z G_z(t)} \prod_j \Lambda_z\, \mathrm{d}G_z(t_j)$, which is unchanged under $(\Lambda_z, G_z) \mapsto (\Lambda_z/c,\; c\,G_z)$ on $[0,t]$.
+\end{proof}
+
+A running tally cannot distinguish an opposition that is small from an opposition that is late.
+How late each side runs has to come from outside the vote: from the community's past votes, as in Section~\ref{sec:arr:data}, or from a stated bound.
+The bound has the same tipping-point reading as before.
+
+\begin{corollary}[Tipping ratio]
+\label{cor:arr:ratio}
+The expected deadline lead $\E[M_D]$ is positive if and only if
+\[
+   \frac{g_z}{g_y} \;>\; \frac{\tau Z'}{(1-\tau)\,Y'} , \qquad Y' = Y + a_s(1-g_y), \quad Z' = Z + a_s(1-g_z).
+\]
+For $a_s = 0$, and approximately whenever both sides have many votes, $Y' = Y$ and $Z' = Z$: a yes lead is overturned in expectation exactly when the no side has so far delivered a share of its eventual votes smaller than the fraction $\tau Z/((1-\tau)Y)$ of the share the yes side has delivered.
+For a simple majority that tipping ratio is $Z/Y$.
+\end{corollary}
+
+The two-process model also says what gap between early and late voters to expect.
+The expected yes share among late votes is
+\[
+   \frac{Y(1-g_y)/g_y}{Y(1-g_y)/g_y + Z(1-g_z)/g_z},
+\]
+which is below $\xbar$ whenever the no side runs late ($g_z < g_y$).
+In the language of the full-membership theory, two arrival processes are a model of the gap $\delta_D$, and the ratio $g_y/g_z$ is its estimate from data.
+
+\subsection{Bursts}
+\label{sec:arr:bursts}
+
+A baseline that assumes independent arrivals should be tested against a group that injects a concentrated stream of votes.
+The arrival curve gives three handles on such a stream.
+
+\begin{proposition}[A burst is a departure from the curve]
+\label{prop:arr:burst}
+Under (A1) and (A2), given that $n$ votes have arrived by time $t$, the number that arrived after time $u < t$ is $\Bin\bigl(n,\; 1 - G(u)/G(t)\bigr)$, whatever the scale $\Lambda$.
+\end{proposition}
+
+\begin{proof}
+Given $n$, the arrival times in $[0,t]$ are independent draws from $G$ restricted to $[0,t]$.
+\end{proof}
+
+So a burst can be tested for exactly, without knowing how large the vote is: the tail probability of the observed count in any window is a binomial tail.
+The test detects only streams that leave the curve.
+A group that votes early in step with everyone else is not a burst; it is a side that runs early, which is the subject of Section~\ref{sec:arr:two}.
+
+The second handle is the forecast.
+An injected bloc raises $n$, and by Proposition~\ref{prop:arr:forecast} every vote cast raises the forecast of votes to come by $(1-g)/g$.
+Whether that protects a rule depends on what the rule assumes about late voters.
+
+\begin{proposition}[What a bloc can do]
+\label{prop:arr:bloc}
+Suppose $B$ yes votes are added at time $t$ to a tally with $Y = Z$, under a simple majority and the single-curve forecast with $a = b = 0$.
+\begin{enumerate}[label=(\roman*)]
+  \item Under the random-arrival score of Theorem~\ref{thm:arr:clock} the bloc produces a quorum for acceptance at level $1-\alpha$ once $B \ge z_\alpha\sqrt{(n+B)(1-g)}$, which for large $n$ is $B \approx z_\alpha\sqrt{n(1-g)}$: a number of votes of the order of the square root of the tally.
+  \item Under the credibility of Corollary~\ref{cor:arr:any}, which assumes nothing about how late voters vote, the bloc produces no quorum if $g \le \tfrac12$, whatever its size, and for $g > \tfrac12$ a quorum at any level above one half needs $B > (n-1)(1-g)/(2g-1)$ votes, which is of the order of the tally itself.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is \eqref{eq:arr:score} with lead $B$ and $n + B$ votes.
+For (ii) with $g \le \tfrac12$, apply Corollary~\ref{cor:arr:any}(ii) to the tally after the bloc.
+For $g > \tfrac12$, write $r = n + B$ for the tally after the bloc, whose lead is $B$.
+A quorum at a level above one half needs $\Prob(K_D < B) > \tfrac12$ with $K_D \sim \NegBin(r, g)$, and $K_D < B$ exactly when the first $r + B - 1$ of a sequence of trials with success probability $g$ contain at least $r$ successes.
+So $r$ can be no larger than a median of the $\Bin(r + B - 1, g)$ distribution, which is at most $\lceil (r + B - 1)g \rceil < (r + B - 1)g + 1$ \citep{kaas1980}.
+Rearranging $r < (r + B - 1)g + 1$ with $r = n + B$ gives $B(2g - 1) > (n-1)(1-g)$.
+\end{proof}
+
+The third handle is the definition of failure.
+Under Corollary~\ref{cor:arr:any} an early call is wrong only if more votes arrive after it than the lead at the time of the call.
+A group that wants to reverse a called result must therefore bring more late votes than that lead, and Proposition~\ref{prop:arr:forecast} gives the probability that the ordinary flow of votes would do so by itself.
+The random-arrival rule has no such protection, which is the arrival counterpart of the finding in the full-membership theory that guarantees must be stated conditional on a bound on how different the missing voters are.
+
+\subsection{Evidence from two open voting records}
+\label{sec:arr:data}
+
+No voting record shows how the members who never voted would have voted, so data can test the deadline target of this section and not the full-membership target of the earlier ones.
+
+\paragraph{Data.}
+Wikipedia's Requests for Adminship \citep{west2014} is a public record of $198{,}275$ votes cast between 2003 and 2013, one per editor, with the running tally visible to all.
+A candidacy nominally runs seven days.
+We set the deadline $D$ to seven days after the first vote and keep the $1{,}794$ candidacies that ran the full term (at least $20$ support or oppose votes within seven days, and a last vote between six and ten days after the first); neutral votes are dropped.
+Arrival curves and every other quantity that a live rule would have to know in advance are learned on the $1{,}179$ candidacies from 2007 or earlier, and every test is run on the $615$ candidacies from 2008 onwards.
+The truth for a call is the side of the threshold on which the seven-day tally falls.
+
+Two limitations of the record should be kept in mind.
+First, $9{,}371$ of the vote records ($4.7\%$) carry no date, or one that cannot be read, and are dropped.
+In the candidacies we keep, about $3\%$ of the support and oppose records are lost this way: $4.6\%$ in the earlier years used for learning and $0.9\%$ in the later years used for testing.
+Second, the full-term filter looks at the whole record of a candidacy, which a live rule would not have.
+Candidacies that were withdrawn or closed early are not in the replay, so the error rates below are those of votes that ran their course.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}c cc cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{share of votes in, $g$}
+ & \multicolumn{2}{c}{error of forecast total}
+ & \multicolumn{2}{c}{coverage of $90\%$ interval}
+ & \multicolumn{2}{c}{share in, by side} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+day & $\le 2007$ & $\ge 2008$ & pace & past mean & one curve & mixture & support & oppose \\
+\midrule
+1 & 0.446 & 0.432 & 15.4\% & 20.4\% & 0.64 & 0.98 & 0.461 & 0.339 \\
+2 & 0.615 & 0.594 & \phantom{0}9.9\% & 15.0\% & 0.66 & 0.95 & 0.621 & 0.508 \\
+3 & 0.722 & 0.702 & \phantom{0}7.5\% & 10.9\% & 0.71 & 0.95 & 0.722 & 0.630 \\
+4 & 0.801 & 0.784 & \phantom{0}5.5\% & \phantom{0}8.2\% & 0.73 & 0.96 & 0.798 & 0.715 \\
+5 & 0.867 & 0.855 & \phantom{0}4.2\% & \phantom{0}5.4\% & 0.78 & 0.97 & 0.865 & 0.801 \\
+6 & 0.929 & 0.923 & \phantom{0}2.5\% & \phantom{0}2.9\% & 0.83 & 0.96 & 0.925 & 0.892 \\
+\bottomrule
+\end{tabular}
+\caption{Arrival of votes in Wikipedia adminship candidacies.
+Columns 2--3: the arrival curve learned on candidacies up to 2007 and the same curve measured on later ones.
+Columns 4--5: median absolute error of the forecast seven-day total on the later candidacies, relative to the total, for the pace-based forecast of Proposition~\ref{prop:arr:forecast} and for a forecast that adds the past mean total times $1-g$.
+Columns 6--7: share of later candidacies whose remaining votes fall inside the $90\%$ forecast interval, for a single average curve and for the mixture~\eqref{eq:arr:mixture}, computed on $60$ evenly spaced quantiles of the past candidacies' shares.
+Columns 8--9: share of each side's seven-day votes in by that day, in the $281$ candidacies up to 2007 with at least ten votes on each side.}
+\label{tab:arr:curve}
+\end{table}
+
+\paragraph{The arrival curve is stable; the size of a vote is not.}
+Table~\ref{tab:arr:curve} shows that $45\%$ of a candidacy's votes are in after one day and $80\%$ after four, and that the curve learned on the early years is within $2.1$ points of the curve of the later years at every day.
+Over the same period the mean seven-day total rose from $58.5$ to $94.0$ votes.
+This is the situation Proposition~\ref{prop:arr:forecast} is built for.
+Reading the size of each vote from its own pace gives a median error of $15.4\%$ after one day and $9.9\%$ after two, against $20.4\%$ and $15.0\%$ for a forecast built on the past mean total.
+
+\paragraph{One average curve is overconfident.}
+With a single curve, the nominal $90\%$ interval for the votes to come contains the truth in only $64\%$ of candidacies after one day and $83\%$ after six: candidacies differ in shape, not only in size.
+The mixture over past candidacies of Remark~\ref{rem:arr:mixture} covers $95\%$ to $98\%$.
+It errs on the cautious side, in part because the curve of a past vote with few votes is itself measured with noise.
+
+\paragraph{The two sides do not share a clock.}
+In the $740$ candidacies with at least five votes on each side, the median support vote arrives $1.16$ days after the first vote and the median oppose vote after $1.86$ days.
+The probability that a support vote precedes an oppose vote in the same candidacy averages $0.589$ (bootstrap $95\%$ interval $0.579$ to $0.599$) where a shared process gives $0.5$; support is the earlier side in $72\%$ of candidacies.
+A rank test rejects equal timing at the $5\%$ level in $31\%$ of candidacies taken one at a time, nine in ten of them with support first.
+The difference is present in every year from 2005 to 2012 (yearly means between $0.573$ and $0.634$) and is the same before and after the split ($0.585$ and $0.594$).
+By the end of the first day $46\%$ of the eventual support votes are in against $34\%$ of the oppose votes (Table~\ref{tab:arr:curve}), a ratio $g_z/g_y$ of $0.74$, so by Corollary~\ref{cor:arr:ratio} a first-day lead of fewer than about four support votes for every three oppose votes is expected to be reversed under a simple majority.
+The running tally is biased accordingly.
+After one day it overstates the final support share by $2.8$ points on average; the two-curve weighting of Theorem~\ref{thm:arr:two}, with curves learned on the early years, reduces that to $0.4$ points.
+The weighting does not reduce the error for an individual candidacy (mean absolute error $4.9$ points with one curve and $5.1$ with two), because candidacies differ in how late their opposition arrives: the gap $\delta_D$ between the support share so far and the support share of the votes still to come averages $4.8$ points after one day but exceeds $21$ points in one candidacy in ten.
+Figure~\ref{fig:arr:wikipedia}a shows the two curves.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/arrivals_wikipedia.png}
+\caption{Support arrives before opposition on Wikipedia; a rule with one clock overstates its confidence, and a rule with a clock per side does not.
+(a) Share of each side's seven-day votes cast by each day: mean over the $281$ candidacies from 2007 or earlier with at least ten votes on each side; bands are $95\%$ bootstrap intervals of the mean over candidacies.
+(b) Credibility that the current leader holds, stated after one day at threshold $\tau = 0.7$, against the share of leaders that held at day seven, for the $615$ candidacies from 2008 onwards grouped by stated credibility (below $0.5$, $0.5$ to $0.7$, $0.7$ to $0.9$, $0.9$ to $0.99$, above $0.99$); bars are $95\%$ Wilson intervals.
+Open circles: one shared arrival curve (Theorem~\ref{thm:arr:clock}), groups of $3$, $15$, $37$, $54$ and $506$ candidacies.
+Squares: one curve per side (Theorem~\ref{thm:arr:two} and Remark~\ref{rem:arr:pairs}), groups of $41$, $43$, $154$, $255$ and $122$.}
+\label{fig:arr:wikipedia}
+\end{figure}
+
+The same test on Polkadot referenda gives a different picture of the same failure.\footnote{A random sample of $300$ OpenGov referenda with timed vote calls from the public Subsquare interface, \texttt{polkadot-api.subsquare.io}; votes are counted by account, an account's time is its first vote and its side is its last.}
+Of $225$ referenda with at least five accounts on each side, $41\%$ reject equal timing at the $5\%$ level, but the direction is not constant: nay arrives first in $28\%$ of referenda and aye first in $13\%$, and the probability that an aye account precedes a nay account averages $0.448$ (interval $0.423$ to $0.473$).
+In both communities (A3) fails.
+In one the lateness of a side is a stable property that past votes reveal; in the other it varies from vote to vote and can only be bounded.
+The mixture over the pairs $(g_y, g_z)$ of past votes covers both cases.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}c ccccc@{}}
+\toprule
+day & one curve & two curves & gap bound & any late votes & one curve, past mean total \\
+\midrule
+1 & 24/560 & 2/377 & 4/383 & 0/0\phantom{00}   & 26/561 \\
+2 & 16/568 & 2/425 & 7/473 & 0/13\phantom{0}  & 20/569 \\
+3 & 13/578 & 4/481 & 5/488 & 0/34\phantom{0}  & 13/581 \\
+4 & 10/590 & 2/515 & 3/506 & 0/49\phantom{0}  & 10/591 \\
+5 & \phantom{0}6/592 & 2/547 & 2/526 & 0/433 & \phantom{0}6/593 \\
+6 & \phantom{0}4/600 & 2/572 & 2/560 & 0/529 & \phantom{0}5/603 \\
+\bottomrule
+\end{tabular}
+\caption{Wrong calls over calls made at $90\%$ on $615$ Wikipedia candidacies from 2008 onwards, threshold $\tau = 0.7$, by day of the call.
+A call is wrong when the seven-day tally falls on the other side of $\tau$.
+One curve: random arrival (Theorem~\ref{thm:arr:clock}).
+Two curves: Theorem~\ref{thm:arr:two}, averaged over the $281$ pairs of side curves of past candidacies with the weights of Remark~\ref{rem:arr:pairs} and $a_s = \tfrac12$.
+Gap bound: Theorem~\ref{thm:arr:tipping} with $\bar\delta$ the $95$th percentile of the gap in past candidacies ($0.28$ to $0.35$) and a call when $C_D^{\bar\delta} \ge 0.95$, so that the inequality of that theorem gives $90\%$.
+Any late votes: Corollary~\ref{cor:arr:any}, no assumption about how late voters vote.
+These four use the mixture forecast~\eqref{eq:arr:mixture} or its two-curve counterpart.
+Last column: random arrival with the votes to come forecast from the past alone, $K_D \sim \mathrm{Poisson}(\bar L (1-g))$ with $\bar L = 58.5$ the mean total of past candidacies and $g$ their average curve, the forecast of \citet{bhatt2026}.}
+\label{tab:arr:calls}
+\end{table}
+
+\paragraph{Early calls.}
+Table~\ref{tab:arr:calls} replays the later candidacies against a threshold of $\tau = 0.7$, near the support level at which adminship is conventionally granted, where $81\%$ of them pass.
+After one day the random-arrival rule calls $560$ of $615$ candidacies and is wrong on $24$ of them ($4.3\%$).
+Weighting each side by its own clock makes fewer calls, $377$, and is wrong on $2$ ($0.5\%$).
+The gap-bound rule makes $383$ calls and is wrong on $4$ ($1.0\%$).
+The rule that assumes nothing about how late voters vote makes no call on the first day and no wrong call on any day; at this threshold its calls begin in earnest on day five, when the share of the curve elapsed is well past the threshold, as the bound $k^{*} \le n(1-\tau)/\tau$ of Corollary~\ref{cor:arr:any} requires.
+Under a simple majority, which $95\%$ of these candidacies pass, the first three rules are wrong on $5$ of $584$, $1$ of $448$ and $0$ of $524$ first-day calls, and the rule without an assumption calls about $70\%$ of candidacies on day three with no error.
+The last column shows what the forecast of Proposition~\ref{prop:arr:forecast} does and does not buy.
+Under random arrival the number of votes to come enters the score only through $\sqrt{1-g}$, so replacing the pace-based forecast by one built on the past mean changes few calls ($26$ wrong of $561$ on the first day against $24$ of $560$).
+The forecast matters for the rules that do not assume late voters are typical, where the number of votes to come enters linearly through \eqref{eq:arr:kstar}.
+
+\paragraph{Are the stated credibilities right?}
+A call at a level is one use of a credibility; the other is to read it as a probability, and then it should hold as often as it says.
+Figure~\ref{fig:arr:wikipedia}b compares the two on the first day at $\tau = 0.7$.
+Under one shared curve the rule is overconfident: of the $506$ later candidacies whose leader it gives a credibility above $0.99$, the leader holds in $97.0\%$ (interval $95.2\%$ to $98.2\%$), and of the $54$ it puts between $0.9$ and $0.99$, in $83\%$ ($71\%$ to $91\%$).
+With one curve per side the rule is not overconfident in any group, and in the middle of the range it is cautious: the leader holds in $87\%$ of the $154$ candidacies stated between $0.7$ and $0.9$ (mean stated $0.82$; interval $81\%$ to $91\%$), in $99.2\%$ of the $255$ stated between $0.9$ and $0.99$ (mean stated $0.957$; interval $97.2\%$ to $99.8\%$) and in all $122$ stated above $0.99$.
+On days two and three the pattern is the same: the leaders that the shared-curve rule puts between $0.9$ and $0.99$ hold in $80\%$ and $79\%$ of cases, and those that the two-curve rule puts between $0.7$ and $0.9$ hold in $93\%$ and $96\%$.
+The two-curve rule pays for this with fewer certain calls on the first day, $122$ against $506$ above $0.99$.
+The shared-clock rule claims information that it does not have; the two-clock rule, as set up here, claims somewhat less than it has.
+
+\ifsubmission
+\subsection{Open questions}
+\label{sec:arr:status}
+\else
+\subsection{Status of this section}
+\label{sec:arr:status}
+
+\paragraph{Proved.}
+Propositions~\ref{prop:arr:forecast}, \ref{prop:arr:average}, \ref{prop:arr:groups}, \ref{prop:arr:ident} and~\ref{prop:arr:burst}; Theorems~\ref{thm:arr:clock}, \ref{thm:arr:tipping} and~\ref{thm:arr:two}, the two normal approximations with an error bound of order $1/\sqrt{n}$ that holds for every tally; Corollary~\ref{cor:arr:ratio}; the exact parts of Corollary~\ref{cor:arr:any}, including (ii); Proposition~\ref{prop:arr:bloc}(ii).
+Corollary~\ref{cor:arr:curve}, Corollary~\ref{cor:arr:any}(i) and Proposition~\ref{prop:arr:bloc}(i) are normal approximations and are stated as such.
+
+\paragraph{Checked.}
+An independent check of the first version of this section, with separately written code, found no result wrong and reproduced its Wikipedia tables from the raw data.
+It asked for the error bounds in Theorems~\ref{thm:arr:clock} and~\ref{thm:arr:two}, for a precise statement of what Corollary~\ref{cor:arr:any} assumes, for the weights of Remark~\ref{rem:arr:pairs} in the two-curve rule, for the level of the gap-bound rule, and for the limitations stated with the data.
+All are in this version.
+A second independent check, of this version, read the new proofs step by step and found no error, recomputed the largest errors of the two normal scores, and replayed the Wikipedia record with its own code.
+It reproduces Table~\ref{tab:arr:calls} exactly in $28$ of its $30$ cells; the other two differ in the number of calls by one and by two ($7/472$ for the gap bound on day two, $0/435$ for any late votes on day five), and a few reported percentages differ in the last digit.
+The exact credibilities computed in \texttt{code/arrivals.py} agree with direct simulation of the model, and in a simulation with the yes rate drawn uniformly and the scale drawn from a wide distribution unknown to the rule, the stated and realised frequencies agree to within sampling error at shares $g = 0.2$, $0.5$ and $0.8$ of the curve.
+
+\paragraph{Open.}
+\fi
+(i) A guarantee under continuous monitoring.
+Theorem~\ref{thm:prior} applies to a credibility that is a posterior probability given everything observed, under a proper prior.
+$C_D$ is one when the arrival curve is known and the prior on the scale is proper.
+It is not in the two cases used with the data: under the mixtures over past curves $C_D$ conditions on the tally and ignores what the arrival times say about the curve, and the priors $a = b = 0$ and $\mathrm{Gamma}(a_s, 0)$ on the scales are improper.
+So neither Theorem~\ref{thm:prior} nor Theorem~\ref{thm:every} covers the rules replayed in Section~\ref{sec:arr:data}; their error rates there are measured, not guaranteed.
+(ii) Score votes: Theorem~\ref{thm:arr:tipping} covers them, Theorems~\ref{thm:arr:clock} and~\ref{thm:arr:two} are stated for yes/no votes.
+(iii) Arrival times beyond the count. Under a known curve the count is sufficient (Proposition~\ref{prop:arr:forecast}); with curves that differ by vote, the pattern of arrivals so far says which past votes the current one resembles, and the mixture weights could use it.
+(iv) The forecast of the number of late votes under two processes: the rules of Section~\ref{sec:arr:tipping} use the single-count forecast.
+(v) Votes that follow earlier votes, and voters who choose when to vote once an early call is possible. The late arrival of opposition on Wikipedia is consistent with either.
+(vi) A replay on the Polkadot record, and a comparison there with the rule of \citet{bhatt2026}.
+
+\ifsubmission\else
+\paragraph{Reproducibility.}
+\begin{itemize}[nosep]
+\item \texttt{code/arrivals.py}: forecast, credibilities, scores, the error bound of Theorem~\ref{thm:arr:clock} and the burst test.
+\item \texttt{code/test\_arrivals.py}: its $36$ tests.
+\item \texttt{code/arrivals\_approximation\_check.py}: the largest errors of the two normal scores quoted after the theorems.
+\item \texttt{code/arrivals\_rfa.py}: every Wikipedia number in this section and both tables.
+\item \texttt{code/arrivals\_rfa\_figure.py}: Figure~\ref{fig:arr:wikipedia}.
+\item \texttt{code/arrivals\_polkadot.py}: download and timing test for Polkadot.
+\item \texttt{paper/tables/arrivals/}: the tables the scripts write.
+\end{itemize}
+\fi
+
+% References to add to the working paper's bibliography:
+% \bibitem[Kaas and Buhrman(1980)]{kaas1980}
+% R.~Kaas and J.~M. Buhrman.
+% \newblock Mean, median and mode in binomial distributions.
+% \newblock \emph{Statistica Neerlandica}, 34(1):13--18, 1980.
+%
+% \bibitem[West et~al.(2014)West, Paskov, Leskovec, and Potts]{west2014}
+% R.~West, H.~S. Paskov, J.~Leskovec, and C.~Potts.
+% \newblock Exploiting social network structure for person-to-person sentiment analysis.
+% \newblock \emph{Transactions of the Association for Computational Linguistics}, 2:297--310, 2014.
+% \newblock Data: \url{https://snap.stanford.edu/data/wiki-RfA.html}.

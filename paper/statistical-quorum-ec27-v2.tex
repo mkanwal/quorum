@@ -1,0 +1,1389 @@
+% Submission version for EC 2027 (anonymous, body of at most 18 pages).
+% The EC'27 style files are not yet released; this layout is a stand-in with the text
+% block of a single-column 10pt ACM format, so that the page count is conservative.
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[paperwidth=8.5in,paperheight=11in,textwidth=5.5in,textheight=8.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\xbar}{\bar{x}}
+\newcommand{\xU}{\bar{x}_{U}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\DeclareMathOperator{\BetaBin}{BetaBin}
+\DeclareMathOperator{\NegBin}{NegBin}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+% Sections shared with the long working paper leave out their status notes when this is set.
+\newif\ifsubmission
+\submissiontrue
+
+% Let a tall figure with its caption sit at the top of a page.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+% Tells shared files that this is the narrative version (extra references, short proof idea).
+\newcommand{\narrativeversion}{}
+
+\title{Statistical Quorum:\\ Deciding from a Partial Vote Whether the Whole Community Would Agree}
+\author{Submission number: to be assigned}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+A community has a fixed amount of attention to give to its decisions, and every vote
+spends some of it. When has a community heard enough on a question to stop? Fixed quorums
+and deadlines answer without looking at the vote: a quorum of $35$ treats $35$ votes to
+$0$ like $18$ to $17$. We treat the votes cast as evidence about the members who have not
+voted, and call a vote settled when the probability that the full membership would reach
+the same decision is high enough: a \emph{statistical quorum}. An accounting identity
+shows that every quorum rule is a belief about how the silent members differ from the
+voters, and it places fixed quorums, absolute majorities and deployed rules on one map.
+Our rule is the simplest such belief: start from a uniform prior, count every vote as one
+observation, and predict the silent members from the votes cast. One added number, the
+\emph{allowance}, says how much more eager one side may be to vote early.
+We judge rules by four quantities: attention, reliability, decisiveness and fairness of
+attention. For one proposal, attention trades against reliability along a frontier. For
+any belief, the best rules call the likelier side and stop when the chance of being wrong
+is no longer worth the price of another vote. A fixed quorum lies inside the frontier, the
+price put on a vote moves a community along it, and better information about the silent
+members can only move it outward. A rule also has to be where it says it is. On $1{,}891$
+Wikipedia adminship votes and $282$ Polkadot referenda early voters are not typical of
+those who vote later, and the rule without an allowance is overconfident: on Wikipedia it
+makes $236$ wrong calls where its stated confidence implies $141$. Of four
+allowances, only $8$ is not clearly overconfident on either record.
+\end{abstract}
+\newpage
+\setcounter{page}{1}
+
+\section{Introduction}\label{sec:intro}
+
+Democracy promises that a group is governed with the consent of its members. The oldest
+practical obstacle is that not every member can take part in every decision, so every
+democracy relies on shortcuts. Representation is one. Members vote every few years, on a
+whole bundle of questions at once, and someone decides for them in between; little of
+what a member thinks about any one question gets through. Voting directly on every
+question is the opposite shortcut, and it asks for more time than people have.
+
+Both respond to a fact that is rarely said aloud: \emph{a community has a fixed amount of
+attention to give to its decisions}. Every vote asked for on one question is attention
+not given to another. Once attention is seen as a budget, the design question changes. It
+is no longer how to get everyone to vote on everything. It is how to spend limited
+attention well, and so, for each decision, \emph{when the community has heard enough to
+stop}.
+
+The usual answers do not look at the vote. A quorum, as in Robert's Rules \citep{roberts}
+or a referendum law, names a turnout in advance. A deadline names a date. Neither asks how
+the vote is going. Figure~\ref{fig:idea} shows what that misses. A community of $100$ has
+a quorum of $35$, and on two proposals exactly $35$ members have voted. One stands at
+$35$ to $0$ and the other at $18$ to $17$. The quorum treats them alike: both are
+decided. Yet the first is overturned only if fewer than a quarter of the $65$ silent
+members are in favour, when every member heard so far was. The second is overturned
+unless a majority of the silent members are in favour, which is a coin toss.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_1_idea.png}
+\caption{\textbf{A partial vote is evidence about the members who have not voted.} Two
+proposals in a community of $100$ with the same turnout (dark: in favour; open: against;
+grey: not yet voted). A quorum of $35$ treats the two tallies alike. The bars show what
+the $65$ silent members would have to do to overturn each result: the unanimous tally
+flips only if at most $23\%$ of them are in favour ($15$ of $65$), the split one if at
+most $49\%$ are ($32$ of $65$). Under the rule of Section~\ref{sec:whole}, which counts
+every vote as one observation, the first result holds for the whole community with
+probability above $99.9\%$ and the second with probability $55\%$.}
+\label{fig:idea}
+\end{figure}
+
+\paragraph{The idea.} The votes cast are evidence about the members who have not voted.
+So at any moment a community can ask: how confident are we that the whole membership
+would reach the same result? When the confidence is high, it stops and saves the
+remaining attention for another question. When it is low, it keeps listening. We call
+that confidence the \emph{credibility} of the vote, and a vote whose credibility has
+reached a stated level a \emph{statistical quorum}.
+
+\paragraph{The catch.} The silent members may not think like the voters. There are two
+extreme ways to handle that. One assumes that the silent are just like the voters, which
+decides quickly and can easily be wrong. The other assumes nothing, so that the silent
+might all disagree, which is safe and almost never decides. Everything in between is a
+statement about how different the silent members might be. The full result equals the
+voters' result minus the share of silent members times the gap between voters and silent
+members (Lemma~\ref{lem:identity}). The tally gives the first term and the turnout gives
+the share. Nothing in the vote gives the gap. So every quorum rule, whether it says so or
+not, is a belief about the silent members, and the honest form of a rule states its
+belief. We ask how different the silent members would have to be to overturn the result,
+and whether that is plausible.
+
+\paragraph{What the paper does.} The argument has six steps, and its figures can be read
+as a summary of the paper.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{What a decision process is judged by} (Section~\ref{sec:quantities}). Four
+  quantities: the attention a decision spends, its reliability, how many questions get
+  decided, and how fairly attention is shared between them.
+\item \emph{A partial vote is evidence about the silent} (Section~\ref{sec:two},
+  Figure~\ref{fig:idea}). A tally can be read as the probability that the result holds
+  for the whole community, or as how different the silent members would have to be to
+  overturn it. The two readings give the same rule.
+\item \emph{Every quorum rule is a belief} (Section~\ref{sec:curves},
+  Figure~\ref{fig:map}). Drawn as the share in favour needed at each turnout, every rule
+  is a curve. An absolute majority assumes nothing about the silent members, a random
+  sample assumes they are like the voters, and a fixed quorum is a vertical line.
+  Our rule starts from the simplest belief, in which every vote counts as one observation,
+  and adds one number for how much more eager one side may be to vote early.
+\item \emph{Calling a vote while it runs} (Section~\ref{sec:live},
+  Figure~\ref{fig:live}). A rule that is checked after every vote has many chances to be
+  wrong. No rule
+  short of an absolute majority is safe when one side votes early without a bound on how
+  early. Under random order our rule without an allowance is wrong in $7.1\%$ of votes, as
+  it states, and in up to $45\%$ of votes in a close community; with an allowance of $8$ it
+  is wrong in at most $2.9\%$, for about four and a half times the votes.
+\item \emph{Early voters are not typical} (Section~\ref{sec:evidence},
+  Figure~\ref{fig:evidence}). On $1{,}891$ Wikipedia adminship votes supporters are twice
+  as eager as opponents among the first five votes; on $282$ Polkadot referenda opponents
+  are the eager side. A rule that ignores this is overconfident: without an allowance our
+  rule makes $236$ wrong calls on Wikipedia where it states $141$. No single allowance is
+  calibrated on both records, and $8$ is the only one of four that is not clearly
+  overconfident on either. The same framework answers a second question, what the result
+  will be at the deadline among those who turn up (Appendix~\ref{sec:deadline}).
+\item \emph{Many questions, and the frontier} (Sections~\ref{sec:attention}
+  and~\ref{sec:frontier}, Figures~\ref{fig:attention} and~\ref{fig:frontier}). With many proposals open, closing
+  settled votes early passes the votes saved to the proposals still in doubt. Steering
+  attention toward the closest question makes a community wait longer; steering toward
+  the question nearest to settled shortens the wait. For one proposal, attention trades
+  against reliability along a
+  frontier. A fixed quorum lies inside it, the price put on a vote moves a community along
+  it, and better information about the silent members can only move it outward.
+\end{enumerate}
+
+\paragraph{What is new.} The closest work is \citet{bhatt2026}, who derive quorum rules
+from Bayesian inference about non-voters when the order of voting carries no information
+about the vote. Neither the criterion nor our rule without an allowance is new: judging a
+quorum by the probability that a partial body decides as the full body would goes back to
+\citet{rodgers1985} and \citet{felsenthal1991}, and the rule is the stopping rule of a
+Bayesian election audit \citep{rivest2012,vora2019} and the baseline belief of Bhatt et
+al. What we add starts where random order ends: voters may not be typical of the
+community. An accounting identity puts every quorum rule on one map. The allowance places
+a known parameter, the ratio of the two sides' propensities to vote
+\citep{wallenius1963,rodgers1985,magder2003}, inside a sequential rule for votes. Every rule's wrong
+calls are set against the confidence it stated, in exact computations and on two public
+records, where the rule without an allowance is overconfident. The attention results and
+the frontier say what a quorum costs and which rules are best under a belief. Proofs are
+in the appendix.
+
+\section{What a decision process is judged by}\label{sec:quantities}
+
+A \emph{rule} watches the votes on a proposal come in and may call the result, accept or
+reject, at any point, even before the first vote. If it has not called when the last member votes, the full count
+decides. We judge a rule by four quantities. Two concern a single proposal.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{Attention} is the number of votes cast before the call. It is what the
+  community spends.
+\item \emph{Reliability} is whether the call matches what the full membership would have
+  decided. A call that does not is a \emph{wrong call}. Reliability is legitimacy in a
+  form that can be measured: not that everyone voted, but that it is unlikely that
+  everyone would have decided otherwise.
+\end{itemize}
+Two more appear when several proposals share a budget of votes.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{Decisiveness} is the number of proposals called before the budget runs out. A
+  process that makes no mistakes because it decides nothing is of little use.
+\item \emph{Fairness of attention} is the least number of votes that any proposal still
+  open has received: the hearing that the community guarantees to a question it does not
+  settle.
+\end{itemize}
+The four pull against one another. For one proposal, more reliability costs more
+attention. On a fixed budget, more reliability leaves more proposals undecided. Across
+many proposals, deciding as many as possible means spending attention on the nearly
+settled ones, and the divided questions wait. Rules are compared on average, under a
+stated belief about the community and the order of voting. A rule \emph{dominates} another
+if it is at least as good on every quantity and better on one, and the \emph{frontier} is
+the set of rules that nothing dominates. (When no proposal stays open, fairness has
+nothing to measure and the comparison is on the other three.) Sections~\ref{sec:two} to~\ref{sec:evidence} are about
+attention and reliability for one proposal, Section~\ref{sec:attention} adds decisiveness
+and fairness, and Section~\ref{sec:frontier} describes the frontier.
+
+\paragraph{Reliability is judged against what a rule states.} A rule run at the $90\%$
+level calls a result only when its credibility is at least $0.9$. Each call therefore
+states its own chance of being wrong, which is at most one in ten, and a rule's wrong
+calls should be judged against what its calls stated and not against zero. As many wrong
+calls as stated is the rule keeping its word: it is \emph{calibrated}. Many more is
+overconfidence. Far fewer is caution, and caution is paid for in attention. A rule that
+states no credibility, such as a fixed quorum, cannot be judged this way; we compare it
+with others by its wrong calls at an equal number of votes.
+
+\section{A partial vote is evidence about the silent members}\label{sec:two}
+
+There are $N$ members. Member $i$ holds a vote $x_i\in[0,1]$, where $0$ is no and $1$ is
+yes; a score vote lies in between. We assume that $x_i$ does not depend on when, or
+whether, member $i$ votes. The \emph{full result} is the average
+$\mu=\frac1N\sum_{i}x_i$, and the proposal \emph{passes in full} if $\mu>\tau$, where
+$\tau$ is the majority required ($\tau=\tfrac12$ for a simple majority).
+
+At some moment $n$ members have voted and $K=N-n$ are silent; we call them silent
+members or non-voters. Write $f=n/N$ for the
+turnout, $\xbar$ for the voters' average (for yes/no votes, the share in favour, with $Y$
+votes in favour and $Z=n-Y$ against), and $\xU$ for the average the silent members would
+give. The \emph{gap} between voters and silent members is $\delta=\xbar-\xU$.
+
+\begin{lemma}[Accounting identity]\label{lem:identity}
+$\mu=\xbar-(1-f)\,\delta$.
+\end{lemma}
+\begin{proof}
+$\mu=f\xbar+(1-f)\xU=\xbar-(1-f)(\xbar-\xU)$.
+\end{proof}
+
+The identity assumes nothing. It says that a partial tally is wrong about the full result
+by exactly the share of silent members times the gap. Turnout matters because it shrinks
+the first factor. The tally matters because it says how large a gap the result can
+survive.
+
+\paragraph{First reading: what would it take to overturn the result?} Suppose yes leads,
+$\xbar>\tau$; a no lead is symmetric. Solving the identity for the gap at which the full
+result falls to $\tau$ gives the \emph{tipping gap}\label{def:tipping} and the
+corresponding \emph{tipping point} for the silent members' average:
+\[
+  \delta^{*}=\frac{\xbar-\tau}{1-f},\qquad
+  \xU^{*}=\xbar-\delta^{*}=\frac{\tau N-Y}{K}.
+\]
+
+\begin{proposition}[What it takes to overturn the result]\label{prop:tipping}
+The proposal passes in full if and only if $\delta<\delta^{*}$, equivalently
+$\xU>\xU^{*}$. If $Y>\tau N$ it passes whatever the silent members do. Otherwise there are
+votes of the silent members under which it does not.
+\end{proposition}
+
+In Figure~\ref{fig:idea} the tipping points are $15/65$ and $32/65$. The tipping point is
+a statement about the tally alone. It needs no model and can be reported next to any
+result, in the way a tipping-point analysis reports how different the missing outcomes of
+a clinical trial would have to be to overturn its conclusion \citep{liublinska2014}. The
+United Kingdom's 2016 referendum would have gone the other way only if the $28\%$ of the
+electorate who did not vote had been $45.1\%$ for Leave or less, against $51.9\%$ among
+voters (Table~\ref{tab:tipping} in the appendix has more examples).
+
+\paragraph{Second reading: how likely is it that the result holds?} To turn a tipping
+point into a decision, one has to say how large a gap is believed possible.
+
+\begin{definition}[Statistical quorum]\label{def:credibility}
+A \emph{belief} assigns to each tally a probability distribution for the silent members'
+average $\xU$. The \emph{credibility} of the tally is the probability, under the belief,
+that the proposal passes in full:
+\[
+  C=\Prob(\mu>\tau\mid\text{tally})=\Prob(\delta<\delta^{*}\mid\text{tally}).
+\]
+The vote has a \emph{statistical quorum} at level $1-\alpha$ for acceptance if
+$C\ge1-\alpha$, and for rejection if $C\le\alpha$.
+\end{definition}
+
+\paragraph{The two readings are one rule.} The second equality in the definition is the
+identity again. A vote has quorum when its tipping gap lies beyond the
+$(1-\alpha)$ quantile of the gap that is believed possible, and lacks it when the tipping
+gap falls short of that quantile (Proposition~\ref{prop:duality}). So one can ask how likely acceptance by the whole
+community is, or ask how different the silent members would have to be and whether that
+is plausible, and the answer is the same. We use the probability as the headline number
+and the tipping point as its explanation.
+
+\paragraph{A unit for the gap.} It helps to measure the gap on a scale that does not
+depend on turnout. Let $\rho$ be the correlation, across all members, between having voted
+and the vote held, and $\sigma$ the standard deviation of the votes. \citet{meng2018}
+shows that $\delta=\rho\,\sigma/\sqrt{f(1-f)}$ (Lemma~\ref{lem:meng}). A random sample has
+$\rho$ of order $1/\sqrt N$. Self-selected samples do not: in a 2016 US election survey
+Meng estimates $\rho\approx-0.005$, which is enough to give $2.3$ million responses the
+accuracy of a random sample of about $400$.
+
+\paragraph{Two questions, one framework.} The community that the result is asked about
+can be chosen in two ways. The first is the full membership: what would everyone decide?
+This is the question of legitimacy, and the focus of this paper. The second is the
+members who will have voted by a deadline: what will the result be when the vote closes?
+This is the question of when it is safe to close early, and it suits communities with no
+member list. The identity, the tipping point and the credibility are the same for both,
+with the silent members read as the voters still to come; only the belief changes, since
+the number of late voters is itself unknown and the clock is evidence about it
+(Appendix~\ref{sec:deadline}).
+
+Everything in this section holds for score votes and for votes weighted by stake
+(Remark~\ref{rem:weights}).
+
+\section{Every quorum rule is a belief about the silent members}\label{sec:curves}
+
+Fix a level, say $90\%$. At each turnout a rule needs some share of the votes cast to be
+in favour before it calls the result. Plotting the share needed against turnout gives a
+curve, and a different belief about the silent members gives a different curve.
+Figure~\ref{fig:map} draws five. A rule that was not designed from a belief can be read
+backwards as the belief whose curve it is.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_2_map.png}
+\caption{\textbf{Every quorum rule is a curve, and every curve is an assumption about the
+silent members.} The share of the votes cast that must be in favour before a rule calls
+the result, at each turnout (community of $100$, simple majority, $90\%$ level; curves are
+smoothed over the odd--even steps of whole votes). Assuming nothing requires an absolute
+majority of all members. The clean rule of Section~\ref{sec:whole} treats voters as
+typical and needs little more than a visible lead. A fixed quorum is a vertical line. An
+allowance for one side being more eager to vote early lifts the curve: with an allowance
+of $8$ the tallies in the shaded region are accepted, the first of them five votes to
+none. The two tallies of Figure~\ref{fig:idea} sit at the same turnout on opposite sides
+of that curve; the 2016 UK referendum (diamond) lies below it. The curves are drawn for
+$100$ members. For an electorate of $46$ million the clean rule's curve lies on the $50\%$
+line, so it calls the referendum; with an allowance of $8$ the rule gives it a
+credibility of $0.54$ and does not. The arrow is a tally of $19$ to $5$ that six further
+votes against carry across the fixed quorum, so that it passes; the same six votes lower
+the credibility from above $0.99$ to $0.95$ under the clean rule, and from $0.80$ to
+$0.62$ with an allowance of $8$.}
+\label{fig:map}
+\end{figure}
+
+\paragraph{Assume nothing.} If every silent member may be against, the result is safe only
+when the votes in favour already exceed the required share of all members, $Y>\tau N$.
+This absolute-majority rule is where three literatures meet: it is the worst-case bound
+when nothing is assumed about those who did not respond \citep{manski1989}, the condition
+for yes to be a necessary winner under every completion of the missing votes
+\citep{xia2011}, and an approval quorum of the kind recommended by \citet{maniquet2015}.
+It is never wrong and needs more than half the community.
+
+\paragraph{Assume voters are typical.} If votes arrive in random order and every number of
+members in favour is equally likely beforehand, exact Bayesian inference gives a rule
+whose evidence grows with the number of votes (Proposition~\ref{prop:random}); it is the
+clean rule of Section~\ref{sec:whole}. In a large community any visible lead is
+conclusive for it: the lead in the UK referendum is more than $400$ standard errors. The
+rule is only as good as the assumption that the silent members resemble the voters.
+
+\paragraph{A fixed quorum.} A quorum of $30\%$ declares every result valid from $30\%$
+turnout on and none before. Read as a belief, it holds that above the quorum the silent
+members are no less favourable than the voters, since any lead suffices, and that below it
+nothing can be concluded from any tally, not even a unanimous one. No consistent bound on
+the gap gives both halves.
+
+\paragraph{Bounds in between.} If the correlation between voting and opinion is at most
+$r$, the result is safe as soon as the lead $\xbar-\tau$ exceeds
+$r\sqrt{\tau(1-\tau)}\sqrt{(1-f)/f}$. For yes/no votes no smaller lead is safe, up to the
+rounding of whole votes and as long as the bound asks for less than unanimity or an
+absolute majority (Theorem~\ref{thm:curves}, which also covers an early bloc of
+supporters). Deployed rules
+fit the same reading. Polkadot's adaptive quorum biasing, which passes a referendum when
+$\text{aye}\times\sqrt f>\text{nay}$ \citep{burdges2020}, is the assumption that the
+silent members' support is below the voters' by less than $1/\bigl(2(1+\sqrt f)^2\bigr)$:
+at most $22$ points at $25\%$ turnout (Example~\ref{ex:aqb}).
+
+\subsection{The rule: every vote counts in full}\label{sec:whole}
+
+For everyday use a community needs one rule that it can state in a sentence. For yes/no
+votes a belief is a distribution for the number $S$ of votes in favour among the $K$
+silent members, and the proposal passes in full when $Y+S>\tau N$.
+
+\begin{definition}[The clean rule]\label{def:clean}
+Let $\theta$ be the rate of support among the silent members, and start from knowing
+nothing about it: $\theta\sim\Beta(1,1)$, the uniform distribution. Each vote in favour
+adds $1$ to the first number and each vote against adds $1$ to the second, so after $Y$
+votes in favour and $Z$ against, $\theta\sim\Beta(1+Y,\,1+Z)$. Given $\theta$, the silent
+members vote independently, $S\sim\Bin(K,\theta)$. The credibility is
+$C(Y,Z)=\Prob(Y+S>\tau N)$, and the vote has a statistical quorum at level $1-\alpha$ when
+$C\ge1-\alpha$ (accept) or $C\le\alpha$ (reject).
+\end{definition}
+
+Six votes in favour and none against give $\Beta(7,1)$, which expects $7/8$ of the silent
+members to be in favour. In Figure~\ref{fig:idea} the tally of $35$ to $0$ gives
+$\Beta(36,1)$ and a credibility above $99.9\%$, and $18$ to $17$ gives $\Beta(19,18)$ and
+a credibility of $55\%$. Every vote counts as one whole observation, and nothing is tuned.
+The rule is exact Bayesian inference when every number of members in favour is equally
+likely beforehand and votes arrive in random order (Proposition~\ref{prop:random}). It is
+the stopping rule of a Bayesian election audit with a uniform prior
+\citep{rivest2012,vora2019} and the baseline belief of
+\citet{bhatt2026}; the appendix calls it the random-sample rule.
+It treats the voters as typical of the community, and it is only as good as that
+assumption.
+
+\paragraph{One added idea: early voters may not be typical.} Members who care more vote
+sooner, and one side may care more than the other. Section~\ref{sec:evidence} shows this
+on two public records. We add one number for it.
+
+\begin{definition}[The allowance]\label{def:allowance}
+Fix $k\ge1$. Every number $M$ of members in favour is equally likely beforehand. At every
+moment, each member in favour who has not yet voted is $w$ times as likely to cast the
+next vote as each member against who has not yet voted. The \emph{eagerness} $w$ is not
+known: $\log w$ is uniformly distributed between $-\log k$ and $\log k$, so either side
+may be the eager one, by a factor of up to $k$. The credibility $C_k(Y,Z)$ is the
+probability that $M>\tau N$ given the tally. We call $k$ the \emph{allowance}. With $k=1$
+this is the clean rule.
+\end{definition}
+
+Every vote still counts as one. The caution comes from one place: the rule does not know
+which side came early, and it averages over both possibilities. A lopsided early tally
+may mean that the community agrees, or that one side was quicker, and the allowance says
+how much room the second explanation gets. The credibility has no closed form. It is
+computed exactly, one vote at a time (Appendix~\ref{app:code}), and a community needs only
+the resulting table of the tallies at which a vote is called.
+
+\begin{table}[t]
+\centering\small
+\caption{The rule at four allowances, in a community of $100$ at simple majority.
+\emph{Unanimous votes}: how many first votes in favour, with none against, settle a
+proposal at each level; in brackets the number in a community of $100{,}000$ where it
+differs. \emph{Votes, stated, made}: at the $90\%$ level, the average number of votes
+before the call, the wrong calls that the rule's credibilities state at its calls, and the
+wrong calls it makes, over the $101$ possible communities taken as equally likely; with
+votes in random order, and in the world that the allowance assumes.}
+\label{tab:allow}
+\begin{tabular}{@{}l@{\qquad}rr@{\qquad}rrr@{\qquad}rrr@{}}
+\hline
+ & \multicolumn{2}{c}{unanimous votes\qquad} & \multicolumn{3}{c}{random order\qquad} & \multicolumn{3}{c}{world assumed}\\
+allowance $k$ & $90\%$ & $99\%$ & votes & stated & made & votes & stated & made\\
+\hline
+$1$ (clean rule) & $3$ & $6$       & $9.5$  & $7.1\%$ & $7.1\%$ & $9.5$  & $7.1\%$ & $7.1\%$\\
+$2$              & $3$ & $7$       & $14.9$ & $7.6\%$ & $4.7\%$ & $14.4$ & $7.6\%$ & $6.9\%$\\
+$4$              & $4$ & $10$ ($11$) & $27.7$ & $7.9\%$ & $2.2\%$ & $24.7$ & $8.1\%$ & $6.5\%$\\
+$8$              & $5$ & $16$ ($19$) & $42.5$ & $6.8\%$ & $0.5\%$ & $35.5$ & $7.4\%$ & $5.3\%$\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{The second reading: the tipping eagerness.} In a large community the allowance
+has a simple form. Write $a$ and $b$ for the votes in favour and against as shares of the
+whole membership. At a simple majority, the proposal passes in full whatever the
+eagerness, up to $k$ either way, exactly when
+\begin{equation}\label{eq:large}
+  a\;>\;\tfrac12\bigl(1-(1-2b)^{k}\bigr)
+\end{equation}
+(Proposition~\ref{prop:large}). For $k=1$ this is $a>b$, a visible lead. As $k$ grows it
+approaches $a>\tfrac12$, the absolute majority. Solving for $k$ gives the \emph{tipping
+eagerness} $k^{*}=\log(1-2a)/\log(1-2b)$: the result is overturned only if the winning
+side was more than $k^{*}$ times as eager to vote as the losing side. This is the tipping
+point of Section~\ref{sec:two} in the unit of the rule. Unlike a standard error, it does
+not shrink as the community grows. The lead in the 2016 UK referendum is more than $400$
+standard errors, so the clean rule calls it with certainty. Its tipping eagerness is
+$1.17$: the result would not hold for the whole electorate if Leave supporters were more
+than $1.17$ times as eager to vote as Remain supporters. With an allowance of $8$ the
+rule gives the result a credibility of $0.54$, in any large electorate.
+
+\paragraph{What the rule does not protect against.} Three things should be said plainly.
+First, \emph{a few unanimous early votes settle a proposal, at any community size}
+(Table~\ref{tab:allow}): three at the $90\%$ level under the clean rule and five with an
+allowance of $8$, in a community of a hundred or of a hundred thousand. The rule has no
+participation floor. Under its belief a run of agreeing votes is strong evidence about
+the community, and so a small group that votes first and together can carry a proposal. A
+community that fears this needs a minimum number of votes, which is a fixed quorum again,
+and the rule does not supply one (Appendix~\ref{app:discount} has a rule that does).
+Second, \emph{the
+stated confidence is an average}: over communities, taken as equally likely, and over
+eagerness up to $k$ either way. In a community near an even split, or when one side is as
+eager as the allowance at most allows, the rule is wrong more often than it states
+(Section~\ref{sec:live}). Third, \emph{the allowance is a choice and not an estimate}. Our
+examples use $k=8$. We picked it after seeing the records of Section~\ref{sec:evidence},
+where it is the only one of $1$, $2$, $4$ and $8$ that is not clearly overconfident on
+either, so Tables~\ref{tab:allow} and~\ref{tab:real} report all four values.
+
+\subsection{No reward for staying home}\label{sec:stayhome}
+
+Participation quorums give opponents of a proposal a reason to abstain, since an
+abstention can deny the quorum where a vote against would supply it
+\citep{cortereal2004,herrera2010,aguiar2010}; this is a form of the no-show paradox
+\citep{fishburn1983,moulin1988}. The arrow in Figure~\ref{fig:map} is an instance. With a
+$30\%$ quorum in a community of $100$, a tally of $19$ to $5$ is not valid. Six more votes
+against make it $19$ to $11$, valid and passed.
+
+\begin{proposition}[The clean rule does not reward staying home]\label{prop:cleanmonotone}
+Under the clean rule, for every tally with $Y+Z<N$,
+\[
+  C(Y,Z+1)\;\le\;C(Y,Z)\;\le\;C(Y+1,Z).
+\]
+A vote against never raises the credibility of acceptance, and a vote in favour never
+lowers it.
+\end{proposition}
+
+The reason is short. A vote against lowers the believed support among the silent members
+and leaves one fewer of them, while the count in favour is unchanged.
+Appendix~\ref{app:participation} proves this for every rule that gives each vote the same
+fixed weight (Proposition~\ref{prop:rulemonotone}; one whole vote is the case $c=N$), and
+shows the same for the absolute majority and for every rule whose boundary is concave in
+the number of votes cast, which includes Polkadot's. With an allowance above $1$ we have no proof. We computed $C_k$ at
+every tally of a community of $100$ for $k=2$, $4$ and $8$ and found no tally at which a
+vote against raises it or a vote in favour lowers it.
+
+\section{Calling a vote while it is running}\label{sec:live}
+
+A quorum rule is used sequentially. The tally is checked after every vote, and the vote is
+closed the first time the rule is met. A threshold that is right $90\%$ of the time when
+applied once can be wrong far more often when it is given many chances.
+Figure~\ref{fig:live} shows, for four rules and every possible community of $100$, how
+often the rule calls the wrong side and how many votes it waits for.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_3_live.png}
+\caption{\textbf{Calling a vote early buys speed with an assumption, and the assumption
+can fail.} Wrong calls (top) and average number of votes before the call (bottom) when a
+rule is checked after every vote, for every split of a community of $100$ (simple
+majority, $90\%$ level, exact values). \textbf{(a)} Votes arrive in random order. The
+clean rule calls within $26$ votes on average and is wrong up to $45\%$ of the time. The
+audit rule (Theorem~\ref{thm:every}) is wrong at most $3.8\%$ of the time in every
+community, and the rule with an allowance of $8$ at most $2.9\%$. The price is votes:
+$2.8$ to $3.7$ times the clean rule's for the audit rule and $3.6$ to $6.2$ times with an
+allowance of $8$, across the splits shown. \textbf{(b)} Each supporter is twice as likely
+as each opponent to cast the next vote. With $40$ of $100$ in favour, the clean rule, the
+audit rule and the rule with an allowance of $8$ wrongly call acceptance $58\%$, $8.4\%$
+and $5.7\%$ of the time; with $49$ in favour, $91\%$, $64\%$ and $13\%$.}
+\label{fig:live}
+\end{figure}
+
+\paragraph{A guarantee on average.} If the community is drawn from the distribution that
+the belief assumes, a credibility threshold keeps its word however often it is checked:
+among the calls made at level $1-\alpha$, at most a fraction $\alpha$ are wrong
+(Theorem~\ref{thm:prior}). Over the $101$ communities of $100$ members, taken as equally
+likely, the clean rule at $\alpha=0.1$ calls after $9.5$ votes on average and is wrong in
+$7.1\%$ of votes, which is exactly the rate that its credibilities state at its calls: it
+is calibrated, because random order is what it assumes. With an allowance of $8$ the rule
+states $6.8\%$ at its calls and is wrong in $0.5\%$, after $42.5$ votes; the audit rule is
+wrong in $0.3\%$ after $31$. Under random order both are cautious by a wide margin, and
+the margin is what they hold in reserve against voters who are not a random sample. In
+the world that the allowance assumes, where either side may be up to eight times as
+eager, the rule states $7.4\%$ and is wrong in $5.3\%$ (Table~\ref{tab:allow}; this is
+computed, since with an allowance the order of the votes says more than the tally and the
+theorem does not apply as stated). But the
+average hides the communities that matter. When $45$ of $100$ members favour a proposal,
+the clean rule calls acceptance $21\%$ of the time, and when $51$ do it calls rejection
+$45\%$ of the time (Figure~\ref{fig:live}a). Close votes are where a quorum rule is
+needed, and there a guarantee on average says little.
+
+\paragraph{A guarantee for every community.} Election audits face the same problem and
+solve it with confidence sequences \citep{lindeman2012,waudbysmith2020}. The same
+construction gives a quorum rule.
+
+\begin{theorem}[The audit rule]\label{thm:every}
+Consider yes/no votes arriving in uniformly random order. Let $\pi_0$ be the uniform
+distribution on the number $M\in\{0,\dots,N\}$ of members in favour and $\pi_t$ its
+posterior after $t$ votes. Call accept at the first $t$ at which
+$\pi_t(M')\le\alpha\,\pi_0(M')$ for every $M'\le\tau N$, and reject at the first $t$ at
+which this holds for every $M'>\tau N$. Then for \emph{every} community the probability
+that the rule ever makes a wrong call is at most $\alpha$.
+\end{theorem}
+
+The rule calls a result only when every community on the other side has become
+implausible, and it does not average over them. For $N=100$ and $\alpha=0.1$ its largest
+wrong-call probability over all $101$ communities is $3.8\%$. The price is votes: at $45$
+in favour it waits for $75$ on average where the clean rule waits for $20$. With an
+allowance of $8$ our rule behaves much like the audit rule under random order, without
+its guarantee: at $45$ in favour it is wrong in under $2\%$ of votes after $85$ votes on
+average, and in no community is it wrong in more than $2.9\%$.
+
+\paragraph{No guarantee without an assumption on who votes early.} In an audit the sample
+is drawn at random by the auditor. In a vote the sample is whoever chose to vote early.
+
+\begin{proposition}[Impossibility]\label{prop:impossible}
+Suppose a rule can call accept at some tally with $Y\le\tau N$. Then there are a community
+that rejects the proposal in full and an order of arrival under which the rule calls
+accept. Hence a rule that is never wrong for any community and any order of arrival
+accepts only on an absolute majority.
+\end{proposition}
+
+Figure~\ref{fig:live}b shows the proposition at work for a mild form of selection, in
+which each supporter is twice as likely as each opponent to cast the next vote. With $45$
+of $100$ in favour, the clean rule calls acceptance in $81\%$ of votes and the audit rule
+in $27\%$, far above their nominal $10\%$. A guarantee is always conditional on an assumption about
+selection, and the honest form of a quorum rule states it.
+
+\paragraph{What the allowance buys.} Under random order the allowance is pure cost. What
+it buys is robustness to selection, which is the situation a vote in progress is in. When
+supporters are twice as eager and $45$ of $100$ members are in favour, the rule with an
+allowance of $8$ is wrong in $9.3\%$ of votes, against $27\%$ for the audit rule and
+$81\%$ for the clean rule; at $49$ in favour, in $13\%$ against $64\%$ and $91\%$. It is
+not a cure, and the allowance is not a bound: the stated confidence averages over
+eagerness up to $8$ either way. When supporters are exactly $2$, $4$ or $8$ times as
+eager, the rule is wrong in $1.5\%$, $6.3\%$ and $16\%$ of votes on average over
+communities, against $4\%$, $14\%$ and $23\%$ for the audit rule and $14\%$, $24\%$
+and $33\%$ for the clean rule. At the edge of its own allowance it exceeds the $10\%$ of
+its level, as Proposition~\ref{prop:impossible} says some selection must make it.
+Whether early voters are in fact untypical, and by how much, is an empirical question.
+
+\section{Early voters are not typical}\label{sec:evidence}
+
+The clean rule assumes that when a member votes has nothing to do with how the member
+votes. There is a plain reason to doubt it. Who people are affects both when they vote and
+how they vote, so the members who come early need not lean the way the latecomers do. A
+familiar case is the count of a United States presidential election, where the ballots
+counted after election day have tended to favour the Democratic candidate since 2004
+\citep{foley2020}. Two public records of timed votes let us look for the same thing in
+online communities, and measure what it does to a rule that ignores it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_4_evidence.png}
+\caption{\textbf{Early voters are not typical, and a rule that ignores it is
+overconfident.} \textbf{(a)} Eagerness of supporters by position in the vote: how many
+times as likely a supporter who has not yet voted is to cast the next vote as an opponent
+who has not yet voted ($1$: the order carries no information; bars: $95\%$ intervals).
+On Wikipedia supporters are $2.2$ times as eager among the first five votes and $1.2$
+times after the fortieth. On Polkadot opponents are the eager side among the first five
+votes and after the twentieth. \textbf{(b, c)} Our rule replayed vote by vote at the
+$90\%$ level with four allowances: the wrong calls that its credibilities stated (open)
+and the wrong calls it made (filled), as shares of its calls, averaged over $20$ random
+thinnings. Red marks more wrong calls than stated by over two standard deviations. The clean rule (allowance $1$) is
+overconfident on both records. At this level an allowance of $4$ is calibrated on Wikipedia and still
+overconfident on Polkadot; an allowance of $8$ is calibrated on Polkadot and cautious on
+Wikipedia.}
+\label{fig:evidence}
+\end{figure}
+
+\paragraph{The records.} The first is $1{,}891$ requests for adminship on the English
+Wikipedia between 2005 and 2013 \citep{west2014}, which pass at about $70\%$ in favour.
+The second is $282$ referenda of Polkadot's OpenGov, counted by account at a simple
+majority. Neither community has a member list. So the community of a vote is taken to be
+those who had voted in it by the end, and a wrong call is one that the final count
+overturns. That is the most a voting record can show, and it says nothing about members
+who never vote. Appendix~\ref{app:replay} describes the data and the replay.
+
+\paragraph{Who votes early.} For each range of positions in a vote we estimate the
+eagerness of Definition~\ref{def:allowance} by maximum likelihood
+(Figure~\ref{fig:evidence}a). On Wikipedia supporters come first: they are $2.2$ times as
+eager as opponents among the first five votes, $1.6$ times among votes $6$ to $20$, and
+$1.2$ times after the fortieth. On Polkadot opponents come first, by a factor of $1.6$
+among the first five votes and of $1.3$ to $1.5$ after the twentieth; in between the
+estimates cannot be told from $1$. The two records disagree about the direction, which is
+why the allowance treats both sides alike.
+
+\begin{table}[t]
+\centering\small
+\caption{Our rule replayed on the two records: the wrong calls that its credibilities
+stated and the wrong calls it made, averaged over $20$ random thinnings
+(Appendix~\ref{app:replay}), and the share of a vote's votes cast before the call (at the
+$90\%$ level). Wikipedia: $1{,}891$ votes; Polkadot: $282$. In every row the rule called
+at least $98.5\%$ of the votes before their last vote.}
+\label{tab:real}
+\begin{tabular}{@{}l@{\quad}rr@{\quad}rr@{\quad}r@{\qquad}rr@{\quad}rr@{\quad}r@{}}
+\hline
+ & \multicolumn{5}{c}{Wikipedia\qquad} & \multicolumn{5}{c}{Polkadot}\\
+ & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$} & votes & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$} & votes\\
+allowance $k$ & stated & made & stated & made & used & stated & made & stated & made & used\\
+\hline
+$1$ (clean rule) & $141$ & $236$ & $13$ & $113$ & $12\%$ & $19$ & $57$ & $2.0$ & $28$ & $10\%$\\
+$2$ & $161$ & $214$ & $14$ & $79$ & $14\%$ & $21$ & $53$ & $2.0$ & $19$ & $12\%$\\
+$4$ & $161$ & $153$ & $12$ & $26$ & $24\%$ & $23$ & $40$ & $1.9$ & $8.3$ & $19\%$\\
+$8$ & $142$ & $71$ & $10$ & $4.2$ & $38\%$ & $23$ & $23$ & $1.5$ & $3.2$ & $31\%$\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{What ignoring it costs.} The clean rule, replayed at the $90\%$ level, calls a
+Wikipedia vote after $12\%$ of its votes on average. Its credibilities state $141$ wrong
+calls and it makes $236$; at the $99\%$ level it states $13$ and makes $113$
+(Table~\ref{tab:real}). On Polkadot it states $19$ and makes $57$. The rule's arithmetic
+is exact. What fails is its belief that early voters are typical.
+
+\paragraph{What the allowance does.} Allowances of $2$ and $4$ are still overconfident:
+each makes more wrong calls than it states, by over two standard deviations, somewhere in
+every thinning, though $4$ is calibrated on Wikipedia at the $90\%$ level ($161$ stated,
+$153$ made). An allowance of $8$ is cautious on Wikipedia ($142$ stated, $71$ made) and
+calibrated on Polkadot at the $90\%$ level ($23$ and $23$). At the $99\%$ level on
+Polkadot it states $1.5$ wrong calls and makes $2$ to $5$, depending on the thinning,
+which is over two standard deviations in $7$ thinnings of $20$. So no allowance is
+calibrated everywhere, and $8$ is the only one of the four that is not overconfident in
+every thinning. We chose it after seeing these numbers, so they are a fit to two records
+and not a test of the rule. The price of the allowance is attention: the rule then waits
+for $38\%$ of a Wikipedia vote's votes where the clean rule waits for $12\%$.
+
+\paragraph{Can a community read its belief off its own record?} One way of fitting the
+belief to past votes, with the criteria fixed in advance, failed. A belief fitted to the
+earlier half of each record was overconfident on the later half (on Wikipedia it stated
+$84$ wrong calls at the $90\%$ level and made $197$), because eagerness changes within a
+vote (Figure~\ref{fig:evidence}a). A single allowance tuned on the earlier half
+held up on Wikipedia and not on Polkadot (Appendix~\ref{app:fitted}). Until there is a
+better recipe, the allowance is a stated choice.
+
+\paragraph{The clock.} The time at which each vote arrives is evidence too, and it is
+what the second question of Section~\ref{sec:two} needs. Appendix~\ref{sec:deadline}
+models arrivals as an inhomogeneous Poisson process and replays $615$ Wikipedia
+candidacies against the result at their deadline. A rule that gives supporters and
+opponents one clock makes $24$ wrong first-day calls out of $560$, where its credibilities
+state $2.5$. A rule that gives each side its own clock, learned from earlier votes, makes
+$2$ out of $377$, where it states $11.6$. The second clock buys honest confidence and not
+more reliability: the $377$ first-day calls that the one-clock rule is surest of also
+contain $2$ wrong calls. It needs a timing difference that is stable from vote to vote,
+which Wikipedia has and Polkadot does not.
+
+\section{Attention across many proposals}\label{sec:attention}
+
+A community has many proposals open at once, and its members will cast only so many votes
+between them. Count attention in votes. Over a period the community has $J$ proposals
+open and a budget of $B$ votes. The \emph{cost} $T_j$ of proposal $j$ is the number of
+its votes at which the quorum rule first calls it, and a proposal that has been called is
+closed and receives no more votes. We assume that closing other proposals does not change
+who votes on a proposal or in which order. Appendix~\ref{sec:att} has the statements and
+proofs; its numerical examples are for the discount rule of
+Appendix~\ref{app:discount}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_5_attention.png}
+\caption{\textbf{The same votes, spent where the evidence is thin.} \textbf{(a)} Votes a
+proposal receives before it is decided, by how many of $100$ members favour it (random
+order, exact values). A fixed $50\%$ quorum spends $50$ votes on every proposal. Our rule
+with an allowance of $8$ ($90\%$ level) spends $5$ on a unanimous one and $93.5$ on an
+even split, and more than $50$ only when between $30$ and $71$ members are in favour. The
+clean rule spends $3$ and $26$. \textbf{(b)} Probability that the decision differs from
+the full count. Over proposals whose support is spread evenly from $0$ to $100$ members,
+the fixed quorum spends $50$ votes per proposal and gets $0.78$ of $20$ decisions wrong;
+the rule with an allowance of $8$ spends $42.5$ and gets $0.09$ wrong; the clean rule
+spends $9.5$ and gets $1.4$ wrong, as it states.}
+\label{fig:attention}
+\end{figure}
+
+\paragraph{What one decision costs.} The cost of a decision depends on how lopsided the
+proposal is. In a community of $100$, with an allowance of $8$, it is $54$, $77$ and $86$
+votes on average for proposals $20$, $10$ and $5$ points above a simple majority, and
+about as many for proposals as far below it; under the clean rule it is $9$, $16$ and
+$22$ (Figure~\ref{fig:attention}a). A fixed quorum charges
+every proposal the same. Read against the rule, it overcharges the lopsided proposals and
+under-protects the close ones: with an allowance of $8$ the rule backs a tally of $50$
+votes only from $40$ to $10$ on, and the clean rule from $29$ to $21$ on.
+
+\paragraph{Closing settled votes.} Suppose members spread their attention evenly, each new
+vote going to an open proposal with the fewest votes so far, and the only intervention is
+that a settled proposal is closed. Then the budget fills the proposals like water, up to
+a common level. Compare this with a fixed quorum $q$, which needs
+$n_q=\lceil qN\rceil$ votes on each proposal, so that $Jn_q$ votes decide all $J$ if they
+fall exactly evenly.
+
+\input{ec27-attention-theorem}
+
+In words, part~(b) says that on the same votes the statistical quorum decides every
+proposal that the fixed quorum decides with the rule's backing, none of them later, and
+the votes saved pass to the proposals still in doubt.
+
+The result does not say that a statistical quorum decides more proposals. It says the
+votes go where the evidence is thin. In a community of $100$ with $20$ proposals whose
+support is spread evenly, on the $1000$ votes of a $50\%$ quorum the rule with an
+allowance of $8$ decides $18.8$ of the $20$ with $836$ votes and gets $0.09$ wrong, where
+the fixed quorum gets $0.78$ wrong. On the $600$ votes of a $30\%$ quorum the rule decides
+$11.4$ and leaves the others open with $52$ votes each; the fixed quorum decides all $20$
+and gets $1.2$ wrong. Deciding all $20$ takes the rule $851$ votes on average.
+
+\paragraph{How much steering could add.} A platform could go further and choose which
+open proposal a member is shown next. Measured by the average wait until a proposal is
+decided, even spreading with early closing is within a factor of two of any steering,
+including one that knows every cost in advance (Proposition~\ref{prop:att:wait}; this is
+round robin against shortest job first, \citealp{motwani1994}). The direction of the gain
+is the opposite of the usual advice in active learning. An unsettled proposal simply
+stays open, so votes should go first to the proposal nearest to being settled, and a near
+tie is a sink for attention. In simulations of the setting above the average wait is
+$467$ votes under even spreading, $328$ when votes go to the proposal nearest to settled,
+$491$ when they go to the most uncertain, and $257$ when every cost is known in advance.
+Steering also changes who votes on a proposal, so these gains hold only as long as the
+rule's assumption survives the steering.
+
+\section{The frontier: three ways to do better}\label{sec:frontier}
+
+Return to the four quantities of Section~\ref{sec:quantities}. Which rules are on the
+frontier depends on what is believed about the silent members. Given a belief, the answer
+is simple. The theorem below is about one proposal and the first two quantities, attention
+and reliability; decisiveness and fairness enter at the end of the section, where many
+proposals share a budget. Say that a rule \emph{wastes votes} if at some point the call it
+will make is the same whatever the remaining votes are and in whatever order they come,
+and it has not called.
+
+\begin{theorem}[The frontier]\label{thm:frontiermain}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{Toward the frontier.} If a rule wastes votes, the rule that calls as soon as
+  its call is determined makes the same call in every case, never uses more votes, and
+  uses fewer whenever such a point is reached. A fixed quorum of two or more votes wastes
+  votes.
+\item \emph{Along the frontier.} Fix a belief about the community and the order of
+  voting, with credibility $C$. Over all rules, including rules that toss coins and rules
+  that look at the whole history of the vote, the achievable pairs of expected attention
+  and probability of a wrong call form a convex set. Every point of its frontier is
+  reached by a rule of the following kind, or by a coin toss between two of them: call the
+  side that is more likely under the belief, and stop as soon as the chance of being
+  wrong, $\min(C,1-C)$, is at most a level. The level is the expected cost of going on:
+  the price of one more vote, in wrong calls, plus the loss still expected after it. It may
+  differ from one history to the next.
+\item \emph{Outward.} Under one belief, the frontier of the rules that see the votes and
+  a further signal lies on or below the frontier of the rules that see only the votes.
+\end{enumerate}
+\end{theorem}
+
+Part~(b) is the classical backward induction for sequential decisions \citep{arrow1949},
+in the line of the sequential tests of \citet{wald1945} and \citet{wald1948}, stated for a
+vote; the proofs are in Appendix~\ref{app:frontier}. The theorem gives a community
+three ways to do better (Figure~\ref{fig:frontier}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/whole_6_frontier.png}
+\caption{\textbf{Three ways to do better.} Votes spent before the call against wrong
+calls, in a community of $100$ at simple majority, every number of members in favour
+equally likely. The shaded region is what some rule achieves. \textbf{(a)} Votes arrive in
+random order, and the edge of the region is the frontier. A fixed quorum (dashed; $30\%$ and
+$50\%$ marked) keeps collecting votes after its call is determined. (1)~Dropping those
+votes moves it left at no cost, from $30$ votes to $21$ and from $50$ to $35$. It is still
+inside the frontier, where a rule stops when the chance of being wrong is no longer worth
+another vote; (2)~the price of a vote decides where on the frontier a community stands.
+The clean rule at the $90\%$ level (dot) is within half a vote of the frontier. With an
+allowance of $8$ (dot) the rule spends $42.5$ votes and is wrong in $0.5\%$ of votes,
+where $28$ votes suffice on this frontier: under random order the allowance is insurance
+that is never claimed. An absolute majority is never wrong and takes $70$ votes.
+\textbf{(b)} One side is up to twice as eager to vote as the other. Here the clean rule
+makes $10.7\%$ wrong calls where it states $7.0\%$; an allowance of $2$, which assumes
+nearly this world, is within a vote of the best rules we found at the $90\%$ level; an allowance of $8$
+remains cautious. (3)~A rule told which side is eager, and by how much, does better
+(dotted): at $22$ votes its wrong calls are $1.5\%$ against $4.2\%$. Both curves join the
+best rules we found among rules that see only the tally, so each frontier lies on or
+below its curve.}
+\label{fig:frontier}
+\end{figure}
+
+\paragraph{Move toward it: stop wasting votes.} This move costs nothing and holds
+whatever one believes. A $30\%$ quorum in a community of $100$ accepts at $16$ votes to
+none in exactly the cases in which it would have accepted at $30$ votes, so the last $14$
+votes buy nothing. Removing the waste takes the $30\%$ quorum from $30$ votes to $21$ on
+average and the $50\%$ quorum from $50$ to $35$, with identical decisions. That brings a
+quorum toward the frontier and not onto it, because it still stops at a number of votes
+and not at a chance of being wrong: the $50\%$ quorum without its waste is wrong in
+$3.9\%$ of votes, and the best rule that spends $30$ votes on average in $0.3\%$.
+
+\paragraph{Move along it.} On the frontier the only freedom is the price of a vote: how
+many votes one wrong call is worth. The level follows from it. The price is a choice of
+values, and a statistical quorum makes the community state it. One fixed level for the
+whole vote is close to the frontier and not on it: under random order, stopping when the
+exact credibility reaches $90\%$ spends $9.5$ votes on average where $9.1$ suffice for the
+same wrong calls, and the gap is under one vote at every level from $60\%$ to $99.9\%$.
+That rule is the clean rule: where its belief is true, it is within a vote of the best
+that any rule can do. The allowance moves the rule off this frontier on purpose. With an
+allowance of $8$ at the $90\%$ level the rule spends $42.5$ votes where $28$ would give
+the same wrong calls under random order. Those $14$ votes in $100$ are the premium for a
+belief that lets early voters be untypical, and Section~\ref{sec:evidence} is the reason
+to pay it. Where one side is in fact up to twice as eager, the rule with an allowance of
+$2$ is within a vote and a half of the best rules we found at every level from $60\%$ to
+$99.9\%$.
+
+\paragraph{Push it outward.} Better information about the silent members never moves the
+frontier inward, and it can move it far outward. In Figure~\ref{fig:frontier}b, where one side may be up to twice
+as eager to vote as the other, a rule that is told which side is eager is wrong in $1.5\%$
+of votes at $22$ votes, against $4.2\%$ for the best rule we found that sees only the
+tally. A delegate's vote, read as a prediction of how a silent member would have voted,
+may be such a signal, and is the subject of a separate paper. The clock of
+Section~\ref{sec:evidence} did something else on Wikipedia: it changed what the rule
+states, and not which results the rule was surest of. A rule built on a false belief need not be on the frontier of the
+true one, and it sits at a point that its own accounts misstate. Only a calibrated rule
+sits where it says it sits.
+
+\paragraph{Many questions.} On a fixed budget the level also decides how many questions
+are settled. With $20$ proposals, $600$ votes and an allowance of $8$, the rule decides
+$4.1$ of the $20$ at the $99\%$ level, $7.8$ at $95\%$, $11.4$ at $90\%$ and $19.3$ at
+$80\%$, and gets $0.00$, $0.01$, $0.09$ and $1.1$ of them wrong (simulation): reliability
+is paid for in decisiveness. So is fairness. If the votes are sent wherever they decide
+the most proposals, with every cost known in advance, $16.8$ of the $20$ are decided and
+a question left open is promised no hearing. Promising every open question its even
+share, $54$ votes, leaves $11.7$ decided.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Quorum rules in referendums.} \citet{cortereal2004} argue axiomatically that
+no yes/no rule can represent the membership under abstention without restricting what
+abstainers want, and \citet{zwart2010} studies how a turnout quorum must be set for the
+outcome to match the population's preference. Participation quorums create perverse
+incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
+\citep{maniquet2015}. \citet{rodgers1985} and \citet{felsenthal1991} judge a quorum as we do, by the
+probability that the body present decides as the full body would. They compute it
+forward from a known split of the full body, and Rodgers et al.\ also let one side be
+likelier to attend, a model they credit to \citet{gehrlein1978}. We infer it from the
+running tally, with those odds unknown.
+
+\paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
+rules from Bayesian inference about non-voters under a uniform prior and vote-independent
+arrival, solve optimal stopping with a deadline, and calibrate
+on Polkadot referenda. Their baseline belief is our clean rule, and so is the stopping
+rule of a Bayesian election audit \citep{rivest2012,vora2019}, which ends once the
+probability that the reported winner won passes a set level.
+\citet{vora2019} shows that this level is an average over possible tallies and that the
+error rate of a close contest can be several times larger \citep[see also][]{glazer2020};
+our stated and made wrong calls and Theorem~\ref{thm:every} restate
+this for votes. Auditors draw ballots at random, and voters select themselves. Bhatt et al.\ observe that early participation is unrepresentative,
+absorb it in a calibrated parameter, and leave asymmetric arrival to future work. We
+put selection inside the rule, check calibration on two records, and
+model asymmetric arrival (Appendix~\ref{sec:deadline}).
+
+\paragraph{Non-voters as missing data.} Statistics treats those who did not respond as
+missing data, and the answer then rests on an assumption the data cannot test
+\citep{manski1989,liublinska2014,meng2018}; large surveys that were confidently wrong are
+the standard warning \citep{bradley2021}. Our eagerness is such a parameter. A fixed ratio
+between the chances that a member of each side comes next is the biased urn of
+\citet{wallenius1963}. \citet{magder2003} varies the ratio of the two sides' final
+response rates, which agrees with it at low turnout, as the sensitivity parameter for
+missing binary outcomes, and suggests a prior on it. What we add is the ratio inside a
+sequential rule for votes and its test on real votes.
+
+\paragraph{Deciding from a partial tally.} Computational social choice studies the winner
+when the missing votes are unconstrained \citep{xia2011} or drawn uniformly at random
+\citep{dey2015}; a quorum rule faces the case between the two. Risk-limiting audits \citep{lindeman2012}, confidence sequences
+\citep{waudbysmith2020,howard2021} and always-valid inference \citep{johari2022} control
+the error of a decision taken from a growing random sample at any stopping time, and
+Theorem~\ref{thm:every} applies that machinery. Ending a trial once its
+result is nearly certain is stochastic curtailment \citep{lan1982}, the counterpart of a
+statistical quorum. That the best sequential rules stop when the
+remaining risk is no longer worth another observation goes back to \citet{wald1945},
+\citet{wald1948} and \citet{arrow1949}; Section~\ref{sec:frontier} builds on it.
+
+\paragraph{Deployed rules and attention.} Polkadot's adaptive quorum biasing is a
+hand-chosen curve on our map, and fixed approval quorums are common in token-based
+organisations \citep{messias2023}. Steering votes between proposals resembles the
+thresholding bandit \citep{locatelli2016}, but an unsettled proposal stays open.
+
+\section{Limitations and conclusion}\label{sec:conclusion}
+
+\paragraph{Limitations.} The allowance is a choice and not an estimate. We picked $8$ after seeing two
+records, no single value was calibrated on both, and one way of fitting the belief to
+past votes failed its test. The rule has no participation floor: a few
+unanimous early votes settle a proposal at any size. On both records the
+community is those who voted by the end. No record shows how members who never
+vote would have voted, so the full-membership credibility cannot be
+tested where part of the membership stays silent, which is the case the rule is for.
+Surveys that ask non-voters, as in Switzerland \citep{leininger2017}, are the natural
+source. We assume that a member's vote does not depend on when it is cast. With a public
+running tally this can fail: voters may wait or follow the interim
+majority \citep{yaish2024,zou2015}, and closing votes early changes those
+incentives. Our participation result concerns whether to vote and not when, and it is
+proved for the clean rule and only computed with an allowance. The evidence is two
+communities, and the attention results assume that closing one proposal does not change
+who votes on another.
+
+\paragraph{Conclusion.} A quorum is a claim that the members who voted can speak for
+those who did not. The identity of Section~\ref{sec:two} says what that claim
+requires, and the rest follows: a rule that looks at the tally,
+counts every vote in full, states in one number how untypical early voters may be, is judged by the confidence it stated, and spends attention where it is needed.
+
+\clearpage
+\appendix
+\input{ec27-appendix}
+
+\section{The rule with an allowance: computation, large communities, and the two records}\label{app:allowance}
+
+\paragraph{Computation.} Fix the number $M$ of members in favour and the eagerness $w$.
+After $y$ votes in favour and $z$ against, the next vote is in favour with probability
+$w(M-y)/\bigl(w(M-y)+(N-M-z)\bigr)$. A forward recursion over the number of votes gives
+the probability $P(Y,Z\mid M,w)$ of passing through each tally, exactly. The credibility
+of Definition~\ref{def:allowance} is
+\[
+  C_k(Y,Z)=\frac{\sum_{w}\sum_{M>\tau N}P(Y,Z\mid M,w)}{\sum_{w}\sum_{M}P(Y,Z\mid M,w)},
+\]
+with $w$ running over $41$ values equally spaced in $\log w$ between $-\log k$ and
+$\log k$. With $161$ values the unanimous counts of Table~\ref{tab:allow} are the same,
+the wrong calls stated and made move by at most $0.1$ of a point, and the average numbers
+of votes are lower by up to half a vote ($42.5$ becomes $42.0$), because some tallies lie
+close to the level: $10$ to $1$ has credibility $0.896$ with $41$ values and $0.900$ with
+$161$. For $k=1$
+the table of calls equals that of the closed form of Definition~\ref{def:clean} at every
+tally. The numbers of Table~\ref{tab:allow} under ``world assumed'' are exact
+probabilities when $M$ and $w$ are drawn as the definition says. Theorem~\ref{thm:prior}
+does not cover them: it needs a credibility that conditions on the whole history of the
+vote, and for $k>1$ the order of the votes says more than the tally. In the computation
+the wrong calls made are below the wrong calls stated for $k=2$, $4$ and $8$ at the
+$90\%$ and $99\%$ levels; we have no proof that this holds in general.
+
+\begin{proposition}[The allowance in a large community]\label{prop:large}
+Let a share $m$ of a large community be in favour, and let each member in favour who has
+not voted be $w$ times as likely to cast the next vote as each member against who has not
+voted. When the votes in favour and against are shares $a$ and $b$ of the community,
+\[
+  a=m\bigl(1-u^{w}\bigr),\qquad b=(1-m)(1-u)
+\]
+for some $u\in(0,1]$, up to fluctuations that vanish as the community grows. For a tally
+with $b<\tfrac12$, the proposal has a majority in favour, $m>\tfrac12$, if and only if
+$a>\tfrac12\bigl(1-(1-2b)^{w}\bigr)$. The right-hand side increases in $w$. Hence the
+proposal passes in full for every eagerness in $[1/k,k]$ exactly when
+$a>\tfrac12\bigl(1-(1-2b)^{k}\bigr)$, and the largest eagerness of supporters under which
+it still passes is $k^{*}=\log(1-2a)/\log(1-2b)$.
+\end{proposition}
+\begin{proof}
+Give each member an independent exponential clock, with rate $w$ for members in favour
+and rate $1$ for members against, and let members vote when their clocks ring. At every
+moment the next vote then comes from a given member in favour with $w$ times the
+probability of a given member against, which is the model. At the time when a share $u$
+of the members against have not yet voted, a share $u^{w}$ of the members in favour have
+not, by the law of large numbers; this gives the two equations. Fix $b$ and $w$. From
+the second equation $u=1-b/(1-m)$, which decreases in $m$, so $a=m(1-u^{w})$ increases in
+$m$: a larger share in favour, at the same number of votes against, means more votes in
+favour. At $m=\tfrac12$ we get $u=1-2b$ and $a=\tfrac12(1-(1-2b)^{w})$, so $m>\tfrac12$
+exactly when $a$ exceeds this value. It increases in $w$ because $0<1-2b<1$. Solving
+$a=\tfrac12(1-(1-2b)^{k})$ for $k$ gives $k^{*}$ when $a<\tfrac12$; at $w=k^{*}$ the full
+result is a tie, and for $a\ge\tfrac12$ the proposal passes at every eagerness.
+\end{proof}
+
+In the same limit a tally fixes $m$ as a function of $w$, and the credibility $C_k$ is
+the posterior probability that $w\le k^{*}$, with a posterior density for $\log w$
+proportional to $1/\lvert\partial a/\partial m\rvert$ at fixed $w$ and turnout. For the
+2016 UK referendum ($a=0.3744$, $b=0.3471$, $k^{*}=1.17$) this gives $0.54$ for $k=8$,
+$0.56$ for $k=4$, $0.61$ for $k=2$ and $0.92$ for $k=1.2$. The exact tables agree: at
+nearly the same shares in communities of $100$, $200$ and $400$ (tallies of $37$ to $35$,
+$75$ to $69$ and $150$ to $139$) the credibility for $k=8$ is $0.52$, $0.54$ and $0.54$.
+
+\subsection{The two records and the replay}\label{app:replay}
+
+\emph{Wikipedia.} Requests for adminship on the English Wikipedia, 2003 to 2013
+\citep{west2014}: votes in support or opposition with a timestamp, in order of arrival.
+We keep the candidacies with at least $30$ such votes, $1{,}891$ in all, the earliest
+from 2005, and count one as
+passed if more than $70\%$ of those who voted were in favour, which $1{,}345$ were. The
+record identifies a candidacy by candidate, year and result, so repeated candidacies of
+one candidate in one year with the same result are merged; $127$ of the $1{,}891$ span
+more than ten days. \emph{Polkadot.} A random sample of $300$ OpenGov referenda from the
+public Subsquare interface. Votes are counted by account; an account's position is the
+time of its first vote and its side is that of its last. We keep the $282$ referenda with
+at least $30$ accounts and count one as passed if more than half of the accounts were in
+favour, which $149$ were. This is not the chain's own tally, which weighs votes by stake
+and conviction.
+
+Neither record has an electorate, so the community of a vote is those who voted in it,
+its size is known only in hindsight, and a wrong call is one that the final count
+overturns. To keep the tables exact and few, each vote is thinned at random, order kept,
+to the largest of the sizes $30$, $40$, $50$, $60$, $80$, $100$, $125$, $150$, $200$ and
+$250$ that it reaches. Each rule is then replayed vote by vote and stops at its first
+call. ``Stated'' is the sum over its calls of the chance of being wrong that the
+credibility gave at the call, and its standard deviation is that of a sum of independent
+calls with those chances. The thinning is repeated $20$ times, and
+Table~\ref{tab:real} and Figure~\ref{fig:evidence} give averages over the $20$. In
+units of the standard deviation the clean rule's wrong calls exceed what it stated by
+$8.3$ on Wikipedia and $9.0$ on Polkadot at the $90\%$ level, on average. With an allowance
+of $8$ the excess is $-6.2$ and $0.0$, and at the $99\%$ level $-1.9$ and $1.4$. Allowances
+$1$, $2$ and $4$ exceed two standard deviations somewhere in every thinning. An allowance
+of $8$ does so in $7$ of the $20$, each time on Polkadot at the $99\%$ level, where it makes
+$2$ to $5$ wrong calls among about $280$ and states $1.5$.
+
+The eagerness of Figure~\ref{fig:evidence}a is estimated as follows. At each vote of a
+record, with $R_y$ supporters and $R_n$ opponents still to vote, the next vote is in
+favour with probability $wR_y/(wR_y+R_n)$. For each range of positions we take the $w$
+that maximises the likelihood of the votes cast at those positions, over all votes of the
+record, without thinning. The estimates, with intervals from the $2.5$th to the $97.5$th
+percentile over $500$ resamples of whole votes, are $2.20$ ($2.00$ to $2.42$), $1.59$ ($1.46$ to $1.73$), $1.55$ ($1.46$ to $1.65$), $1.36$ ($1.30$ to $1.43$), $1.19$ ($1.16$ to $1.24$) on Wikipedia for
+positions $1$ to $5$, $6$ to $10$, $11$ to $20$, $21$ to $40$ and above $40$, and
+$0.64$ ($0.48$ to $0.82$), $1.04$ ($0.82$ to $1.33$), $0.85$ ($0.71$ to $1.04$), $0.75$ ($0.66$ to $0.88$), $0.69$ ($0.60$ to $0.80$) on Polkadot.
+
+\subsection{Fitting the belief to past votes: a test that failed}\label{app:fitted}
+
+The frontier of Section~\ref{sec:frontier} is defined by a belief, so it is tempting to
+let a community read its belief off its own past votes. We tested one recipe, with the
+criteria written down before the test was run. Each record was ordered by date, the
+earlier half was used for fitting and the later half for testing. The fitted belief had
+two parts: each member is in favour with a probability drawn from a beta distribution,
+fitted to the final counts of past votes, and the eagerness $w$ is drawn from a
+log-normal distribution, fitted to the order of past votes. Every vote counts in full,
+and the credibility under the fitted belief is exact. The first criterion was calibration
+on the later half: wrong calls within two standard deviations of the number stated, at
+the $90\%$ and $99\%$ levels, on both records.
+
+The recipe failed it. On the $946$ later Wikipedia votes the fitted rule stated $84$
+wrong calls at the $90\%$ level and made $197$, and stated $7$ at the $99\%$ level and
+made $66$. On the $141$ later Polkadot votes it stated $10$ and made $17$ at the $90\%$
+level. The Wikipedia history says that most candidacies pass (the fitted distribution is
+$\Beta(1.93,0.37)$), so under the fitted belief two votes in favour settle a candidacy,
+and many candidacies that open with two votes in favour fail. The cause is the pattern of
+Figure~\ref{fig:evidence}a: eagerness is highest among the first votes and falls
+afterwards, and a belief with one eagerness per vote cannot express that.
+
+A second recipe was added after the first had failed, so on Wikipedia it is exploratory:
+keep every number of members in favour equally likely and choose the single allowance
+whose stated and made wrong calls agree best on the earlier half. On Wikipedia the value
+chosen was $4.8$ on either half, and the rule tuned on the earlier half was calibrated on
+the later half. On Polkadot the earlier half chose $13.5$ and the later half $4$, so the
+tuned rule was too cautious. One number can be read off a long and stable record. A
+belief about how votes usually end could not, on these records, and neither recipe gave
+a rule that was calibrated on both.
+
+\section{A rule that discounts votes}\label{app:discount}
+
+\subsection{Definition}\label{sec:rule}
+
+An earlier form of our rule counts each vote as a fraction of an observation. We keep it
+here for three reasons. Appendices~\ref{app:proofs} to~\ref{sec:att} state several
+results for it; wherever they refer to ``the rule of Definition~\ref{def:rule}'', or to
+``our rule'' with a constant $c$, they mean this rule, and the column ``Discount'' of
+Tables~\ref{tab:tipping} and~\ref{tab:live} is this rule with $c=10$. It asks for a share of the community
+before it calls any result, which the rule of the main text does not. And the comparison
+shows what the main text's rule gives up and gains.
+
+\begin{definition}[The discount rule]\label{def:rule}
+Fix a constant $c>0$ and count every vote cast as $w=c/N$ of a random draw from the silent
+members. That is, let $\theta\sim\Beta(1+wY,\;1+wZ)$ and, given $\theta$, let
+$S\sim\Bin(K,\theta)$. The credibility is $C(Y,Z)=\Prob(Y+S>\tau N)$, and the vote has a
+statistical quorum at level $1-\alpha$ when $C\ge1-\alpha$ (accept) or $C\le\alpha$
+(reject).
+\end{definition}
+
+Counting a vote as less than one draw is the tempered Bayesian update used when data are
+known not to be a random sample of the quantity of interest
+\citep{bissiri2016,grunwald2017}. With $w=1$, that is $c=N$, the rule is the clean rule.
+The parameter $c$ is the number of random draws that the whole community's votes would be
+worth: the $n$ votes cast count together as $wn=c\,f$ draws, whatever the size of the
+community. We use $c=10$. The expected share in favour among the silent members is
+$(1+wY)/(2+wn)=(N/c+Y)/(2N/c+n)$, so the rule predicts the silent members as the clean
+rule would after $N/c$ imaginary votes for each side; its spread is wider than that
+reading suggests.
+
+\paragraph{What $c$ assumes.} In the unit of Section~\ref{sec:two}, at an even tally in a
+large community the rule allows for a correlation between voting and opinion of
+root-mean-square size
+\begin{equation}\label{eq:rulecorr}
+  \rho_c\approx\sqrt{\frac{f(1-f)}{3+c\,f}},
+\end{equation}
+about $0.18$ at half turnout for $c=10$ (Appendix~\ref{app:variants}). The belief also
+pulls the silent members toward an even split: at half turnout with $75\%$ of the votes in
+favour it expects $68\%$ in favour among the silent members.
+
+\paragraph{Caution that does not shrink with size.} The clean rule gives the UK
+referendum a credibility indistinguishable from one. The discount rule treats it as about
+$7$ random draws and gives $0.65$; the rule with an allowance of $8$ gives $0.54$. Both
+keep their caution in an electorate of any size, by different routes.
+
+\paragraph{A participation requirement.} With $c=10$ in a community of $100$, $17$ votes
+to none are called and $16$ to none are not. The requirement depends on the tally: $17$
+members if they agree, $48$ if they split two to one ($32$ to $16$), and $65$ if they
+split three to two ($39$ to $26$). The requirement is a share of the community, so it
+grows with the community. The rule of the main text has no such floor
+(Table~\ref{tab:allow}): its smallest accepted tallies at two to one are $10$ to $5$
+without an allowance and $50$ to $25$ with an allowance of $8$, and a handful of unanimous
+votes is enough in a community of any size.
+
+\subsection{No reward for staying home}\label{sec:participation}
+
+\begin{proposition}[The discount rule does not reward staying home]\label{prop:rulemonotone}
+Under the rule of Definition~\ref{def:rule}, for every $c>0$ and every tally with
+$Y+Z<N$,
+\[
+  C(Y,Z+1)\;\le\;C(Y,Z)\;\le\;C(Y+1,Z).
+\]
+A vote against never raises the credibility of acceptance, and a vote in favour never
+lowers it.
+\end{proposition}
+
+A vote against lowers the believed support among the silent members and leaves one fewer
+of them, while the count in favour is unchanged. Because the weight $w$ is the same for
+every vote, a new vote does not change what the earlier votes count for.
+Appendix~\ref{app:participation} has the proof and gives a variant with a changing weight
+for which the property fails. Proposition~\ref{prop:cleanmonotone} is the case $c=N$.
+
+\subsection{The two rules compared}
+
+Under random order at the $90\%$ level, in a community of $100$, the discount rule with
+$c=10$ states $9.0\%$ wrong calls, makes $0.3\%$ and waits for $40$ votes on average; the
+rule with an allowance of $8$ states $6.8\%$, makes $0.5\%$ and waits for $42.5$. Both
+stand well inside the frontier of Figure~\ref{fig:frontier}a, where $30$ and $28$ votes
+give the same wrong calls. On the records of Section~\ref{sec:evidence} the discount rule
+stated $165$ wrong calls on Wikipedia at the $90\%$ level and made $63$, and stated $13$
+at the $99\%$ level and made $13$, after $41\%$ of a vote's votes at the $90\%$ level. On
+Polkadot it stated $25.5$ and made $15$ at the $90\%$ level, and stated $2.2$ and made $6$
+at the $99\%$ level, which is $2.6$ standard deviations too many. So neither rule kept
+its stated confidence everywhere. The discount rule leans on the size of the community,
+which on these records is known only in hindsight. We prefer the rule of the main text
+because its belief can be said in a sentence, every vote counts as one, its base case is
+exact under random order and close to the frontier, and its one added assumption is about
+something a record can show: who votes early. The computations of this section and of the
+main text are in \texttt{whole\_rule.py} and \texttt{fig\_whole.py} of the supplementary
+archive.
+
+\section{The result at the deadline}\label{sec:deadline}
+
+The main text asks what the full membership would decide. Two things make that target awkward. Many
+communities have no member list, only the people who turn up. And on most proposals most
+members never vote, so a rule that waits for evidence about all of them spends attention
+on people who were never going to take part. With a deadline there is a second natural
+target: the result among the members who will have voted by the deadline. The identity
+applies to it unchanged, with the turnout replaced by the share $f_D$ of the deadline's
+votes that are already in and the gap $\delta_D$ taken between the votes cast and the
+votes still to come:
+\[
+  \mu_D=\xbar-(1-f_D)\,\delta_D .
+\]
+The difference is that the number of votes to come is no longer known. The problem splits
+into two questions that the tally alone could not separate: how many votes are still to
+come, and how they will split. Appendix~\ref{sec:arr} has the model, the full statements
+and the proofs; this section gives the results.
+
+\paragraph{How many votes are still to come.} A community's past votes show what share of
+a vote's eventual total is typically in by each moment. Call this the \emph{arrival curve}
+and write $g$ for its value now. If votes arrive as a Poisson process shaped by that
+curve, then after $n$ votes about $n(1-g)/g$ are still to come, with a negative binomial
+distribution around that value (Proposition~\ref{prop:arr:forecast}). The size of a vote
+is read from its own pace, and the past supplies only the shape. Votes differ in shape as
+well as in size, so the rules below average over the curves of past votes and do not use a
+single curve.
+
+\paragraph{One clock: the clock replaces turnout.} If yes and no votes arrive on the same
+clock, the probability of acceptance at the deadline is approximately
+\[
+  C_D\approx\Phi\!\left(\frac{(\xbar-\tau)\sqrt n}{\sqrt{(\sigma^2+(\xbar-\tau)^2)\,(1-g)}}\right),
+  \qquad \sigma^2=\xbar(1-\xbar),
+\]
+with an explicit error bound (Theorem~\ref{thm:arr:clock}). This is the normal
+approximation to the random-sample rule with turnout replaced by the share of the clock
+that has elapsed, and a small penalty for not knowing how many votes are to come. The
+membership $N$ does not appear, so a community without a member list can run the rule.
+
+\paragraph{Late voters who differ: the tipping number of late votes.} The tipping point of
+Section~\ref{sec:two} has a counterpart in time: the number of late votes it takes to
+overturn the result.
+\begin{theorem}[How many late votes overturn a result]
+\label{thm:late}\label{app:late}
+Let votes be scores in $[0,1]$, let yes lead by $m = \xbar - \tau > 0$ after $n$ votes, and let $K_D$ votes still be to come before the deadline.
+\begin{enumerate}[label=(\roman*)]
+  \item Suppose the late voters' average is at least $\xbar - \bar\delta$ for some $\bar\delta \in (m, \xbar]$.
+        Then the proposal passes at the deadline for every such composition of the late votes if and only if
+        \[
+           K_D \;<\; k^{*}(\bar\delta) \;=\; \frac{n\,m}{\bar\delta - m} .
+        \]
+  \item With no assumption about how late voters vote ($\bar\delta = \xbar$, every late vote may be a no), $k^{*} = (Y - \tau n)/\tau$ for yes/no votes.
+        For a simple majority this is the current lead in votes, $Y - Z$.
+  \item If votes arrive as a Poisson process whose size is unknown, with a scale-invariant prior, and a share $g$ of the arrival curve has elapsed, then $K_D \mid n \sim \NegBin(n, g)$, and for a simple majority
+        \[
+           \Prob(K_D < Y - Z \mid n) \;\le\; \tfrac12 \qquad\text{whenever } g \le \tfrac12 ,
+        \]
+        for every tally, including a unanimous one.
+\end{enumerate}
+\end{theorem}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:late}]
+(i) With $k$ late votes of mean $\xbar_L$, the deadline result exceeds $\tau$ if and only if $n\xbar + k\xbar_L > \tau(n+k)$, that is $k(\tau - \xbar_L) < n m$.
+This holds for every $k$ when $\xbar_L \ge \tau$; otherwise the binding case is the smallest admissible late mean, $\xbar_L = \xbar - \bar\delta$, for which $\tau - \xbar_L = \bar\delta - m$.
+(ii) Put $\bar\delta = \xbar = Y/n$ in (i); at $\tau = \tfrac12$, $(Y - n/2)/\tfrac12 = Y - Z$.
+(iii) The distribution of $K_D$ is Proposition~\ref{prop:arr:forecast}.
+Since $Y - Z \le n$, the probability is at most $\Prob(K_D < n)$, which is the probability of at least $n$ successes in $2n - 1$ trials of success probability $g$; this is $\tfrac12$ at $g = \tfrac12$ and increasing in $g$.
+\end{proof}
+
+Part~(ii) gives a rule with no
+assumption about how late voters vote: its credibility is
+the probability, from the arrival curve, that fewer votes are still to come than the
+current lead. Part~(iii) is a participation floor that this rule produces without being
+told to. Under a simple majority and with one arrival curve it calls no result, on any
+tally, before half of the expected votes are in. The rule replayed below averages over the
+arrival curves of past votes, so its floor is the time by which most past votes were half
+in; and at a higher threshold a rejection can come sooner.
+\paragraph{Why one clock can fail.} The one-clock rule assumes that when a member votes
+has nothing to do with how the member votes. That is the random-sample assumption of
+Section~\ref{sec:curves}, moved from who votes to when, and it can fail for the same
+reason. Who people are affects both when they vote and how they vote, so the members who
+come early need not lean the way the latecomers do. A familiar case is the count of a
+United States presidential election, where the ballots counted after election day have
+tended to favour the Democratic candidate since 2004 \citep{foley2020}: the votes that
+enter a tally late are not a random sample of the votes.
+
+\paragraph{Two clocks: what groups look like in a tally.} A full account would give each
+group of members its own clock. A tally does not record who the voters are. It records
+only the side each one took. Suppose the members fall into any number of unseen groups,
+each large, each on its own clock and with its own share of yes votes, and suppose members
+vote independently of one another. Then, for given group sizes, the yes votes and the no
+votes of the whole community arrive as two independent processes, one for each side, and
+each side's clock is an average of the group clocks, weighted by how many of that side's
+votes each group supplies (Proposition~\ref{prop:arr:groups}). The two sides share a clock
+exactly when, across the groups, the share of yes votes is uncorrelated with the clock.
+That is the precise form of ``timing and opinion are unrelated'', and it holds in
+particular when the groups share a clock or share a yes rate. So two clocks are not a
+further assumption stacked on the single clock. They are what any such group structure
+looks like when only the side is recorded, and the single clock is the special case.
+Write $g_y$ for the share of the eventual yes votes that are in by now and $g_z$ for the
+share of the eventual no votes.
+
+Two things remain choices. The first is to treat the sizes of the two sides as unrelated
+from one proposal to the next; with hidden groups the mix changes with the proposal, and
+the two sides' clocks and sizes move together with it. The second is to read the clocks
+of a vote in progress from the community's past votes. That is justified only where the
+past votes show two things: that the two
+sides do differ in timing, and that the difference is stable in direction from one vote
+to the next. On Wikipedia the record shows both (below), although it shows the difference
+in timing and not its cause. On Polkadot referenda it shows the first without the second:
+$41\%$ of $225$ referenda reject equal timing, but no votes arrive first in $28\%$ of the
+$225$ and yes votes first in $13\%$. There a fixed pair of clocks would be wrong, and the
+lateness of a side can only be bounded, as in Theorem~\ref{thm:late}.
+
+With two clocks each vote is weighted by its side's clock: the predicted final tally is
+$Y/g_y$ against $Z/g_z$, and the credibility follows from the spread around these values
+(Theorem~\ref{thm:arr:two}). If opposition runs late, a lead on the first day is worth
+less than it looks. How late each side runs cannot be learned from the vote in progress,
+because a running tally cannot distinguish an opposition that is small from an opposition
+that is late (Proposition~\ref{prop:arr:ident}). It has to come from the community's past
+votes, or from a stated bound.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/story_4_time_stated.png}
+\caption{\textbf{Opposition arrives late, and a rule that knows it stops being
+overconfident.}
+Wikipedia requests for adminship. \textbf{(a)} Share of a candidacy's eventual support and
+oppose votes cast by each day, averaged over the $281$ earlier candidacies with at least ten votes on each side, from which the two
+curves are learned: after one day $46\%$ of the support is in and $34\%$ of the opposition.
+\textbf{(b)} Results called on $615$ later candidacies, at a threshold of $70\%$ support
+and the $90\%$ level. \textbf{(c)} Wrong calls as a share of the results called by the end
+of each day:
+those the rule's own credibilities stated (open circles) and those it made (filled). With
+one clock for both sides the rule calls $560$ results after one day, states $2.5$ wrong calls
+($0.4\%$) and makes $24$ ($4.3\%$): it is overconfident about tenfold. With a clock for each
+side it calls $377$, states $11.6$ ($3.1\%$) and makes $2$ ($0.5\%$): it errs on the safe
+side. The rule with no assumption about how late voters vote is never wrong and has
+called only $49$ results by day four.}
+\label{fig:time}
+\end{figure}
+
+\paragraph{Evidence from Wikipedia.} Requests for adminship on Wikipedia
+\citep{west2014} are a public record of timed votes with a visible running tally. We keep
+the $1{,}794$ candidacies that ran their nominal seven days (those withdrawn or closed
+early are excluded, which a live rule could not know in advance), learn every quantity that a
+live rule would need in advance on the $1{,}179$ from 2007 or earlier, and test on the
+$615$ from 2008 onwards. No record shows how members who never voted would have voted, so
+the data test the deadline target and not the full-membership one.
+
+The two sides do not share a clock (Figure~\ref{fig:time}a). By the end of the first day
+$46\%$ of the eventual support votes are in against $34\%$ of the oppose votes. Within a
+candidacy a support vote precedes an oppose vote with probability $0.589$ (bootstrap
+$95\%$ interval $0.579$ to $0.599$, over the $740$ candidacies with at least five votes on
+each side), and support is the earlier side in every year from 2005 to 2012. The running tally is
+biased accordingly: after one day it overstates the final support share by $2.8$ points
+on average, and the two-clock weighting reduces that to $0.4$.
+
+Figure~\ref{fig:time}b and~c replay the later candidacies against the threshold of $70\%$
+support near which adminship is conventionally granted. After one day the one-clock rule
+calls $560$ of the $615$ results at the $90\%$ level and is wrong on $24$; the two-clock
+rule calls $377$ and is wrong on $2$. The count of wrong calls alone does not say which
+rule to trust. The test is whether a rule is wrong as often as it said it would be. The
+credibilities that the one-clock rule attached to its $560$ calls add up to $2.5$ expected
+wrong calls, and it made $24$: at this threshold it is overconfident roughly tenfold.
+Those of the two-clock rule add up to $11.6$, and it made $2$: it errs on the safe side.
+The difference lies in $183$ results. Every two-clock call is also a one-clock call, $22$
+of the $24$ wrong calls are among the $183$ that the two-clock rule declines to make, and
+those $183$ held $88\%$ of the time, which is below the level. The rule with no assumption
+about how late voters vote makes no call on the first day and no wrong call on any day,
+and its calls begin in earnest on day five. Speed is again bought with an assumption, and
+here the record says which assumption is false. Appendix~\ref{sec:arr} reports the data
+handling, the calibration by range of credibility, a rule that bounds the gap between
+early and late voters, and the treatment of bursts of votes.
+
+\section{The frontier}\label{app:frontier}
+\input{ec27-frontier}
+
+\input{bibliography}
+
+\end{document}

@@ -1,0 +1,36 @@
+% Main-text statement for Section "Attention across many proposals" of the EC version.
+% Offered by the attention thread; \input it or paste it. It restates
+% Theorem~\ref{thm:att:level} and Corollary~\ref{cor:att:fixed} of the appendix as one
+% theorem, with the idea of the proof. About a third of a page.
+
+\begin{theorem}[Early closing against a fixed quorum]\label{thm:attention}
+Let $J$ proposals have costs $T_1,\dots,T_J$ under a quorum rule. Let each vote go to an
+open proposal with the fewest votes so far, and let a proposal be closed when the rule
+calls it.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{The level.} If the budget $B$ is less than $\sum_jT_j$, let $\ell$ be the
+  largest $n$ with $\sum_j\min(T_j,n)\le B$. Every proposal with $T_j\le\ell$ is decided
+  with exactly $T_j$ votes, and every other proposal holds $\ell$ or $\ell+1$ votes. If
+  $B\ge\sum_jT_j$ every proposal is decided, and no allocation decides them all with
+  fewer than $\sum_jT_j$ votes.
+\item \emph{The same votes as a fixed quorum.} Let $B=Jn_q$, the votes with which a fixed
+  quorum of $n_q$ votes per proposal decides all $J$. Then every proposal with
+  $T_j\le n_q$ is decided, with $T_j$ votes in place of $n_q$; these include every
+  proposal whose tally of $n_q$ votes the rule would call. Every other proposal is decided
+  or holds at least $n_q+\lfloor S/J_>\rfloor$ votes when the budget runs out, where
+  $S=\sum_j(n_q-T_j)^{+}$ are the votes saved and $J_>=\#\{j:T_j>n_q\}$.
+\end{enumerate}
+\end{theorem}
+
+\ifdefined\narrativeversion
+The proof counts rounds (Appendix~\ref{sec:att}). The theorem holds for every quorum rule
+and every order in which votes arrive, with no probability in it: it needs only that
+closing a proposal does not change who votes on the others.
+\else
+The proof counts rounds (Appendix~\ref{sec:att}). Every open proposal receives its $n$th
+vote before any receives its $(n+1)$th, so the first $n$ rounds take
+$\sum_j\min(T_j,n)$ votes and a proposal of cost $n$ is decided in round $n$; the budget
+completes rounds $1$ to $\ell$. The theorem holds for every quorum rule and every order
+in which votes arrive, with no probability in it: it needs only that closing a proposal
+does not change who votes on the others.
+\fi

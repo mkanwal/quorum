@@ -1,0 +1,34 @@
+1. Exact checks on random instances
+   level theorem            {'trials': 20000, 'violations': 0}
+   fixed-quorum comparison  {'trials': 20000, 'violations': 0}
+   waiting-time bound       {'trials': 20000, 'violations': 0, 'largest ratio seen': 1.8124}
+2. The cost of one decision (share of members, simple majority)
+   curve rule on orders within the bound: {'N': 400, 'r': 0.2, 'orders tried': 4091, 'orders within the bound': 4000, 'wrong calls': 0, 'calls later than the guaranteed turnout': 0, 'mean T / guaranteed': 0.506}
+   margin (points):              5     10     20     30     50
+   curve rule, r = 0.1:        50.0   20.0    5.9    2.7    1.0
+   curve rule, r = 0.2:        80.0   50.0   20.0   10.0    3.8
+   curve rule, r = 0.3:        90.0   69.2   36.0   20.0    8.3
+   rule, c =    5, 90% level:  81.5   67.5   48.3   36.4   23.5
+   rule, c =   10, 90% level:  76.6   59.8   38.6   26.9   15.6
+   rule, c =   20, 90% level:  69.8   49.9   28.0   17.7    9.4
+   rule, c =   40, 90% level:  60.9   38.7   18.4   10.6    5.2
+   rule, c = 10, 95% level:   80.9   66.2   46.1   33.7   20.3
+   curve rule, r = 0.1: mean share when the margin is uniform on [0, 1/2]: 14.7%;  margin a 30% fixed quorum is safe for: 7.6 pts
+   curve rule, r = 0.2: mean share when the margin is uniform on [0, 1/2]: 27.5%;  margin a 30% fixed quorum is safe for: 15.3 pts
+   curve rule, r = 0.3: mean share when the margin is uniform on [0, 1/2]: 38.4%;  margin a 30% fixed quorum is safe for: 22.9 pts
+   rule, c = 10, 90%: mean share when the margin is uniform on [0, 1/2]: 39.8%
+   rule, c = 10, 90%: margin above which a fixed quorum is backed: 30% quorum: 26.7 pts, 40% quorum: 19.1 pts, 50% quorum: 13.9 pts
+   price of caution: r at which the curve rule costs what random arrival costs, alpha = 0.1: N = 100: 0.215, N = 10000: 0.021
+3. Illustration: 20 proposals, community of 100, the rule with c = 10 at 90%
+   exact, rule: {'votes to decide all': 796.8, 'wrong when all are decided': 0.062}
+   exact, 30% fixed quorum: {'n_q': 30, 'backed by the rule': 9.032, 'wrong': 1.195}
+   simulated, same votes as a 30% quorum: {'J': 20, 'N': 100, 'n_q': 30, 'budget': 600, 'fixed: backed by the rule': 9.028, 'fixed: wrong': 1.199, 'stat: decided': 12.326, 'stat: wrong': 0.002, 'stat: votes used': 599.448, 'votes on a proposal still open': 40.656, 'votes saved S': 81.479, 'votes to decide all': 796.475, 'stat: decided (se)': 0.0317, 'stat: wrong (se)': 0.0004, 'share of periods in which the budget decides everything': 0.02}
+   exact, 50% fixed quorum: {'n_q': 50, 'backed by the rule': 14.118, 'wrong': 0.784}
+   simulated, same votes as a 50% quorum: {'J': 20, 'N': 100, 'n_q': 50, 'budget': 1000, 'fixed: backed by the rule': 14.081, 'fixed: wrong': 0.782, 'stat: decided': 19.877, 'stat: wrong': 0.06, 'stat: votes used': 797.081, 'votes on a proposal still open': 81.819, 'votes saved S': 326.084, 'votes to decide all': 798.434, 'stat: decided (se)': 0.0077, 'stat: wrong (se)': 0.0024, 'share of periods in which the budget decides everything': 0.97}
+4. Steering policies, 20 proposals, community of 100, the rule with c = 10 at 90%
+   level        {'mean wait (votes)': 555.9, 'relative to clairvoyant': 1.85, 'decided within 600 votes': 12.24, 'decided within 1000 votes': 19.86}
+   random       {'mean wait (votes)': 550.9, 'relative to clairvoyant': 1.83, 'decided within 600 votes': 12.23, 'decided within 1000 votes': 19.87}
+   nearest      {'mean wait (votes)': 384.5, 'relative to clairvoyant': 1.28, 'decided within 600 votes': 15.88, 'decided within 1000 votes': 19.95}
+   contested    {'mean wait (votes)': 777.0, 'relative to clairvoyant': 2.59, 'decided within 600 votes': 0.73, 'decided within 1000 votes': 19.55}
+   uncertain    {'mean wait (votes)': 655.2, 'relative to clairvoyant': 2.18, 'decided within 600 votes': 6.52, 'decided within 1000 votes': 19.81}
+   clairvoyant  {'mean wait (votes)': 300.3, 'relative to clairvoyant': 1.0, 'decided within 600 votes': 17.18, 'decided within 1000 votes': 19.97}

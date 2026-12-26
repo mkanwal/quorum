@@ -1,0 +1,46 @@
+Community of 400, simple majority, members in favour uniform.
+Participation-monotone at every belief and level tested: True
+
+Calibration at the 90% and 99% levels: votes, wrong calls stated (%), wrong calls made (%)
+  World: random order
+    whole votes, no allowance (random-sample rule)   90%:   13.7   6.98   6.981   99%:   52.4   0.80   0.803
+    whole votes, one side up to 2x                   90%:   48.5   8.36   4.453   99%:  120.7   0.77   0.064
+    whole votes, one side up to 4x                   90%:  124.5   8.04   1.290   99%:  189.8   0.67   0.001
+    current rule (c = 10)                            90%:  159.3   9.67   0.064   99%:  217.9   0.92   0.001
+  World: one side up to 2x
+    whole votes, no allowance (random-sample rule)   90%:   13.0   6.95  11.565   99%:   48.2   0.81   5.570
+    whole votes, one side up to 2x                   90%:   44.7   8.41   7.355   99%:  115.2   0.77   0.583
+    whole votes, one side up to 4x                   90%:  119.0   8.11   2.196   99%:  184.5   0.67   0.012
+    current rule (c = 10)                            90%:  155.9   9.71   1.493   99%:  215.2   0.92   0.307
+  World: one side up to 4x
+    whole votes, no allowance (random-sample rule)   90%:   11.6   6.88  18.452   99%:   41.0   0.80  12.830
+    whole votes, one side up to 2x                   90%:   36.7   8.43  14.177   99%:   99.6   0.79   5.371
+    whole votes, one side up to 4x                   90%:  104.0   8.35   6.045   99%:  170.3   0.69   0.438
+    current rule (c = 10)                            90%:  147.1   9.74   5.145   99%:  208.1   0.93   1.937
+  World: supporters 2x
+    whole votes, no allowance (random-sample rule)   90%:   12.4   6.94  15.520   99%:   44.6   0.80   9.737
+    whole votes, one side up to 2x                   90%:   41.3   8.45  10.270   99%:  109.7   0.78   1.246
+    whole votes, one side up to 4x                   90%:  113.9   8.16   3.080   99%:  179.5   0.68   0.027
+    current rule (c = 10)                            90%:  152.8   9.73   2.987   99%:  212.7   0.92   0.713
+
+Votes needed for a given probability of a wrong call, moving the level
+  World: random order                     5.0%     2.0%     1.0%     0.5%     0.2%     0.1%
+    whole votes, no allowance (random-sample rule)       19.9     36.9     48.6     58.0     68.7     75.8
+    whole votes, one side up to 2x                       45.3     68.4     85.6     98.7    108.5    116.0
+    whole votes, one side up to 4x                       68.0    106.2    127.7    136.5    148.1    156.9
+    current rule (c = 10)                                   -        -        -     87.0    119.3    143.8
+  World: one side up to 2x                     5.0%     2.0%     1.0%     0.5%     0.2%     0.1%
+    whole votes, no allowance (random-sample rule)       53.7     94.6        -        -        -        -
+    whole votes, one side up to 2x                       58.6     90.9    104.5    117.2    129.6    136.5
+    whole votes, one side up to 4x                       79.5    120.6    132.7    144.8    160.8    169.3
+    current rule (c = 10)                                   -    135.9    173.9    201.2    223.1    233.9
+  World: one side up to 4x                     5.0%     2.0%     1.0%     0.5%     0.2%     0.1%
+    whole votes, no allowance (random-sample rule)          -        -        -        -        -        -
+    whole votes, one side up to 2x                      103.3    146.3        -        -        -        -
+    whole votes, one side up to 4x                      110.2    140.5    157.1    168.2    178.2    184.6
+    current rule (c = 10)                               149.1    206.4    229.9    243.5    254.2        -
+  World: supporters 2x                     5.0%     2.0%     1.0%     0.5%     0.2%     0.1%
+    whole votes, no allowance (random-sample rule)       84.6        -        -        -        -        -
+    whole votes, one side up to 2x                       72.2     98.9    112.9    123.0    133.0    139.2
+    whole votes, one side up to 4x                       88.4    121.7    134.1    146.6    162.4    168.4
+    current rule (c = 10)                               112.6    173.0    201.9    219.7    234.2    240.5
