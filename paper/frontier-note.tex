@@ -1,0 +1,1085 @@
+% Note on the trade-off frontier of quorum rules. Separate from the paper; nothing in the
+% paper's files is changed by it. Numbers: code/frontier.py (tests: code/test_frontier.py),
+% figure: code/fig_frontier.py, table of numbers: paper/tables/frontier/frontier_numbers.txt.
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[paperwidth=8.5in,paperheight=11in,textwidth=5.5in,textheight=8.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\W}{\mathcal{W}}
+
+\title{The Frontier of Quorum Rules\\[2pt]\large A note for the statistical quorum paper}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{What this note does.} It turns the idea of a trade-off frontier into
+statements in the paper's own framework, and tests them. The short version:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item There is a frontier between attention and wrong calls, and it can be computed
+  exactly. Every rule on it calls the likelier side and stops when the probability that
+  the whole community would agree reaches a level (Theorem~\ref{thm:frontier}, proved).
+  Under random order that level depends only on the number of votes cast, so the rule is
+  a statistical quorum in the paper's sense (computed for communities of $20$ to $200$,
+  not proved).
+\item A fixed quorum is inside the frontier under every belief, for a reason that needs no
+  probability: it keeps a vote open after its own decision can no longer change
+  (Theorem~\ref{thm:assumption}, proved). A rule under which a vote against never helps a
+  proposal has no such waste, and is the fastest rule that is never wrong on its own
+  assumption. Our rule is of that kind, and so is a fixed quorum once its waste is
+  removed.
+\item \emph{Our rule is not on the frontier} when wrong calls are counted by their
+  probability. In a community of $100$ it spends about $40$ votes where $30$ would give
+  the same reliability, both when votes arrive in random order and in the paper's own
+  test with one side more eager (Section~\ref{sec:test}, computed). This qualifies a
+  claim in the paper. No setting of its two parameters puts it on the frontier, and the
+  gap grows with the size of the community (Section~\ref{sec:evidence}, computed).
+\item Better information about the silent members moves the frontier outward, by an
+  amount that has a formula (Proposition~\ref{prop:outward}).
+\item With many proposals and one budget, the same family of rules trades the number of
+  questions settled against their reliability, and against how much hearing the unsettled
+  ones get (Proposition~\ref{prop:many}).
+\end{itemize}
+Table~\ref{tab:status} at the end lists every claim as proved, computed exactly, found by
+search, simulated, or false. An independent check with separate code reproduced every
+number in Sections~\ref{sec:one} to~\ref{sec:many} and confirmed both theorems and the
+propositions; its corrections are applied here.
+
+\section{The four quantities}\label{sec:quantities}
+
+Notation is the paper's. There are $N$ members with yes/no votes, the proposal passes in
+full if more than $\tau N$ are in favour, and after $n$ votes the tally is $Y$ in favour
+and $Z$ against. A \emph{world} is a community together with the order in which its
+members vote. A \emph{rule} watches the votes come in and may call accept or reject after
+any vote; if it has not called when the last member votes, the full count decides. For one
+proposal:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{Attention} is the number of votes cast before the call.
+\item \emph{Reliability} is whether the call matches the full result. A call that does not
+  is a \emph{wrong call}.
+\end{itemize}
+With several proposals and a budget of $B$ votes between them there are two more:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{Decisiveness} is the number of proposals called before the budget runs out.
+\item \emph{Fairness of attention} is the least number of votes that any proposal still
+  open has received: how much of a hearing the community guarantees to a question that it
+  does not settle.
+\end{itemize}
+A rule \emph{dominates} another if it is at least as good on every quantity and better on
+one. The \emph{frontier} is the set of rules that nothing dominates. Which rules are on it
+depends on what is believed about the silent members, and the paper gives two ways to
+state a belief: as a probability, or as a bound on how different the silent members may
+be. The frontier has a form in each.
+
+\section{One decision: attention against wrong calls}\label{sec:one}
+
+\paragraph{The probability reading.} Let a belief be a probability distribution over
+worlds. Under it a rule has an expected attention $a$, the mean number of votes at its
+call, and a probability $e$ of a wrong call. Write $C$ for the credibility of the votes
+seen so far, the probability under the belief that the proposal passes in full.
+
+\begin{theorem}[The frontier consists of statistical quorums]\label{thm:frontier}
+Fix a belief and consider all rules, including rules that toss coins.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item The set of achievable pairs $(a,e)$ is convex, and a rule is on the frontier only if
+  it minimises $e+\lambda a$ for some price $\lambda\ge0$ of one vote in units of wrong
+  calls (or spends the fewest votes possible).
+\item For each $\lambda>0$ the minimum is attained by this rule. Define the loss from a
+  history onward by backward induction from the last vote, where it is zero:
+  \[
+    V=\min\bigl\{\min(C,1-C),\ \lambda+\E[V_{\text{next}}]\bigr\}.
+  \]
+  Stop at the first history where $\min(C,1-C)\le\lambda+\E[V_{\text{next}}]$, and call
+  the side whose credibility is above one half.
+\item Hence every rule on the frontier calls the side that is more likely under the
+  belief, and stops as soon as the chance of being wrong, $\min(C,1-C)$, is at most
+  $\alpha=\lambda+\E[V_{\text{next}}]$: the price of one more vote plus the risk that will
+  remain after it. If votes arrive in random order, $C$ and $\alpha$ depend on the votes
+  cast only through the tally.
+\end{enumerate}
+\end{theorem}
+
+The proof is in the appendix; it is the standard argument for sequential tests. The
+content for us is part~(c). A community that knows what it believes about its silent
+members, and wants no wasted votes and no avoidable wrong calls, must stop by comparing
+the credibility with a level. The only freedom on the frontier is the price $\lambda$,
+that is, how many votes one wrong call is worth. That is the knob. In part~(c) the level
+may depend on the tally. What makes the frontier rules quorums in the paper's sense is
+that under random order it does not: in every case computed there is one level for each
+number of votes cast, so the rule accepts when $C\ge1-\alpha_n$ and rejects when
+$C\le\alpha_n$. That is a computation (communities of $20$, $51$, $100$ and $200$, up to
+$1{,}200$ prices), not a theorem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/frontier.png}
+\caption{\textbf{The frontier between attention and wrong calls, and where the rules sit.}
+A community of $100$, simple majority, every number of members in favour equally likely.
+Each rule is a point: the average number of votes before its call, and how often the call
+is wrong (logarithmic scale). \textbf{(a)} Votes arrive in random order. The curve is the
+exact frontier (Theorem~\ref{thm:frontier}); nothing can lie below it. Fixed quorums
+(dashed, diamonds at $30\%$ and $50\%$) are far inside. The arrows remove their waste
+without changing a single decision (Theorem~\ref{thm:assumption}). The random-sample rule
+(triangle) and the audit rule (square), both at the $90\%$ level, are almost on the
+frontier. Our rule (circle, $c=10$, $90\%$ level) is $10$ votes inside it. An absolute
+majority (star) is never wrong and costs $70$ votes. \textbf{(b)} One side, unknown which,
+is up to twice as eager to vote. Every rule makes more wrong calls. The solid curve joins
+the best rules found by search among rules that see only the tally; the dotted curve is
+the same when the rule is told which side is eager and by how much. The gap between them
+is what information about the silent members is worth.}
+\label{fig:frontier}
+\end{figure}
+
+\paragraph{The frontier, computed.} Take the belief of the paper's random-sample rule:
+every number of members in favour is equally likely and votes arrive in random order.
+For a community of $100$ the frontier is then exact (Figure~\ref{fig:frontier}a). Reading
+along it, a community can have $6.4\%$ wrong calls for $10$ votes on average, $1.9\%$ for
+$20$, $0.31\%$ for $30$, and $0.015\%$ for $40$. Table~\ref{tab:points} places the
+paper's rules against it.
+
+\begin{table}[t]
+\centering
+\caption{Where the rules sit. Community of $100$, simple majority, members in favour
+uniform on $0$ to $100$. ``Frontier'' columns give the wrong calls that the frontier
+achieves with the same votes, and the votes with which it achieves the same wrong calls
+(random order; exact). In the last two columns the ratio of each supporter's to each
+opponent's chance of casting the next vote is drawn from
+$\{\tfrac12,\tfrac1{\sqrt2},1,\sqrt2,2\}$.}
+\label{tab:points}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Random order} & \multicolumn{2}{c}{One side more eager}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+ & & Wrong & \multicolumn{2}{c}{Frontier} & & Wrong\\
+\cmidrule(lr){4-5}
+Rule & Votes & (\%) & wrong (\%) & votes & Votes & (\%)\\
+\midrule
+Random-sample rule, $90\%$ & 9.5 & 7.06 & 6.77 & 9.1 & 9.1 & 10.6\\
+Audit rule, $90\%$ & 30.7 & 0.34 & 0.26 & 29.5 & 29.5 & 2.04\\
+Our rule, $c=10$, $90\%$ & 39.8 & 0.31 & 0.016 & 30.0 & 39.0 & 2.01\\
+Fixed $30\%$ quorum & 30.0 & 5.98 & 0.31 & 10.6 & 30.0 & 9.93\\
+\quad without its waste & 21.0 & 5.98 & 1.65 & 10.6 & 20.8 & 9.93\\
+Fixed $50\%$ quorum & 50.0 & 3.92 & $<0.001$ & 14.4 & 50.0 & 7.79\\
+\quad without its waste & 34.8 & 3.92 & 0.085 & 14.4 & 34.6 & 7.79\\
+Absolute majority & 69.5 & 0 & 0 & & 69.1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things stand out. First, every fixed quorum of $2$ to $99$ votes is strictly inside
+the frontier. A $30\%$ quorum spends $30$ votes and is wrong $6.0\%$ of the time; the
+frontier gets the same reliability from $10.6$ votes, or one twentieth of the wrong calls
+from the same $30$. Second, a credibility threshold held at one level is nearly optimal:
+the random-sample rule at $90\%$ is wrong $7.06\%$ of the time where the frontier allows
+$6.77\%$. The exact frontier rule lets the level drift, stricter near the end of the vote
+when few votes remain to be saved, but the drift buys little. Third, our rule is not on
+this frontier, which Section~\ref{sec:test} takes up.
+
+\section{The same frontier read as an assumption}\label{sec:assumption}
+
+The second reading of the paper asks how different the silent members would have to be.
+It has its own notion of a frontier, with no probability in it.
+
+\begin{definition}\label{def:terms}
+A \emph{tally rule} has a set $A$ of tallies at which it accepts and a set $R$ at which
+it rejects, and calls the first time the tally enters either. The empty tally, before any
+vote, counts as a tally and is in neither set.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Its \emph{assumption} $\W$ is the set of worlds in which the tally never lies in
+  $A$ unless the proposal passes in full, and never in $R$ unless it fails. These are the
+  worlds in which the voters never mislead the rule.
+\item It \emph{wastes votes} if, after some votes, the call it will make is the same
+  whatever the remaining votes are and in whatever order they come, and it has not called.
+\item It is \emph{participation-monotone} if a vote against never moves a tally into $A$,
+  a vote in favour never moves a tally into $R$, and it has called by the time the full
+  result is certain. This is the paper's ``no reward for staying home''.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[No waste, and fastest on its own assumption]\label{thm:assumption}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{Waste puts a rule inside every frontier.} If a rule wastes votes, the rule
+  that calls as soon as the call is determined makes the same call in every world and
+  uses fewer votes. A fixed quorum of $n_q\ge2$ votes wastes votes: once more than
+  $\tau n_q$ votes are in favour, or so many against that this can no longer happen, its
+  decision is fixed and it keeps the vote open.
+\item \emph{Fastest on its own assumption.} A participation-monotone rule is never wrong
+  in any world of its assumption $\W$. Any other rule that is never wrong on $\W$,
+  including one that sees the whole history or tosses coins, calls no earlier in any
+  world of $\W$. In particular the rule wastes no votes.
+\item \emph{More trust, fewer votes, in every world.} If two participation-monotone rules
+  have $A\subseteq A'$ and $R\subseteq R'$, the second calls no later in every world, and
+  its assumption is the smaller: $\W'\subseteq\W$. The absolute majority has the smallest
+  sets. Its assumption is every world, so it is the fastest rule that is never wrong
+  without any assumption.
+\end{enumerate}
+\end{theorem}
+
+Part~(a) is the first move, \emph{onto the frontier}, and it holds whatever one believes.
+A $30\%$ quorum in a community of $100$ accepts at $16$ votes to none in the same worlds
+in which it would have accepted at $30$ votes, so the last $14$ votes buy nothing.
+Removing the waste takes the $30\%$ quorum from $30$ votes to $21$ and the $50\%$ quorum
+from $50$ to $35$ on average, with identical decisions (the arrows in
+Figure~\ref{fig:frontier}a).
+
+Part~(b) is the precise sense in which every quorum rule is an assumption about the
+silent members, and in which a rule can be efficient for its assumption. The rule of the
+paper, the audit rule, the random-sample rule, the bounded-correlation curve and the
+absolute majority are all participation-monotone, so each is the fastest rule that is
+safe on its own assumption. The property the paper proves for a different purpose, that a
+vote against never helps a proposal, is what makes this true. A fixed quorum as usually
+run fails it and fails the conclusion. With its waste removed it satisfies both, so
+part~(b) separates rules that waste votes from the rest. It does not separate statistical
+quorums from fixed ones. That is the work of Theorem~\ref{thm:frontier}: a fixed quorum
+without its waste is still far inside the frontier (Table~\ref{tab:points}).
+
+Part~(c) is the second move, \emph{along the frontier}. The rules of one family, for
+example ours at levels from $99\%$ down to $60\%$, are nested. Each step trusts the voters
+more, calls sooner in every world, and gives up exactly the worlds that lie between the
+two assumptions. Nothing is free on this path, and choosing a point on it is choosing how
+far voters may speak for the silent.
+
+\section{Is our rule on the frontier?}\label{sec:test}
+
+In the assumption reading, yes, by Theorem~\ref{thm:assumption}(b), but so is every rule
+without waste under which a vote against never helps, so that reading does not single our
+rule out. In the probability reading the answer from the computation is no, and the size
+of the gap is the same in both worlds we tried.
+
+\paragraph{Random order.} Our rule ($c=10$, $90\%$ level) spends $39.8$ votes and is wrong
+$0.31\%$ of the time. The frontier reaches $0.31\%$ with $30.0$ votes. The audit rule at
+the $90\%$ level, at $30.7$ votes and $0.34\%$, is almost on the frontier. The paper says
+as much: under random order the audit rule is the better choice.
+
+\paragraph{One side more eager.} The paper's case for our rule is robustness when voters
+are not a random sample. Its test lets each supporter be twice as likely as each opponent
+to cast the next vote. We made the test two-sided, with the ratio drawn from
+$\{\tfrac12,\tfrac1{\sqrt2},1,\sqrt2,2\}$, and searched for good rules that see only the
+tally (Figure~\ref{fig:frontier}b). Our rule spends $39.0$ votes and is wrong $2.01\%$ of
+the time. Tossing a coin between two rules found by the search is wrong equally often
+with $29.4$ votes, and another such pair is wrong $0.46\%$ of the time with $39$ votes.
+No search is needed to see the
+gap: the audit rule run at the $99\%$ level spends $38.9$ votes and is wrong $0.58\%$ of
+the time. With supporters exactly twice as eager, as in the paper's table, the comparison
+at equal attention is $37.9$ votes and $1.3\%$ for the audit rule at $99\%$ against
+$38.2$ votes and $3.7\%$ for ours. This is an average over communities and not a win in
+each one. In communities with $20$ to $59$ members in favour the audit rule at $99\%$
+takes more votes than ours, up to $19$ more at an even split (and at $45$ in favour is
+wrong $5.7\%$ of the time against $19.3\%$). Our rule's loss on the average comes from two
+places: lopsided votes, where it waits for $17$ unanimous votes, and near ties, where it
+is lenient late. In split communities without a near tie ($30$ to $44$ or $56$ to $70$ in
+favour) it is within half a vote of the exact frontier for that belief and beats the
+audit and random-sample families at equal votes (independent check). The ``ten
+votes'' are also for a belief that spreads communities evenly. If the belief is centred
+on contested votes our rule is still inside the random-order frontier, by less: $61.9$
+votes against $53.0$ when $30$ to $70$ members are in favour, $75.8$ against $69.6$ for
+$40$ to $60$, and $80.4$ against $74.8$ when every member tosses a fair coin (independent
+check).
+
+\paragraph{What this corrects.} The paper compares the rules at the same stated level of
+$90\%$. At that level our rule makes fewer wrong calls under selection than the audit
+rule, but it also waits for about ten more votes. Compared at equal attention the
+advantage goes the other way. The reason is the shape of our rule's boundary. It asks for
+more than the efficient rules early (it makes no call before $17$ unanimous votes, where
+they call at $10$ to none) and for less late (it accepts $45$ to $35$, where they wait for $48$ to
+$32$). When one side is more eager the tally stays biased late into the vote, and that is
+where our rule is lenient.
+
+\paragraph{What still holds for our rule.} Three things. It wastes no votes and is the
+fastest rule on its own assumption (Theorem~\ref{thm:assumption}). It is far better than
+a fixed quorum on both axes: $40$ votes and $0.31\%$ against $50$ votes and $3.9\%$. And
+its caution does not depend on the size of the community, which the rules that beat it
+cannot say: to match our rule's caution the random-sample rule must be run at the
+$99.97\%$ level in a community of $100$ and at about $1-10^{-10}$ in a community of
+$400$. A rule that is on the random-order frontier for one community size is a different
+rule for the next. (Section~\ref{sec:evidence} shows that this argument is weaker than
+it looks: the bounded-correlation curve is also free of the community's size and is more
+efficient.) Our rule's beliefs are not the conditional probabilities of any single
+distribution over worlds (checked: the belief at a tally is not a mixture of the beliefs
+at the two tallies that can follow it; the independent check found no such distribution
+for communities up to $12$). That does not mean no belief makes the rule optimal. By
+Theorem~\ref{thm:assumption}(b), under any belief spread over the rule's own assumption
+and a small enough price of a vote, a rule that calls earlier anywhere loses more in
+wrong calls than it saves, so our rule minimises $e+\lambda a$ (confirmed by linear
+programme for a community of $10$). The same is true of every participation-monotone
+rule, so it says the rule is consistent, not that it is special.
+
+\section{More evidence on the current rule}\label{sec:evidence}
+
+Section~\ref{sec:test} compared rules at one setting each. Here every rule is given all of
+its settings and the rules are compared at equal reliability: the votes each family needs
+for a given probability of a wrong call. The question was whether a smaller $c$ or a lower
+level simply slides our rule to the frontier.
+
+\begin{table}[h]
+\centering
+\caption{Share of the community (\%) that has voted at the call, on average, when each
+family is set to make $1\%$ wrong calls. ``Large'' is the limit of a very large community.
+A dash means the family does not reach $1\%$ at any setting tried ($52.4$ is from the
+independent check, at a stricter level than we tried). All values exact
+except the best rules found, which are by search.}
+\label{tab:evidence}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Random order} & \multicolumn{3}{c}{One side up to $2\times$} &
+ \multicolumn{3}{c}{One side up to $4\times$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Community & 100 & 400 & 100 & 400 & large & 100 & 400 & large\\
+\midrule
+Frontier, or best rules found & 24.0 & 11.6 & 34.3 & & & 45.7 & & \\
+Current rule, $c=2$ & 36.6 & 18.2 & 52.2 & 48.4 & 43.6 & 60.6 & 59.9 & 58.8\\
+Current rule, $c=10$ & 30.3 & 15.2 & 46.5 & 44.0 & 40.0 & 57.4 & 57.5 & 57.4\\
+Current rule, $c=50$ & 24.8 & 13.0 & 38.9 & 38.1 & 37.9 & 52.4 & -- & --\\
+Bounded-correlation curve & 24.7 & 12.2 & 36.1 & 29.7 & 25.6 & 50.3 & 47.3 & 45.5\\
+Audit rule & 25.4 & 14.0 & 35.2 & 28.8 & & 49.0 & 46.4 & \\
+Whole votes, a higher bar & 24.1 & 12.2 & 36.0 & 29.4 & none & 49.5 & -- & none\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The answer is no (Table~\ref{tab:evidence}; other targets from $5\%$ to $0.1\%$, early
+voting up to eight times stronger, and one-sided early voting give the same ordering).
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{A smaller $c$ is worse at every reliability in every world tried.} A larger
+  $c$ is better, and $c=N$ is the rule in which every vote counts in full. The discount
+  itself is what costs votes.
+\item \emph{Lowering the level does not help.} Moving the level moves our rule along its
+  own curve, and that curve lies inside the others at every point below about $5\%$ wrong
+  calls. At $5\%$ the gap is small ($12.8$ votes against $12.2$ under random order); it
+  widens as the target tightens.
+\item \emph{The gap grows with the community.} Under random order our rule at $c=10$
+  needs a quarter more votes than the frontier in a community of $100$ and a third more
+  in one of $400$ for $1\%$ wrong calls; for $0.1\%$ it needs a third more and then twice
+  as many. With one side up to twice as eager it needs $44\%$ of a community of $400$
+  where three other families need $29\%$, and in a very large community $40\%$ where the
+  curve needs $26\%$.
+\item \emph{Whole votes with a higher bar is efficient in a small community and has no
+  meaning in a large one.} In a community of $100$ it is within about two votes of the
+  best rules found. But the bar it needs depends on the size of the community (to match
+  the current rule's caution, $99.97\%$ at $100$ and about $1-10^{-10}$ at $400$), its
+  stated confidence is not its error rate, and in a very large
+  community no fixed bar protects it: if supporters are twice as eager it calls at once
+  and is wrong in every community with a third to a half in favour.
+\end{itemize}
+
+\section{A rule that means what it says}\label{sec:calibrated}
+
+The comparison points to one cause. Our rule's caution is a discount on each vote, which
+is not a statement about any world, so its confidence is not a probability under any
+single belief. Theorem~\ref{thm:frontier} says what to do instead: write the belief down
+as one distribution over worlds, with the doubt about the voters inside it, and stop at a
+level of the resulting probability.
+
+\begin{definition}[Whole votes with an allowance for eagerness]\label{def:calibrated}
+Every number of members in favour is equally likely. Each member in favour is $w$ times
+as likely as each member against to cast the next vote, and $w$ is unknown: $\log w$ is
+spread evenly between $-\log k$ and $\log k$. The \emph{credibility} of a tally is the
+probability, under this belief, that the proposal passes in full given the tally. The
+rule accepts when it is at least $1-\alpha$ and rejects when it is at most $\alpha$.
+\end{definition}
+
+The parameter $k$ says how much more eager one side may be, and nobody says which side.
+With $k=1$ this is the random-sample rule. Every vote counts in full: the caution comes
+from $k$ alone. This is the paper's own selection test, used as the assumption instead of
+as a test. The credibility has no closed form; it is computed exactly from the same table
+of tallies as every other number here (in the computations $\log w$ takes five evenly
+spaced values for $k=2$ and $k=4$, seven for $k=8$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/calibrated.png}
+\caption{\textbf{A rule that means what it says is also the efficient one.} A community of
+$100$ in which one side, unknown which, is up to twice as eager to vote. Each curve is one
+rule as its level moves. \textbf{(a)} The wrong calls a rule says it will make against the
+wrong calls it makes. On the dashed line the two agree. The rule of
+Definition~\ref{def:calibrated} with $k=2$ is almost on it. The current rule makes far
+fewer wrong calls than it says, which is what its extra votes buy. Whole votes with no
+allowance make several times more than they say. The band shows the first rule when the
+world is milder than it assumes (random order, lower edge) and harsher (supporters exactly
+twice as eager, upper edge). \textbf{(b)} Votes against wrong calls made. The first rule
+follows the best rules found by search. The current rule needs $4$ to $13$ more votes for
+the same reliability.}
+\label{fig:calibrated}
+\end{figure}
+
+\paragraph{Calibration.} Take a community of $100$ and the world the rule assumes, $k=2$.
+At the $90\%$ level the rule says it will be wrong $8.0\%$ of the time and is wrong
+$7.2\%$; at $99\%$ it says $0.72\%$ and makes $0.60\%$ (Figure~\ref{fig:calibrated}a). The
+small remainder is on the safe side and has a known cause: the credibility conditions on
+the tally, and the order in which the votes came carries a little more. With $k=1$ under
+random order the match is exact ($7.06\%$ and $7.06\%$). The current rule at $90\%$ says
+$9.1\%$ and makes $2.0\%$ in this world and $0.3\%$ under random order. Its statement is
+about right only if one side is up to eight times as eager ($9.2\%$ and $9.2\%$), so that
+is the selection it is implicitly braced for.
+
+\paragraph{Its frontier.} Moving the level traces the rule's own curve
+(Figure~\ref{fig:calibrated}b, Table~\ref{tab:calibrated}). In the world it assumes it is
+within half a vote of the best rules found by search once the target is $2\%$ wrong calls
+or tighter, and within two votes at $5\%$, for $k=2$, $4$ and $8$. The current rule is $4$
+to $13$ votes behind in the same worlds. It is
+behind even in the world where its own statement is right: with one side up to eight
+times as eager, $1\%$ wrong calls cost it $61$ votes against $52$.
+
+\begin{table}[h]
+\centering
+\caption{Votes needed, in a community of $100$, for a given probability of a wrong call.
+The rule of Definition~\ref{def:calibrated} in the world it assumes, the best rules found
+there, and the current rule ($c=10$) at whatever level reaches the target.}
+\label{tab:calibrated}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+World & Rule & $5\%$ & $2\%$ & $1\%$ & $0.2\%$\\
+\midrule
+Random order & Frontier (exact) & 12.2 & 19.6 & 24.0 & 31.7\\
+ & Whole votes, $k=1$ & 12.8 & 20.0 & 24.2 & 31.8\\
+ & Current rule & 13.1 & 23.0 & 30.3 & 42.0\\
+\addlinespace
+One side up to $2\times$ & Best rules found & 19.5 & 29.0 & 34.3 & 42.6\\
+ & Whole votes, $k=2$ & 20.0 & 29.5 & 34.5 & 42.7\\
+ & Current rule & 24.4 & 39.0 & 46.5 & 55.9\\
+\addlinespace
+One side up to $4\times$ & Best rules found & 30.3 & 40.6 & 45.7 & 52.7\\
+ & Whole votes, $k=4$ & 31.6 & 41.0 & 45.9 & 52.7\\
+ & Current rule & 39.7 & 52.1 & 57.4 & 63.0\\
+\addlinespace
+One side up to $8\times$ & Best rules found & 36.8 & 47.4 & 52.2 & 58.2\\
+ & Whole votes, $k=8$ & 38.7 & 47.8 & 52.2 & 58.1\\
+ & Current rule & 46.9 & 57.2 & 61.0 & 64.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A community of $400$.} The same holds, more strongly. In the world it assumes
+($k=2$) the rule at the $90\%$ level says $8.4\%$ and makes $7.4\%$; the current rule says
+$9.7\%$ and makes $1.5\%$. For $1\%$ wrong calls it needs about $105$ votes, a quarter of
+the community, where the current rule needs $174$ and the other families of
+Table~\ref{tab:evidence} about $116$. With $k=4$ in its own world it needs $157$ against
+$230$. A vote against never helps here either ($16$ settings).
+
+\paragraph{When the assumption is wrong.} Three cases, for the rule with $k=2$.
+\emph{The world is milder} (random order): it is cautious, $4.4\%$ wrong where it says
+$7.9\%$, and pays three to four votes more than the random-order frontier at equal
+reliability. \emph{The world is one-sided} (supporters exactly twice as eager, the edge
+of what it allows): it says $8.1\%$ and makes $10.0\%$ at the $90\%$ level, $0.73\%$ and
+$1.2\%$ at $99\%$. \emph{The world is harsher} (one side up to four times as eager): it
+says $8.0\%$ and makes $13.2\%$; at $99\%$, $0.75\%$ and $4.0\%$. So an assumption that is
+too mild shows up as overconfidence. It hardly shows up as inefficiency: at equal wrong
+calls in the harsher world the $k=2$ rule needs about one vote more than the $k=4$ rule
+($47.1$ against $45.9$ for $1\%$). The shape of the rule is robust; what the level means
+depends on $k$. A calibrated rule is calibrated on average over the worlds it allows, and
+cannot be in each of them separately.
+
+\paragraph{Community by community.} Set the new rule ($k=2$) to make the same $2.0\%$
+wrong calls as the current rule at $90\%$ when one side is up to twice as eager. It then
+uses $29.5$ votes against $39.0$. The saving is where the independent check located the
+current rule's loss. In lopsided communities (under $30$ or over $70$ in favour) it uses
+$13$ votes against $26$: the current rule waits for $17$ unanimous votes, the new one
+calls at $5$. Near ties ($45$ to $55$ in favour) it is wrong $11\%$ of the time against
+$17\%$, because it is stricter late: it does not accept $45$ to $35$. The current rule is
+the better of the two in split communities without a near tie ($30$ to $44$ or $56$ to
+$70$ in favour), where it is wrong $0.5\%$ of the time against $2.5\%$, at $53$ votes
+against $47$. The independent check found the same from the other side: for a belief made
+only of such communities the current rule is within half a vote of the exact frontier.
+So the comparison is an average, and a community that expected only such votes would
+choose differently.
+
+\paragraph{No reward for staying home.} At every $k$ and level computed ($54$ rules, a
+community of $100$) a vote against never helps the proposal, so
+Theorem~\ref{thm:assumption}(b) applies. This is computed and not proved, and
+Section~\ref{sec:limits}(f) qualifies it.
+
+\paragraph{Can $k$ be learned?} Partly. Among members who do vote, who votes early is
+recorded, and the paper's section on deadlines already estimates it from past votes
+(support arrives earlier on Wikipedia, with a stable direction; on Polkadot the direction
+flips). That is evidence about $k$ for the members who will vote by the deadline. For
+members who never vote there is no evidence in any dataset we know: nobody observes how
+they would have voted. For them $k$ is an assumption, and the honest report is the
+paper's second reading: how large $k$ would have to be to overturn the call. Within one
+vote the order of the votes also carries evidence about eagerness (a share in favour that
+falls as the vote goes on), which a rule that looks only at the tally does not use.
+
+\paragraph{What is not done.} A proof of the monotonicity. (A formula for very large
+communities is in Section~\ref{sec:limits}.) Other forms of selection than
+eagerness, for instance a bound on the correlation. The values of $k$ that data support.
+
+\section{What the independent check adds}\label{sec:limits}
+
+The independent check reproduced every number of Sections~\ref{sec:evidence}
+and~\ref{sec:calibrated} with its own code and by simulation. For a community of $16$ it
+computed the exact optimum over all rules, including rules that use the order of the
+votes: the best tally rule is within $0.007$ votes of it and the rule of
+Definition~\ref{def:calibrated} within $0.03$. It confirmed that the stated figure is the
+right yardstick and why stated and made differ: if the credibility also conditions on the
+vote still being open, the two agree exactly ($8.111\%$ and $8.111\%$), but that
+credibility depends on the level and cannot be tabulated once. It then found six limits,
+which change the recommendation. The numbers in (a), (b) and (d) to (f) are the check's.
+
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{The level means what it says only if communities split as assumed.} The
+  belief says every split is equally likely. Where votes are usually close the rule is
+  overconfident at its stated level: for communities with $30$ to $70$ in favour the
+  $k=2$ rule at $90\%$ says $7.9\%$ and makes $16.0\%$; for fair coins $7.1\%$ and
+  $25.8\%$. The current rule: $8.7\%$ and $5.0\%$; $7.9\%$ and $14.0\%$.
+\item \emph{Real votes.} On $1{,}601$ Wikipedia candidacies ($70\%$ threshold, result
+  among those who voted) the $k=2$ rule at $90\%$ states $136$ wrong calls and makes
+  $121$; at $99\%$ it states $12$ and makes $37$. With $k=4$ at $99\%$: $11$ and $12$.
+  The current rule: $142$ and $28$; $12$ and $8$. The eagerness seen in those votes has
+  a median ratio of $1.26$ toward supporters, above $2$ in an eighth of candidacies. So
+  $k=2$ fits the bulk of real votes and a $99\%$ level needs about $k=4$. At equal
+  wrong calls made, the share of votes used on those candidacies is $21\%$ for $k=2$
+  against $28.5\%$ for the current rule at $5\%$ wrong, $37\%$ against $40\%$ at $2\%$,
+  and $48.5\%$ against $50\%$ at $1\%$ (where the count is $16$ wrong calls). So the new
+  rule is ahead on real votes too, by $2$ to $8$ votes of $100$, less than in the model
+  world.
+\item \emph{A few unanimous votes settle a proposal, whatever the size of the community:}
+  $3$ at the $90\%$ level and $7$ at $99\%$ for $k=2$; $4$ and $12$ for $k=4$. The
+  current rule waits for $17$ and $30$ in a community of $100$ and for $157$ and $286$ in
+  one of $1{,}000$. A small bloc that votes first decides (Table~\ref{tab:bloc}).
+\item \emph{Stronger eagerness than allowed.} With supporters four times as eager the
+  $k=2$ rule at $90\%$ is wrong $21\%$ of the time and the current rule $11\%$.
+\item \emph{The grid is part of the rule.} We used five values of $\log w$, which puts
+  $40\%$ of the belief on the two extremes. With $41$ values the $k=2$ rule at $90\%$
+  uses $14.4$ votes, says $7.6\%$ and makes $7.0\%$ (five values: $15.7$, $8.0\%$,
+  $7.2\%$). We reran this: the numbers change a little and the picture does not. With
+  $41$ values and the matching world, $1\%$ wrong calls cost the new rule $32$ votes and
+  the current rule $44$ ($k=2$), or $43$ and $55$ ($k=4$), and the credibility is monotone
+  for both in a community of $100$.
+\item \emph{No reward for staying home is not proved, and with five values the
+  credibility itself is not monotone.} In a community of $400$ with $k=4$ the
+  credibility at $129$ to $103$ rises by $0.00016$ after one more vote against. With
+  $41$ values there is no such case, and every rule computed ($350$ settings) is
+  participation-monotone, because the rises sit near credibility $0.6$. The paper's
+  proposition is about the credibility and cannot be carried over as written.
+\end{enumerate}
+
+\paragraph{A fair comparison.} Point (a) compares rules at the same stated level, which
+Section~\ref{sec:test} warned against. Table~\ref{tab:fair} sets each rule to make the
+same $2.0\%$ wrong calls as the current rule in the base world (every split equally
+likely, one side up to twice as eager) and then moves it, unchanged, to other worlds.
+
+\begin{table}[h]
+\centering
+\caption{Wrong calls (\%) and, in brackets, votes, in a community of $100$. Every rule is
+set to $2.0\%$ wrong calls in the base world; the level this takes is in the first
+column. ``Unanimous'' is the number of unanimous first votes that settle a proposal.
+Columns: one side up to four times as eager; supporters exactly four times as eager;
+close votes (each member in favour with a probability drawn from a Beta$(10,10)$
+distribution) and fair coins, each with one side up to twice as eager. The last row is
+whole votes with a belief that votes are close and no eagerness. Exact.}
+\label{tab:fair}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Unan- & Base & Up to & Suppor- & Close, & Coins,\\
+Rule (level) & imous & world & $4\times$ & ters $4\times$ & to $2\times$ & to $2\times$\\
+\midrule
+Current rule ($90\%$) & 17 & 2.0 (39) & 5.8 (37) & 10.8 (34) & 6.4 (60) & 14.0 (70)\\
+Whole votes, $k=2$ ($96.7\%$) & 5 & 2.0 (30) & 6.9 (26) & 13.5 (22) & 5.6 (55) & 9.6 (67)\\
+\quad and 17 for the winner ($91.9\%$) & 17 & 2.0 (35) & 7.2 (32) & 14.1 (29) & 6.1
+(55) & 11.9 (66)\\
+Whole votes, close votes ($98.7\%$) & 15 & 2.0 (36) & 6.5 (33) & 12.2 (31) & 6.3
+(57) & 13.2 (68)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things follow. First, at equal reliability the whole-vote rule is not more fragile
+in close communities: it makes about as many wrong calls there as the current rule, with
+fewer votes. What changes in close communities is what the stated level means. Second,
+it is somewhat more fragile to eagerness beyond its allowance ($13.5\%$ against $10.8\%$
+with supporters four times as eager), because it has heard fewer votes. Third, the
+largest difference is the first column. The current rule's ten extra votes are not all
+waste: about half of them buy protection against an early bloc, which the comparison of
+Sections~\ref{sec:test} to~\ref{sec:calibrated} did not measure. With the same protection
+added, the whole-vote rule saves about $4$ votes of $100$, not $10$. The growth of the
+gap with the size of the community (Section~\ref{sec:evidence}) has the same source: the
+current rule's protection is a fixed share of the community.
+
+\paragraph{What the discount is.} The current rule predicts the silent members' share in
+favour as $(1+\tfrac{c}{N}Y)/(2+\tfrac{c}{N}n)=(s+Y)/(2s+n)$ with $s=N/c$. Counting a
+vote as a tenth is the same, for that prediction, as counting every vote in full and
+starting each side with $s=N/c$ imaginary votes: ten each in a community of $100$. The
+discount is a belief that votes are usually close, stated indirectly, together with
+extra spread. The last row of Table~\ref{tab:fair} is such a belief stated directly
+($s=30$, no eagerness, whole votes, a closed form): it behaves like the current rule in
+every world of the table, with about $3$ fewer votes.
+
+\paragraph{An early bloc, and plain fixes.} Let a bloc vote in favour first and the other
+members, split evenly at random, follow in random order (Table~\ref{tab:bloc}). Any rule
+falls to a bloc as large as the number of unanimous votes that settles it. The plainest
+fix, no call before $10$ votes are cast, stops a bloc of $3$ but breaks ``no reward for
+staying home'': a vote against can complete the minimum and trigger acceptance. Asking
+instead for a minimum number of votes \emph{for the winning side} gives the same
+protection and keeps the property, since a vote against never adds to the winner's
+count. Starting with imaginary votes also works and keeps it.
+
+\begin{table}[h]
+\centering
+\caption{Wrong calls (\%) when a bloc votes in favour first; community of $100$, the
+other members' split uniform, random order. The second column is the cost in the base
+world of Table~\ref{tab:fair}: votes and wrong calls there. All at the $90\%$ level.
+Exact.}
+\label{tab:bloc}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Base world & \multicolumn{3}{c}{Bloc of} & A vote against\\
+\cmidrule(lr){3-5}
+Rule & votes, wrong & 3 & 5 & 10 & never helps\\
+\midrule
+Current rule & 39.0, 2.0 & 0.3 & 0.4 & 0.7 & yes\\
+Whole votes, $k=2$ & 15.7, 7.2 & 49 & 48 & 45 & yes\\
+\quad no call before 10 votes cast & 24.2, 3.9 & 2.9 & 8.1 & 45 & no\\
+\quad 10 votes for the winner & 25.9, 3.4 & 1.7 & 4.1 & 45 & yes\\
+\quad 20 votes for the winner & 36.3, 2.1 & 0.3 & 0.5 & 2.4 & yes\\
+\quad 10 imaginary votes a side & 31.8, 1.6 & 0.4 & 1.8 & 45 & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Is each stated number worth it?} The allowance $k$ is: it is the paper's
+point, and without it the stated confidence is wrong whenever one side is more eager
+($7\%$ said, $11\%$ made). A belief about how close votes are ($s$) is not, as a way to
+save votes: set to equal reliability, the rule with $s=3$ or $s=10$ uses the same votes
+as the rule without ($29.3$ and $29.9$ against $29.5$). It matters only for what the
+level means, and Wikipedia's votes are consistent with the even spread at the $90\%$
+level. The guard against a bloc is a choice about a different risk, and costs about five
+votes of $100$ for the protection the current rule gives.
+
+\paragraph{A formula for large communities (from the independent check).} When the
+community is large no chance is left in the order. Write $a$ and $b$ for the votes in
+favour and against as shares of the community. With eagerness $w$ the result is a tie
+exactly when $a=\tfrac12\bigl(1-(1-2b)^{w}\bigr)$, so the proposal passes for every
+eagerness up to $k$ exactly when
+\[
+  a>\tfrac12\bigl(1-(1-2b)^{k}\bigr),\qquad\text{and fails for all of them when}\qquad
+  a\le\tfrac12\bigl(1-(1-2b)^{1/k}\bigr).
+\]
+For $k=2$ the first condition is $a>2b(1-b)$. Read the other way, the eagerness that
+would overturn a result is $k^{*}=\ln(1-2a)/\ln(1-2b)$, with $a$ the winning side's share
+of the community and $b$ the losing side's: for the United Kingdom's 2016 referendum $k^{*}=1.17$. In
+its own world this rule never errs and calls at $21\%$ turnout on average for $k=2$,
+$35\%$ for $k=4$ and $45\%$ for $k=8$ (the curve that never errs: $37\%$). A unanimous
+start settles at once, as in (c).
+
+\paragraph{What a switch would cost the paper (from the independent check).} Results
+that do not use the rule are untouched: the identity, the tipping points, the audit
+theorem, the impossibility, the late-votes theorem, the attention theorem (its numbers
+change), and Theorem~\ref{thm:assumption}. Lost or to redo: the proof that the rule does
+not reward staying home; the closed form outside large communities; the paragraph on a
+$17\%$ turnout; and the paper's example. With $40$ in favour and supporters twice as
+eager the current rule is wrong $0.85\%$ of the time at $80$ votes, and the new rule set
+to the same average votes $1.7\%$ at $87$. Near a tie it reverses: with $48$ in favour,
+$11\%$ against $68\%$.
+
+\section{Can a community read the belief off its own past votes?}\label{sec:fitted}
+
+Section~\ref{sec:limits} left one way to stay on the frontier without a guard: let each
+community fit the belief to its own history, both how its votes usually end and how
+different early voters are from late ones. A community whose votes are usually close
+would then wait for more than a handful of votes by itself. We tested this on real votes,
+with the pass marks fixed and committed before any vote was replayed. \emph{It fails.}
+
+\paragraph{The test.} Every vote counts in full. The split is a Beta$(a,b)$ fitted to
+the final counts of past votes, and the logarithm of the eagerness ratio is normal with a
+mean and a spread fitted to the order of past votes, all by maximum likelihood. Votes are
+ordered by date; the earlier half is used to fit and the later half to test. The data
+are $1{,}891$ Wikipedia candidacies for administrator with at least $30$ timed votes
+(passes above $70\%$ in favour) and $282$ Polkadot referenda with at least $30$ voting
+accounts (one account one vote, simple majority). Neither has a fixed electorate, so the
+community of a vote is those who voted in it, and a wrong call is one the final count
+overturns. The marks: (C1) at the $90\%$ and $99\%$ bars the wrong calls made are within
+two standard deviations of those stated; (C2) at $5\%$, $2\%$ and $1\%$ wrong calls the
+rule uses at most $2$ votes in $100$ more than the best rival; (C3) where votes are
+usually close (nine results in ten within $10$ points of the threshold), ten unanimous
+first votes do not settle a proposal and a bloc of ten adds at most $2$ points of wrong
+calls.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$90\%$ bar} & \multicolumn{2}{c}{$99\%$ bar}
+ & \multicolumn{3}{c}{votes used (\%) at wrong calls of}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+ & stated & made & stated & made & $5\%$ & $2\%$ & $1\%$\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Wikipedia, the $946$ later candidacies}}\\
+belief fitted to the earlier half & $84$ & $197$ & $7.2$ & $66$ & $33.7$ & $46.3$ & $51.7$\\
+\quad the split only (random order) & $70$ & $200$ & $6.5$ & $90$ & $36.0$ & -- & --\\
+whole votes, allowance $2$ & $78$ & $115$ & $6.6$ & $44$ & $34.0$ & $44.9$ & $52.1$\\
+whole votes, allowance $4$ & $80$ & $80$ & $5.9$ & $12$ & $33.8$ & $45.0$ & $51.1$\\
+allowance set by backtest ($4.8$) & $77$ & $65$ & $5.4$ & $7$ & $33.5$ & $45.9$ & $51.6$\\
+current rule ($c=10$) & $83$ & $29$ & $6.5$ & $6$ & $32.5$ & $47.5$ & $56.5$\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Polkadot, the $141$ later referenda}}\\
+belief fitted to the earlier half & $10.4$ & $17$ & $0.8$ & $1$ & $32.6$ & $41.7$ & $44.4$\\
+\quad the split only (random order) & $12.7$ & $35$ & $1.0$ & $11$ & $29.0$ & $37.7$ & --\\
+whole votes, allowance $2$ & $10.7$ & $17$ & $1.0$ & $3$ & $28.1$ & $37.2$ & $42.6$\\
+whole votes, allowance $4$ & $11.2$ & $8$ & $0.9$ & $1$ & $27.3$ & $41.1$ & $47.3$\\
+allowance set by backtest ($13.5$) & $9.1$ & $3$ & $0.4$ & $0$ & $34.5$ & $48.9$ & $54.1$\\
+current rule ($c=10$) & $12.4$ & $4$ & $1.0$ & $0$ & $28.5$ & $44.1$ & $47.1$\\
+\bottomrule
+\end{tabular}
+\caption{Rules replayed on real votes that were not used to fit them. Stated and made
+are numbers of wrong calls; a dash means the rule never gets that reliable. The fitted
+belief is far too confident; the current rule is never too confident; at equal wrong
+calls the rules use nearly the same share of the votes.}\label{tab:fitted}
+\end{table}
+
+\paragraph{C1, calibration: fails.} The fitted rule is the least honest rule in
+Table~\ref{tab:fitted}. On Wikipedia it states $84$ wrong calls at the $90\%$ bar and
+makes $197$ ($13$ standard deviations), and at $99\%$ it states $7$ and makes $66$. The
+reason is plain. History says that most candidates pass (the fitted split is
+Beta$(1.93, 0.37)$, a typical share of $84\%$ in favour), so two votes in favour settle a
+candidacy. The first two votes were both in favour in $788$ of the $946$ later
+candidacies, and $188$ of those failed. The fitted eagerness (supporters typically
+$1.35$ times as eager, between $0.7$ and $2.6$) does not repair it: the first handful of
+voters are far less typical of the rest than one ratio for the whole vote can say.
+Restricting to candidacies that ran their full term, the selection of the independent
+check, gives the same verdict ($59$ stated, $113$ made). On Polkadot the fitted rule
+states $10.4$ and makes $17$ at $90\%$, and the eagerness fitted on the earlier half
+(spread $0.88$) is twice what the later half shows ($0.41$): the quantity is not stable.
+
+\paragraph{C2, the frontier: passes on Wikipedia, fails on Polkadot.} At equal wrong
+calls the fitted rule is within $1.4$ votes in $100$ of the best rival on Wikipedia and
+up to $5.3$ behind on Polkadot. The larger lesson of the last three columns is that on
+real votes every sensible rule uses nearly the same share of the votes at equal
+reliability. The current rule needs between $0$ and $5$ votes in $100$ more than the
+whole-vote rules (on full-term candidacies $2$ to $5$), not the $10$ of the idealised
+comparison in Section~\ref{sec:evidence}.
+
+\paragraph{C3, a small early group: fails.} For a community whose votes are usually
+close (Beta$(34,34)$, random order) $9$ unanimous first votes settle a proposal among
+$100$ members and $11$ among $400$ ($16$ and $20$ at the $99\%$ bar), and a bloc of ten
+voting first lifts the wrong calls from $8\%$ to $27\%$ and from $9\%$ to $33\%$. Adding
+the eagerness seen on Wikipedia, without a direction, gives $14$ and $19$. With the
+splits fitted to Wikipedia and Polkadot themselves, whose votes are mostly lopsided, $2$
+and $3$ votes settle. Under any belief of this kind the number that settles is a number
+of votes and never a share of the community; the current rule asks for $17$ of $100$
+and $64$ of $400$ at a simple majority.
+
+\paragraph{One number set by a backtest: mixed.} A plainer recipe was fixed after the
+Wikipedia result and before any Polkadot vote was replayed: keep every split equally
+likely and choose the allowance $k$ for which, on the earlier half, the wrong calls made
+are closest to those stated at both bars. On Wikipedia this gives $k=4.8$ in both halves
+and is calibrated on the later half ($77$ stated, $65$ made; $5.4$ and $7$), though that
+half had been seen with $k=2$ and $4$ before. On Polkadot, the blind test, it gives
+$k=13.5$ where the later half wants $4$, and it uses $7$ to $12$ votes in $100$ more than
+needed. On full-term Wikipedia candidacies it gives $2.8$ and is too confident at $99\%$
+($5.5$ stated, $13$ made). So a community with a long and stable record can set one
+number this way; a short or changing record cannot carry it.
+
+\paragraph{What held up.} Two things. Whole votes with a fixed allowance of $4$ is close
+to calibrated on both data sets without any fitting. And the current rule is the only
+rule here that never states fewer wrong calls than it makes: on Wikipedia $83$ stated
+and $29$ made at $90\%$, $6.5$ and $6$ at $99\%$; on Polkadot $12.4$ and $4$, $1.0$ and
+$0$. Its distance from the frontier in the idealised model is the price of asking for a
+share of the community before a few early voters can settle anything, and on real votes,
+where the first voters are not typical, that price is small.
+
+\section{Pushing the frontier outward}\label{sec:outward}
+
+The third move is better information about the silent members: the clock, in the paper's
+section on deadlines, and delegation, in the second paper.
+
+\begin{proposition}[Information moves the frontier outward]\label{prop:outward}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{Probability reading.} Under one belief, the frontier of the rules that see
+  the votes and a further signal lies on or below the frontier of the rules that see only
+  the votes.
+\item \emph{Assumption reading.} If information shows that the world lies in the
+  assumption $\W'$ of a more trusting participation-monotone rule
+  ($A\subseteq A'$, $R\subseteq R'$), that rule is never wrong and calls no later in
+  every world.
+\item \emph{The price of selection.} For the bounded-correlation family, where the
+  correlation between voting and opinion is at most $r$, a proposal whose lead stays at
+  its full margin $\Delta$ over the threshold is called at turnout $f$ with
+  \[
+    \frac{f}{1-f}=\frac{r^{2}\,\tau(1-\tau)}{\Delta^{2}} .
+  \]
+  So the odds of the turnout that a decision costs are proportional to the square of the
+  selection that remains unexplained. Information that halves $r$ divides them by four.
+\end{enumerate}
+\end{proposition}
+
+Parts~(a) and~(b) are immediate: a rule may ignore a signal, and
+Theorem~\ref{thm:assumption}(c) orders the rules. Part~(c) restates the cost formula of
+the paper's attention section. With $r=0.2$ and a margin of $10$ points a decision costs
+half the community; with $r=0.1$ it costs a fifth.
+
+In Figure~\ref{fig:frontier}b the two curves measure this for the eagerness test. A rule
+that is told which side is eager, and by how much, reaches $2\%$ wrong calls with about
+$20$ votes where the best rule found without that knowledge needs $29$. Knowing the
+selection is worth as much as not having it: the random-order frontier also reaches $2\%$
+at about $20$ votes.
+
+\paragraph{The condition.} All of this holds only if the information is right. A rule
+built on a false belief is not on any frontier; it is at a point that its own accounts
+misstate. The paper's Wikipedia replay is the example. The one-clock rule expected $2.5$
+wrong calls among its $560$ first-day calls and made $24$. The two-clock rule expected
+$11.6$ and made $2$. The first is overconfident and the second cautious, and only a
+calibrated rule sits where it says it sits.
+
+\section{A budget and many proposals}\label{sec:many}
+
+Now let $J$ proposals share a budget of $B$ votes. Write $T_j$ for the number of votes at
+which the rule calls proposal $j$, and assume with the paper's attention section that
+closing one proposal does not change who votes on another.
+
+\begin{proposition}[Decisiveness against reliability and against fairness]\label{prop:many}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+\item \emph{Against reliability.} Within a nested family of participation-monotone rules,
+  a more trusting rule has $T_j'\le T_j$ for every proposal in every world. With the same
+  budget and the same allocation of votes it decides every proposal that the stricter
+  rule decides, and possibly more, on the smaller assumption.
+\item \emph{Against fairness.} Suppose every proposal must either be decided or receive at
+  least $m$ votes. The largest number of proposals that $B$ votes can decide is
+  \[
+    D^{*}(m)=\#\{j:T_j\le m\}+k^{*},
+  \]
+  where $k^{*}$ is the largest $k$ such that the $k$ smallest of the increments $T_j-m$
+  over the proposals with $T_j>m$ sum to at most $B-\sum_j\min(T_j,m)$,
+  and $D^{*}(m)$ never rises as the floor $m$ rises. With $m=0$ it is reached by
+  deciding the cheapest proposals first. The largest floor the budget allows is the
+  level $\ell$ of the paper's attention theorem, reached by spreading attention evenly.
+\end{enumerate}
+\end{proposition}
+
+Part~(b) assumes that the costs $T_j$ are known, so it is a benchmark for any way of
+steering attention and not a procedure.
+
+\paragraph{The numbers.} Take the paper's example: $20$ proposals in a community of
+$100$, support spread evenly, and the $600$ votes that a $30\%$ quorum would spend.
+
+For part~(a), with attention spread evenly, our rule decides $3.3$ proposals at the
+$98\%$ level, $7.5$ at $95\%$, $12.2$ at $90\%$, $18.3$ at $80\%$ and all $20$ at $70\%$,
+with $0.001$, $0.14$ and $0.62$ wrong decisions at the last three levels (simulation).
+The fixed quorum also decides all $20$ on these votes and gets $1.2$ wrong. So at the
+fixed quorum's own decisiveness the rule makes about half as many wrong decisions, and at
+its own $90\%$ level it makes almost none and leaves eight questions open.
+
+For part~(b), at the $90\%$ level, deciding the cheapest first settles $17.2$ of the $20$
+and gives the hardest questions no votes at all. Promising every open question $20$ votes
+still settles $16.4$. Promising $32$ votes settles $15.3$. Spreading attention evenly
+gives every open question $41$ votes and, with what is left spent on the cheapest open
+questions, settles $12.8$ (simulation, costs known in advance; plain even attention
+settles $12.2$). Fairness is cheap until the last step: half of an even hearing costs less than
+one decision in twenty. The attention section's simulation gives the figures a platform
+could reach without knowing the costs: $12.2$ for even attention and $15.9$ when votes
+are steered to the question nearest to settled.
+
+\section{Summary and what it suggests}\label{sec:summary}
+
+\begin{table}[h]
+\centering
+\caption{Status of each claim.}
+\label{tab:status}
+\small
+\begin{tabular}{@{}p{3.55in}p{1.75in}@{}}
+\toprule
+Claim & Status\\
+\midrule
+Every rule on the frontier calls the likelier side and stops when the credibility
+reaches a level (Theorem~\ref{thm:frontier}) & Proved\\
+The level depends only on the number of votes cast (random order) & Computed for
+$N=20$ to $200$, not proved\\
+Every fixed quorum of $2$ to $99$ votes is strictly inside the random-order frontier &
+Computed exactly, $N=100$\\
+A rule that wastes votes is inside every frontier; a fixed quorum wastes votes
+(Theorem~\ref{thm:assumption}a) & Proved\\
+A participation-monotone rule is the fastest rule that is never wrong on its own
+assumption (Theorem~\ref{thm:assumption}b,c) & Proved; also checked by enumeration for
+$N=7,8,10$. Holds for a fixed quorum without its waste too\\
+Our rule is on the frontier under random order & False: $39.8$ votes against $30.0$\\
+Our rule is on the frontier when one side is more eager & False: a coin toss between
+two rules found has the same wrong calls with $29.4$ votes\\
+Some setting of $c$ and the level puts our rule on the frontier
+(Section~\ref{sec:evidence}) & False in every case computed; the gap grows with the
+community\\
+Our rule is more robust to selection than the audit rule & True at the same stated
+level, false at equal attention\\
+Some belief makes our rule exactly optimal & True, for beliefs confined to its own
+assumption and a small price of a vote (Theorem~\ref{thm:assumption}b); its stated
+beliefs are not one distribution\\
+Whole votes with an allowance for eagerness (Definition~\ref{def:calibrated}) says what
+it does and is near the best rules found & Computed exactly, $N=100$ and $400$, when the
+belief holds; overconfident where votes are closer or eagerness stronger than assumed
+(Section~\ref{sec:limits})\\
+A vote against never helps under that rule & Computed for $350$ settings, not proved;
+the credibility itself is not monotone on a coarse grid\\
+The current rule's extra votes are waste & Half true: about half buy protection against
+an early bloc (Table~\ref{tab:fair})\\
+The best rules under selection (Figure~\ref{fig:frontier}b) & Found by search; they show
+what is achievable, not that nothing better exists\\
+Information moves the frontier outward (Proposition~\ref{prop:outward}) & Proved; the
+size in Figure~\ref{fig:frontier}b is by search\\
+Decisiveness against fairness (Proposition~\ref{prop:many}b) & Proved for known costs;
+numbers by simulation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{For the paper's story.} The three moves survive in this form. \emph{Onto the
+frontier}: stop wasting votes (Theorem~\ref{thm:assumption}a), and use a credibility
+threshold (Theorem~\ref{thm:frontier}). \emph{Along it}: one knob, the level, or
+equivalently how many votes a wrong call is worth. \emph{Outward}: information about the
+silent members, worth the square of the selection it explains
+(Proposition~\ref{prop:outward}). Figure~\ref{fig:frontier} could serve as a sixth figure
+or replace part of the third, and Figure~\ref{fig:calibrated} is the picture of the
+recommendation below.
+
+\paragraph{Recommendation.} It is for the authors, and nothing in the paper has been
+changed. It has been revised twice: after the independent check
+(Section~\ref{sec:limits}) and after the test on real votes (Section~\ref{sec:fitted}).
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \emph{What defines the frontier.} A stated belief about the silent members, every
+  vote counted in full, and a bar on the probability. When the belief holds, the bar
+  means what it says and no rule does better (Theorem~\ref{thm:frontier},
+  Section~\ref{sec:calibrated}). A fixed quorum is inside every frontier.
+\item \emph{Why not simply stand on it.} Because the belief cannot be read off a
+  community's own history (Section~\ref{sec:fitted}): a belief fitted to past votes was
+  wrong two to nine times as often as it said, and under every belief of this kind a
+  handful of unanimous first votes settles a proposal, however large the community. The
+  first voters are not typical, and no fitted number captured that.
+\item \emph{Our suggestion.} Keep the current rule as the main rule and use the frontier
+  as the yardstick. Say what the rule pays: about $10$ votes in $100$ against the
+  frontier of the idealised model, and $0$ to $5$ on real votes. Say what it buys: it
+  asks for a share of the community before early voters can settle anything, and it
+  never overstated its confidence on Wikipedia or Polkadot. The constant $c$ is the
+  community's own setting, as in the 2018 draft; a community with a record can check it
+  by a backtest, and should accept only settings whose stated wrong calls are not below
+  those made.
+\item \emph{The alternative on the frontier} is whole votes with a fixed allowance of
+  $4$. It is close to calibrated on both data sets, but about ten unanimous first votes
+  settle a proposal at the $99\%$ bar and four at the $90\%$ bar, at any size.
+\item \emph{Either way} the paragraph ``What our rule is for'' needs rewording: its
+  claim of robustness holds at equal stated level, not at equal attention, and the
+  calibration paragraph should say that the rule is cautious at $90\%$ and about right
+  at $99\%$ on Wikipedia.
+\end{enumerate}
+
+\appendix
+\section{Proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:frontier}]
+(a) Tossing a coin once to choose between two rules gives the average of their two pairs
+$(a,e)$, so the achievable set is convex. There are finitely many rules that toss no
+coins, and every rule is a mixture of them, so the set is a polygon. A point of a convex
+polygon that no other point dominates lies on its lower-left boundary and therefore
+minimises $\lambda_e e+\lambda_a a$ over the set for some weights
+$\lambda_e,\lambda_a\ge0$, not both zero. If $\lambda_e>0$ divide by it. If $\lambda_e=0$
+the point minimises $a$.
+
+(b) For $\lambda>0$, $e+\lambda a$ is the expectation of $\lambda T$ plus the indicator
+of a wrong call, where $T$ is the number of votes at the call. Given the votes seen so
+far, calling accept is wrong with probability $1-C$ and calling reject with probability
+$C$, so stopping costs $\min(C,1-C)$ and the better call is the side above one half.
+Continuing costs $\lambda$ plus the expected loss from the next history on. The vote ends
+after at most $N$ votes, where the count is known and the loss is zero, so backward
+induction gives the least expected loss $V$ and shows that stopping exactly when stopping
+is no costlier than continuing attains it.
+
+(c) is a restatement, with $\alpha=\lambda+\E[V_{\text{next}}]$. Under random order the
+conditional distribution of the community and of the remaining votes given the votes seen
+depends only on the tally, and so do $C$ and $V$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:assumption}]
+(a) The modified rule calls at a history only when every continuation leads the original
+rule to that call, so the two agree in every world, and the modified rule has called
+strictly earlier in every world that passes through a history with waste. Its pair
+$(a,e)$ therefore has the same $e$ and a smaller $a$ under any belief that gives such a
+history positive probability. For the fixed quorum, after $n<n_q$ votes with
+$Y>\tau n_q$ the tally at $n_q$ has at least $Y$ votes in favour and the rule accepts;
+if $Y+(n_q-n)\le\tau n_q$ it cannot accept.
+
+(b) If the rule calls accept, the tally is in $A$, and in a world of $\W$ the proposal
+then passes; likewise for reject. So the rule is never wrong on $\W$. Now take a world in
+$\W$ and a history $h$ in it at which the rule has not called, so that no tally along $h$
+is in $A\cup R$. Let $w^{-}$ be the world that continues $h$ with every remaining member
+voting against. Since the last tally of $h$ is not in $A$ and the rule has called
+wherever the result is certain, $Y\le\tau N$ there, so $w^{-}$ fails. A vote against
+never moves a tally into $A$, so no tally of $w^{-}$ is in $A$. Hence $w^{-}\in\W$. In
+the same way the world $w^{+}$ that continues $h$ with every remaining member in favour
+passes, never has a tally in $R$, and is in $\W$. Any rule sees the same votes along $h$
+in all three worlds. If it called accept at $h$ with positive probability it would be
+wrong in $w^{-}$, and if it called reject it would be wrong in $w^{+}$. So it does not
+call at $h$. Finally, both calls remain possible after $h$, so the rule wastes no votes.
+
+(c) The first entry into $A'\cup R'$ is no later than the first entry into $A\cup R$. A
+world in which the tally is never in $A'$ unless the proposal passes has the same
+property for $A\subseteq A'$, and likewise for $R$, so $\W'\subseteq\W$. A
+participation-monotone rule accepts at every tally with $Y>\tau N$ and rejects at every
+tally from which acceptance is impossible; the absolute majority has exactly these sets,
+and they are never wrong in any world, so its assumption is the set of all worlds and
+part~(b) applies.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:many}]
+(a) is Theorem~\ref{thm:assumption}(c) applied to each proposal. (b) A proposal with
+$T_j\le m$ is decided by any allocation that respects the floor, at a cost of $T_j$
+votes. Every other proposal costs at least $m$ votes, and $T_j-m$ more if it is to be
+decided. So the floor costs $\sum_j\min(T_j,m)$ votes, and the rest of the budget decides
+the most proposals when it is spent on the smallest increments $T_j-m$. If an allocation
+respects a floor $m'>m$ and decides a set $S$, then deciding $S$ and giving every other
+proposal $\min(T_j,m)\le\min(T_j,m')$ votes respects the floor $m$ within the same
+budget, so $D^{*}(m)\ge D^{*}(m')$. The floor is feasible exactly when
+$\sum_j\min(T_j,m)\le B$, that is, $m\le\ell$.
+\end{proof}
+
+\section{How the numbers were computed}
+
+All values for one proposal are exact, by dynamic programming over the $5{,}151$ tallies
+of a community of $100$ for each number of members in favour
+(\texttt{code/frontier.py}; tests in \texttt{code/test\_frontier.py}, which also
+reproduce the paper's figures of $7.1\%$, $0.3\%$ and $0.78$ of $20$). The random-order
+frontier is the backward induction of Theorem~\ref{thm:frontier} at $141$ prices, joined
+by straight lines, which a coin toss achieves; with $1{,}200$ prices the curve is lower by
+at most $0.01$ points ($1.640\%$ against $1.647\%$ at $21$ votes). For a community of $4$
+it was checked against every one of the $3^{9}$ rules, and the independent check
+confirmed it by linear programme over all rules for communities of $6$ and $8$. With one side
+more eager the tally does not carry all the information in the order of the votes, so
+backward induction over tallies is not exact. The curves in Figure~\ref{fig:frontier}b
+come from a search that starts from several rules and resets one tally's call at a time
+to the best one given all the others, which can only lower $e+\lambda a$. Each rule it
+returns exists and its position is exact, so the curves show what is achievable; rules
+that do better may exist. The many-proposal numbers are simulations of $20{,}000$ draws.
+The comparison at equal reliability (Section~\ref{sec:evidence}) is
+\texttt{code/frontier\_sweep.py} with \texttt{frontier\_sweep\_report.py}, and
+\texttt{frontier\_limit.py} for very large communities, where a vote follows a path fixed
+by the share in favour and the eagerness. The rule of Definition~\ref{def:calibrated},
+its stated and made wrong calls and Figure~\ref{fig:calibrated} are
+\texttt{code/frontier\_calibrated.py} and \texttt{fig\_calibrated.py}. The comparisons
+of Section~\ref{sec:limits} that are ours (Tables~\ref{tab:fair} and~\ref{tab:bloc}) are
+\texttt{code/frontier\_robust.py}; Section~\ref{sec:fitted} is \texttt{code/frontier\_fitted.py}, whose docstring holds the criteria as committed before the runs; the rest of Section~\ref{sec:limits} is the independent check's
+(\texttt{proof-check/calibrated\_check.py} and \texttt{calibrated\_check\_extra.py}).
+
+\end{document}
