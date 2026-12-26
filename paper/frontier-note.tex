@@ -697,6 +697,112 @@ eager the current rule is wrong $0.85\%$ of the time at $80$ votes, and the new 
 to the same average votes $1.7\%$ at $87$. Near a tie it reverses: with $48$ in favour,
 $11\%$ against $68\%$.
 
+\section{Can a community read the belief off its own past votes?}\label{sec:fitted}
+
+Section~\ref{sec:limits} left one way to stay on the frontier without a guard: let each
+community fit the belief to its own history, both how its votes usually end and how
+different early voters are from late ones. A community whose votes are usually close
+would then wait for more than a handful of votes by itself. We tested this on real votes,
+with the pass marks fixed and committed before any vote was replayed. \emph{It fails.}
+
+\paragraph{The test.} Every vote counts in full. The split is a Beta$(a,b)$ fitted to
+the final counts of past votes, and the logarithm of the eagerness ratio is normal with a
+mean and a spread fitted to the order of past votes, all by maximum likelihood. Votes are
+ordered by date; the earlier half is used to fit and the later half to test. The data
+are $1{,}891$ Wikipedia candidacies for administrator with at least $30$ timed votes
+(passes above $70\%$ in favour) and $282$ Polkadot referenda with at least $30$ voting
+accounts (one account one vote, simple majority). Neither has a fixed electorate, so the
+community of a vote is those who voted in it, and a wrong call is one the final count
+overturns. The marks: (C1) at the $90\%$ and $99\%$ bars the wrong calls made are within
+two standard deviations of those stated; (C2) at $5\%$, $2\%$ and $1\%$ wrong calls the
+rule uses at most $2$ votes in $100$ more than the best rival; (C3) where votes are
+usually close (nine results in ten within $10$ points of the threshold), ten unanimous
+first votes do not settle a proposal and a bloc of ten adds at most $2$ points of wrong
+calls.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$90\%$ bar} & \multicolumn{2}{c}{$99\%$ bar}
+ & \multicolumn{3}{c}{votes used (\%) at wrong calls of}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+ & stated & made & stated & made & $5\%$ & $2\%$ & $1\%$\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Wikipedia, the $946$ later candidacies}}\\
+belief fitted to the earlier half & $84$ & $197$ & $7.2$ & $66$ & $33.7$ & $46.3$ & $51.7$\\
+\quad the split only (random order) & $70$ & $200$ & $6.5$ & $90$ & $36.0$ & -- & --\\
+whole votes, allowance $2$ & $78$ & $115$ & $6.6$ & $44$ & $34.0$ & $44.9$ & $52.1$\\
+whole votes, allowance $4$ & $80$ & $80$ & $5.9$ & $12$ & $33.8$ & $45.0$ & $51.1$\\
+allowance set by backtest ($4.8$) & $77$ & $65$ & $5.4$ & $7$ & $33.5$ & $45.9$ & $51.6$\\
+current rule ($c=10$) & $83$ & $29$ & $6.5$ & $6$ & $32.5$ & $47.5$ & $56.5$\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Polkadot, the $141$ later referenda}}\\
+belief fitted to the earlier half & $10.4$ & $17$ & $0.8$ & $1$ & $32.6$ & $41.7$ & $44.4$\\
+\quad the split only (random order) & $12.7$ & $35$ & $1.0$ & $11$ & $29.0$ & $37.7$ & --\\
+whole votes, allowance $2$ & $10.7$ & $17$ & $1.0$ & $3$ & $28.1$ & $37.2$ & $42.6$\\
+whole votes, allowance $4$ & $11.2$ & $8$ & $0.9$ & $1$ & $27.3$ & $41.1$ & $47.3$\\
+allowance set by backtest ($13.5$) & $9.1$ & $3$ & $0.4$ & $0$ & $34.5$ & $48.9$ & $54.1$\\
+current rule ($c=10$) & $12.4$ & $4$ & $1.0$ & $0$ & $28.5$ & $44.1$ & $47.1$\\
+\bottomrule
+\end{tabular}
+\caption{Rules replayed on real votes that were not used to fit them. Stated and made
+are numbers of wrong calls; a dash means the rule never gets that reliable. The fitted
+belief is far too confident; the current rule is never too confident; at equal wrong
+calls the rules use nearly the same share of the votes.}\label{tab:fitted}
+\end{table}
+
+\paragraph{C1, calibration: fails.} The fitted rule is the least honest rule in
+Table~\ref{tab:fitted}. On Wikipedia it states $84$ wrong calls at the $90\%$ bar and
+makes $197$ ($13$ standard deviations), and at $99\%$ it states $7$ and makes $66$. The
+reason is plain. History says that most candidates pass (the fitted split is
+Beta$(1.93, 0.37)$, a typical share of $84\%$ in favour), so two votes in favour settle a
+candidacy. The first two votes were both in favour in $788$ of the $946$ later
+candidacies, and $188$ of those failed. The fitted eagerness (supporters typically
+$1.35$ times as eager, between $0.7$ and $2.6$) does not repair it: the first handful of
+voters are far less typical of the rest than one ratio for the whole vote can say.
+Restricting to candidacies that ran their full term, the selection of the independent
+check, gives the same verdict ($59$ stated, $113$ made). On Polkadot the fitted rule
+states $10.4$ and makes $17$ at $90\%$, and the eagerness fitted on the earlier half
+(spread $0.88$) is twice what the later half shows ($0.41$): the quantity is not stable.
+
+\paragraph{C2, the frontier: passes on Wikipedia, fails on Polkadot.} At equal wrong
+calls the fitted rule is within $1.4$ votes in $100$ of the best rival on Wikipedia and
+up to $5.3$ behind on Polkadot. The larger lesson of the last three columns is that on
+real votes every sensible rule uses nearly the same share of the votes at equal
+reliability. The current rule needs between $0$ and $5$ votes in $100$ more than the
+whole-vote rules (on full-term candidacies $2$ to $5$), not the $10$ of the idealised
+comparison in Section~\ref{sec:evidence}.
+
+\paragraph{C3, a small early group: fails.} For a community whose votes are usually
+close (Beta$(34,34)$, random order) $9$ unanimous first votes settle a proposal among
+$100$ members and $11$ among $400$ ($16$ and $20$ at the $99\%$ bar), and a bloc of ten
+voting first lifts the wrong calls from $8\%$ to $27\%$ and from $9\%$ to $33\%$. Adding
+the eagerness seen on Wikipedia, without a direction, gives $14$ and $19$. With the
+splits fitted to Wikipedia and Polkadot themselves, whose votes are mostly lopsided, $2$
+and $3$ votes settle. Under any belief of this kind the number that settles is a number
+of votes and never a share of the community; the current rule asks for $17$ of $100$
+and $64$ of $400$ at a simple majority.
+
+\paragraph{One number set by a backtest: mixed.} A plainer recipe was fixed after the
+Wikipedia result and before any Polkadot vote was replayed: keep every split equally
+likely and choose the allowance $k$ for which, on the earlier half, the wrong calls made
+are closest to those stated at both bars. On Wikipedia this gives $k=4.8$ in both halves
+and is calibrated on the later half ($77$ stated, $65$ made; $5.4$ and $7$), though that
+half had been seen with $k=2$ and $4$ before. On Polkadot, the blind test, it gives
+$k=13.5$ where the later half wants $4$, and it uses $7$ to $12$ votes in $100$ more than
+needed. On full-term Wikipedia candidacies it gives $2.8$ and is too confident at $99\%$
+($5.5$ stated, $13$ made). So a community with a long and stable record can set one
+number this way; a short or changing record cannot carry it.
+
+\paragraph{What held up.} Two things. Whole votes with a fixed allowance of $4$ is close
+to calibrated on both data sets without any fitting. And the current rule is the only
+rule here that never states fewer wrong calls than it makes: on Wikipedia $83$ stated
+and $29$ made at $90\%$, $6.5$ and $6$ at $99\%$; on Polkadot $12.4$ and $4$, $1.0$ and
+$0$. Its distance from the frontier in the idealised model is the price of asking for a
+share of the community before a few early voters can settle anything, and on real votes,
+where the first voters are not typical, that price is small.
+
 \section{Pushing the frontier outward}\label{sec:outward}
 
 The third move is better information about the silent members: the clock, in the paper's
@@ -851,33 +957,34 @@ or replace part of the third, and Figure~\ref{fig:calibrated} is the picture of 
 recommendation below.
 
 \paragraph{Recommendation.} It is for the authors, and nothing in the paper has been
-changed. After the independent check (Section~\ref{sec:limits}) the recommendation is
-narrower than the one first written here.
+changed. It has been revised twice: after the independent check
+(Section~\ref{sec:limits}) and after the test on real votes (Section~\ref{sec:fitted}).
 \begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
-\item \emph{What is settled.} The principle: a quorum rule is a stated belief and a bar,
-  with every vote counted in full. When the belief holds the bar means what it says and
-  the rule is on the frontier (Theorem~\ref{thm:frontier}, Section~\ref{sec:calibrated}).
-  The current rule's discount is not such a belief. It is closest to a belief that votes
-  are usually close, with $N/c$ imaginary votes a side.
-\item \emph{What the choice is.} Whether a handful of unanimous first votes may settle a
-  proposal in a large community. If so, whole votes with the allowance $k$ is the rule,
-  and it saves a quarter of the votes ($30$ against $39$ of $100$ at equal reliability,
-  more in larger communities). If not, the rule needs a guard that grows with the
-  community, and then the saving over the current rule is about $4$ votes of $100$.
-\item \emph{Our suggestion.} Whole votes, the allowance $k$, and as the guard a minimum
-  number of votes for the winning side, stated as a share of the community. Each number
-  has a plain meaning and a place on the frontier: $k$ is how far voters may differ from
-  the silent, the guard is the size of bloc the community wants to be safe against, and
-  the bar is how many votes a wrong call is worth. The price is a table in place of a
-  formula in small communities, and a property that is computed and not yet proved.
-\item \emph{If the paper keeps the current rule,} it should say that the rule is
-  cautious, that it makes far fewer wrong calls than it states, and that part of its
-  extra votes buy protection against an early bloc. The paragraph ``What our rule is
-  for'' needs rewording either way: its claim of robustness holds at equal stated level,
-  not at equal attention.
+\item \emph{What defines the frontier.} A stated belief about the silent members, every
+  vote counted in full, and a bar on the probability. When the belief holds, the bar
+  means what it says and no rule does better (Theorem~\ref{thm:frontier},
+  Section~\ref{sec:calibrated}). A fixed quorum is inside every frontier.
+\item \emph{Why not simply stand on it.} Because the belief cannot be read off a
+  community's own history (Section~\ref{sec:fitted}): a belief fitted to past votes was
+  wrong two to nine times as often as it said, and under every belief of this kind a
+  handful of unanimous first votes settles a proposal, however large the community. The
+  first voters are not typical, and no fitted number captured that.
+\item \emph{Our suggestion.} Keep the current rule as the main rule and use the frontier
+  as the yardstick. Say what the rule pays: about $10$ votes in $100$ against the
+  frontier of the idealised model, and $0$ to $5$ on real votes. Say what it buys: it
+  asks for a share of the community before early voters can settle anything, and it
+  never overstated its confidence on Wikipedia or Polkadot. The constant $c$ is the
+  community's own setting, as in the 2018 draft; a community with a record can check it
+  by a backtest, and should accept only settings whose stated wrong calls are not below
+  those made.
+\item \emph{The alternative on the frontier} is whole votes with a fixed allowance of
+  $4$. It is close to calibrated on both data sets, but about ten unanimous first votes
+  settle a proposal at the $99\%$ bar and four at the $90\%$ bar, at any size.
+\item \emph{Either way} the paragraph ``What our rule is for'' needs rewording: its
+  claim of robustness holds at equal stated level, not at equal attention, and the
+  calibration paragraph should say that the rule is cautious at $90\%$ and about right
+  at $99\%$ on Wikipedia.
 \end{enumerate}
-Before the paper changes: recompute with a fine grid of eagerness, prove or bound the
-monotonicity, and have the result checked independently.
 
 \appendix
 \section{Proofs}
@@ -972,7 +1079,7 @@ by the share in favour and the eagerness. The rule of Definition~\ref{def:calibr
 its stated and made wrong calls and Figure~\ref{fig:calibrated} are
 \texttt{code/frontier\_calibrated.py} and \texttt{fig\_calibrated.py}. The comparisons
 of Section~\ref{sec:limits} that are ours (Tables~\ref{tab:fair} and~\ref{tab:bloc}) are
-\texttt{code/frontier\_robust.py}; the rest of that section is the independent check's
+\texttt{code/frontier\_robust.py}; Section~\ref{sec:fitted} is \texttt{code/frontier\_fitted.py}, whose docstring holds the criteria as committed before the runs; the rest of Section~\ref{sec:limits} is the independent check's
 (\texttt{proof-check/calibrated\_check.py} and \texttt{calibrated\_check\_extra.py}).
 
 \end{document}
