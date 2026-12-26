@@ -74,3 +74,40 @@ def test_fewer_votes_than_the_current_rule_at_equal_error(belief):
     new = fr.performance(fc.calibrated_table(belief, 0.0333), world)
     assert new[1] == pytest.approx(ours[1], rel=0.01)
     assert ours[0] - new[0] == pytest.approx(9.5, abs=0.2)
+
+
+# ---- outside the assumed world (frontier_robust.py) ------------------------------------
+
+import frontier_robust as rb
+
+
+def test_discount_is_imaginary_votes():
+    # the current rule's predicted share in favour equals whole votes with N/c imaginary votes a side
+    c, y, z = 10.0, 23, 9
+    w = c / N
+    assert (1 + w * y) / (2 + w * (y + z)) == pytest.approx((N / c + y) / (2 * N / c + y + z))
+
+
+def test_unanimous_votes_and_bloc(belief):
+    current = fr.level_table(fr.credibility(N, 10.0), 0.10)
+    new = fc.calibrated_table(belief, 0.10)
+    assert rb.unanimous(current) == 17 and rb.unanimous(new) == 3
+    assert rb.bloc(new, 5)[0] == pytest.approx(0.479, abs=2e-3)
+    assert rb.bloc(current, 10)[0] == pytest.approx(0.007, abs=1e-3)
+    guarded = rb.votes_for_winner(new, 20)
+    assert rb.bloc(guarded, 10)[0] == pytest.approx(0.024, abs=2e-3)
+    assert fr.is_participation_monotone(guarded) and fr.wasted(guarded) == 0
+    assert not fr.is_participation_monotone(rb.votes_cast_first(new, 10))
+
+
+def test_equal_reliability_outside_the_base_world(belief):
+    base = fc.split_prior(N, 1.0)
+    current = fr.level_table(fr.credibility(N, 10.0), 0.10)
+    target = rb.made(current, rb.EAGER["<=2x"], base)[1]
+    plain, _ = rb.matched(belief, target)
+    guarded, _ = rb.matched(belief, target, guard=17)
+    assert rb.made(plain, rb.EAGER["<=2x"], base)[0] == pytest.approx(29.5, abs=0.1)
+    assert rb.made(guarded, rb.EAGER["<=2x"], base)[0] == pytest.approx(34.5, abs=0.1)
+    coins = fc.split_prior(N, np.inf)
+    assert rb.made(plain, rb.EAGER["<=2x"], coins)[1] < rb.made(current, rb.EAGER["<=2x"], coins)[1]
+    assert rb.made(plain, rb.EAGER["supp 4x"], base)[1] > rb.made(current, rb.EAGER["supp 4x"], base)[1]

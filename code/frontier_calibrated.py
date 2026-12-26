@@ -54,14 +54,32 @@ def _walk(table: np.ndarray, eagerness):
         r = new
 
 
-def selection_credibility(N: int, eagerness, weights=None, tau: float = 0.5) -> np.ndarray:
-    """C[Y, Z]: probability that the proposal passes in full given the tally, when M is
-    uniform on 0..N and the eagerness ratio has the given prior. Exact."""
+def split_prior(N: int, s: float) -> np.ndarray:
+    """Belief about how communities split: each member is in favour with a probability
+    drawn from Beta(s, s). ``s = 1`` makes every number in favour equally likely; a larger
+    ``s`` says votes are usually closer; ``s = inf`` is a fair coin for every member."""
+    from scipy import stats
+    M = np.arange(N + 1)
+    return stats.binom.pmf(M, N, 0.5) if np.isinf(s) else stats.betabinom.pmf(M, N, s, s)
+
+
+def band_prior(N: int, lo: int, hi: int) -> np.ndarray:
+    """Members in favour uniform on lo..hi."""
+    M = np.arange(N + 1)
+    inside = (M >= lo) & (M <= hi)
+    return inside / inside.sum()
+
+
+def selection_credibility(N: int, eagerness, weights=None, tau: float = 0.5, prior=None) -> np.ndarray:
+    """C[Y, Z]: probability that the proposal passes in full given the tally, when M has
+    the given prior (uniform on 0..N if omitted) and the eagerness ratio has the given
+    prior. Exact."""
     weights = np.full(len(eagerness), 1 / len(eagerness)) if weights is None else np.asarray(weights)
+    prior = np.full(N + 1, 1 / (N + 1)) if prior is None else np.asarray(prior)
     passes = np.arange(N + 1) > tau * N + fr.EPS
     C = np.full((N + 1, N + 1), np.nan)
     for n, like in _walk(np.zeros((N + 1, N + 1), dtype=int), eagerness):
-        joint = np.tensordot(weights, like, axes=1)               # [M, Y]
+        joint = np.tensordot(weights, like, axes=1) * prior[:, None]   # [M, Y]
         total = joint.sum(0)
         y = np.arange(n + 1)
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -83,19 +101,21 @@ def calibrated_table(C: np.ndarray, alpha: float, tau: float = 0.5) -> np.ndarra
     return table
 
 
-def stated_and_made(table: np.ndarray, C: np.ndarray, eagerness, weights=None, tau: float = 0.5):
+def stated_and_made(table: np.ndarray, C: np.ndarray, eagerness, weights=None, tau: float = 0.5, prior=None):
     """(mean votes, wrong calls the rule states it will make, wrong calls it makes) in the
-    world with the given eagerness ratios. The stated figure is the mean, over the calls
-    made, of one minus the credibility of the side called."""
+    world with the given eagerness ratios and distribution of members in favour (uniform
+    if omitted). The stated figure is the mean, over the calls made, of one minus the
+    credibility of the side called."""
     N = table.shape[0] - 1
     weights = np.full(len(eagerness), 1 / len(eagerness)) if weights is None else np.asarray(weights)
+    prior = np.full(N + 1, 1 / (N + 1)) if prior is None else np.asarray(prior)
     passes = np.arange(N + 1) > tau * N + fr.EPS
     stated = made = votes = 0.0
     open_mass = 1.0
     for n, reach in _walk(table, eagerness):
         y = np.arange(n + 1)
         call = table[y, n - y]
-        by_m = np.tensordot(weights, reach, axes=1) / (N + 1)      # [M, Y], M uniform
+        by_m = np.tensordot(weights, reach, axes=1) * prior[:, None]   # [M, Y]
         stop = by_m.sum(0) * (call != fr.WAIT)
         risk = np.where(call == fr.ACCEPT, 1 - C[y, n - y], np.where(call == fr.REJECT, C[y, n - y], 0.0))
         stated += float((stop * np.nan_to_num(risk)).sum())
