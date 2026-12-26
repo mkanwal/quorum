@@ -64,15 +64,16 @@ the same decision is high enough: a \emph{statistical quorum}. An accounting ide
 shows that every quorum rule is a belief about how the silent members differ from the
 voters, and it places fixed quorums, absolute majorities and deployed rules on one map.
 \pending{one sentence on the main rule.}
-We judge rules by four quantities, attention, reliability, decisiveness and fairness of
-attention, and describe the frontier between them. For any belief, the rules that waste
-neither votes nor reliability stop when the credibility reaches a level. A fixed quorum
-lies inside the frontier, the price put on a vote moves a community along it, and better information
-about the silent members moves it outward. One such piece of information is the clock. On
-$615$ Wikipedia adminship votes, at their $70\%$ threshold, a rule that gives supporters
-and opponents one clock makes ten times the wrong first-day calls that its stated
-confidence implies ($24$ of $560$), and a rule that gives each side its own clock makes
-fewer than it implies ($2$ of $377$).
+We judge rules by four quantities: attention, reliability, decisiveness and fairness of
+attention. For one proposal, attention trades against reliability along a frontier. For
+any belief, the best rules call the likelier side and stop when the chance of being wrong
+is no longer worth the price of another vote. A fixed quorum lies inside the frontier, the
+price put on a vote moves a community along it, and better information about the silent
+members can only move it outward. A rule also has to be where it says it is. On $615$
+Wikipedia adminship votes, at their $70\%$ threshold, a rule that gives supporters and
+opponents one clock makes ten times the wrong first-day calls that its stated confidence
+implies ($24$ of $560$), and a rule that gives each side its own clock makes fewer than it
+implies ($2$ of $377$).
 \end{abstract}
 \newpage
 \setcounter{page}{1}
@@ -167,9 +168,9 @@ as a summary of the paper.
   settled votes early passes the votes saved to the proposals still in doubt. The
   intuitive way to steer attention, toward the closest question, makes a community wait
   longer; steering toward the question nearest to settled shortens the wait, and the
-  near ties pay for it. The four quantities trade off along a frontier. A fixed quorum
-  lies inside it, the price put on a vote moves a community along it, and better
-  information about the silent members, such as the clock, moves it outward.
+  near ties pay for it. For one proposal, attention trades against reliability along a
+  frontier. A fixed quorum lies inside it, the price put on a vote moves a community along
+  it, and better information about the silent members can only move it outward.
 \end{enumerate}
 
 \paragraph{What is new.} The closest work is \citet{bhatt2026}, who derive quorum rules
@@ -179,14 +180,12 @@ typical of the community. The identity makes that the primary object, every guar
 stated together with the assumption on selection that it needs, and the Wikipedia record
 shows that the assumption fails in practice in a way a rule can correct. The guarantees
 under random order use the tools of risk-limiting audits \citep{lindeman2012,
-waudbysmith2020} and are shared ground. Section~\ref{sec:related} places the paper in the
-literatures on referendum quorums, missing data, computational social choice and active
-learning. Proofs are in the appendix.
+waudbysmith2020} and are shared ground. Proofs are in the appendix.
 
 \section{What a decision process is judged by}\label{sec:quantities}
 
 A \emph{rule} watches the votes on a proposal come in and may call the result, accept or
-reject, after any vote. If it has not called when the last member votes, the full count
+reject, at any point, even before the first vote. If it has not called when the last member votes, the full count
 decides. We judge a rule by four quantities. Two concern a single proposal.
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
 \item \emph{Attention} is the number of votes cast before the call. It is what the
@@ -207,9 +206,11 @@ Two more appear when several proposals share a budget of votes.
 The four pull against one another. For one proposal, more reliability costs more
 attention. On a fixed budget, more reliability leaves more proposals undecided. Across
 many proposals, deciding as many as possible means spending attention on the nearly
-settled ones, and the divided questions wait. A rule \emph{dominates} another if it is at
-least as good on every quantity and better on one, and the \emph{frontier} is the set of
-rules that nothing dominates. Sections~\ref{sec:two} to~\ref{sec:deadline} are about
+settled ones, and the divided questions wait. Rules are compared on average, under a
+stated belief about the community and the order of voting. A rule \emph{dominates} another
+if it is at least as good on every quantity and better on one, and the \emph{frontier} is
+the set of rules that nothing dominates. (When no proposal stays open, fairness has
+nothing to measure and the comparison is on the other three.) Sections~\ref{sec:two} to~\ref{sec:deadline} are about
 attention and reliability for one proposal, Section~\ref{sec:attention} adds decisiveness
 and fairness, and Section~\ref{sec:frontier} describes the frontier.
 
@@ -218,7 +219,9 @@ level calls a result only when its credibility is at least $0.9$. Each call ther
 states its own chance of being wrong, which is at most one in ten, and a rule's wrong
 calls should be judged against what its calls stated and not against zero. As many wrong
 calls as stated is the rule keeping its word: it is \emph{calibrated}. Many more is
-overconfidence. Far fewer is caution, and caution is paid for in attention.
+overconfidence. Far fewer is caution, and caution is paid for in attention. A rule that
+states no credibility, such as a fixed quorum, cannot be judged this way; we compare it
+with others by its wrong calls at an equal number of votes.
 
 \section{A partial vote is evidence about the silent members}\label{sec:two}
 
@@ -558,10 +561,7 @@ curve, then after $n$ votes about $n(1-g)/g$ are still to come, with a negative 
 distribution around that value (Proposition~\ref{prop:arr:forecast}). The size of a vote
 is read from its own pace, and the past supplies only the shape. Votes differ in shape as
 well as in size, so the rules below average over the curves of past votes and do not use a
-single curve. On Wikipedia this is the
-right division of labour. Between the earlier and the later years of the record the
-average size of a vote rose from $58.5$ to $94.0$ votes, while the arrival curve moved by
-at most $2.1$ points on any day.
+single curve.
 
 \paragraph{One clock: the clock replaces turnout.} If yes and no votes arrive on the same
 clock, the probability of acceptance at the deadline is approximately
@@ -659,7 +659,8 @@ Wikipedia requests for adminship. \textbf{(a)} Share of a candidacy's eventual s
 oppose votes cast by each day, averaged over the $281$ earlier candidacies with at least ten votes on each side, from which the two
 curves are learned: after one day $46\%$ of the support is in and $34\%$ of the opposition.
 \textbf{(b)} Results called on $615$ later candidacies, at a threshold of $70\%$ support
-and the $90\%$ level. \textbf{(c)} Wrong calls as a share of the calls made on each day:
+and the $90\%$ level. \textbf{(c)} Wrong calls as a share of the results called by the end
+of each day:
 those the rule's own credibilities stated (open circles) and those it made (filled). With
 one clock for both sides the rule calls $560$ results after one day, states $2.5$ wrong calls
 ($0.4\%$) and makes $24$ ($4.3\%$): it is overconfident about tenfold. With a clock for each
@@ -753,8 +754,7 @@ votes go where the evidence is thin. In a community of $100$ with $20$ proposals
 support is spread evenly, on the $1000$ votes of a $50\%$ quorum the rule decides $19.9$
 of the $20$ with $797$ votes and gets $0.06$ wrong, where the fixed quorum gets $0.78$
 wrong. On the $600$ votes of a $30\%$ quorum the rule decides $12.3$ and leaves the
-others open with $41$ votes each; the fixed quorum decides all $20$, of which the rule
-backs $9.0$, and gets $1.2$ wrong where the rule gets fewer than $0.01$ wrong.
+others open with $41$ votes each; the fixed quorum decides all $20$ and gets $1.2$ wrong.
 
 \paragraph{How much steering could add.} A platform could go further and choose which
 open proposal a member is shown next. Measured by the average wait until a proposal is
@@ -783,25 +783,27 @@ and it has not called.
 \begin{theorem}[The frontier]\label{thm:frontiermain}
 \leavevmode
 \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
-\item \emph{Onto the frontier.} If a rule wastes votes, the rule that calls as soon as
+\item \emph{Toward the frontier.} If a rule wastes votes, the rule that calls as soon as
   its call is determined makes the same call in every case, never uses more votes, and
   uses fewer whenever such a point is reached. A fixed quorum of two or more votes wastes
   votes.
 \item \emph{Along the frontier.} Fix a belief about the community and the order of
   voting, with credibility $C$. Over all rules, including rules that toss coins and rules
   that look at the whole history of the vote, the achievable pairs of expected attention
-  and probability of a wrong call form a convex set. Every rule on its frontier calls the
-  side that is more likely under the belief, and stops as soon as the chance of being
-  wrong, $\min(C,1-C)$, is at most a level: the price of one more vote, in wrong calls,
-  plus the risk that will remain after it. The level may differ from one history to the
-  next.
+  and probability of a wrong call form a convex set. Every point of its frontier is
+  reached by a rule of the following kind, or by a coin toss between two of them: call the
+  side that is more likely under the belief, and stop as soon as the chance of being
+  wrong, $\min(C,1-C)$, is at most a level. The level is the expected cost of going on:
+  the price of one more vote, in wrong calls, plus the loss still expected after it. It may
+  differ from one history to the next.
 \item \emph{Outward.} Under one belief, the frontier of the rules that see the votes and
   a further signal lies on or below the frontier of the rules that see only the votes.
 \end{enumerate}
 \end{theorem}
 
-Part~(b) is the classical result on sequential tests \citep{wald1945,arrow1949}, stated
-for a vote; the proofs are in Appendix~\ref{app:frontier}. The theorem gives a community
+Part~(b) is the classical backward induction for sequential decisions \citep{arrow1949},
+in the line of the sequential tests of \citet{wald1945} and \citet{wald1948}, stated for a
+vote; the proofs are in Appendix~\ref{app:frontier}. The theorem gives a community
 three ways to do better (Figure~\ref{fig:frontier}).
 
 \begin{figure}[t]
@@ -809,47 +811,51 @@ three ways to do better (Figure~\ref{fig:frontier}).
 \includegraphics[width=\textwidth]{figures/story_6_frontier.png}
 \caption{\textbf{Three ways to do better.} Votes spent before the call against wrong
 calls, in a community of $100$ at simple majority, every number of members in favour
-equally likely. The shaded region is what some rule achieves, and its edge is the
-frontier. \textbf{(a)} Votes arrive in random order. A fixed quorum (dashed; $30\%$ and
+equally likely. The shaded region is what some rule achieves. \textbf{(a)} Votes arrive in
+random order, and the edge of the region is the frontier. A fixed quorum (dashed; $30\%$ and
 $50\%$ marked) keeps collecting votes after its call is determined. (1)~Dropping those
 votes moves it left at no cost, from $30$ votes to $21$ and from $50$ to $35$. It is still
-inside the frontier, on which rules stop at a credibility; (2)~the price of a vote decides
-where on the frontier a community stands. Our rule at the $90\%$ level (dot) spends $40$
+inside the frontier, where a rule stops when the chance of being wrong is no longer worth
+another vote; (2)~the price of a vote decides where on the frontier a community stands. Our rule at the $90\%$ level (dot) spends $40$
 votes and is wrong in $0.3\%$ of votes, where $30$ votes suffice on the frontier.
 \pending{why the main rule stands where it does.} An absolute majority is never wrong and
 takes $70$ votes. \textbf{(b)} One side is up to twice as eager to vote as the other.
-(3)~A rule told which side is eager, and by how much, reaches the dotted frontier: at $22$
-votes its wrong calls are $1.5\%$ against $4.2\%$. The solid curve joins the best rules we
-found among rules that see only the tally; better ones may exist.}
+(3)~A rule told which side is eager, and by how much, does better (dotted): at $22$ votes
+its wrong calls are $1.5\%$ against $4.2\%$. Both curves join the best rules we found
+among rules that see only the tally, so each frontier lies on or below its curve.}
 \label{fig:frontier}
 \end{figure}
 
-\paragraph{Get onto the frontier.} This move costs nothing and holds whatever one
-believes. A $30\%$ quorum in a community of $100$ accepts at $16$ votes to none in exactly
+\paragraph{Move toward it: stop wasting votes.} This move costs nothing and holds
+whatever one believes. A $30\%$ quorum in a community of $100$ accepts at $16$ votes to none in exactly
 the cases in which it would have accepted at $30$ votes, so the last $14$ votes buy
 nothing. Removing the waste takes the $30\%$ quorum from $30$ votes to $21$ on average and
-the $50\%$ quorum from $50$ to $35$, with identical decisions. A quorum without its waste
-need not be on the frontier, because it stops at a number of votes and not at a
-credibility. When votes arrive in random order and every community is equally likely, the
+the $50\%$ quorum from $50$ to $35$, with identical decisions. That brings a quorum
+toward the frontier and not onto it, because it still stops at a number of votes and not
+at a chance of being wrong. When votes arrive in random order and every community is equally likely, the
 $50\%$ quorum without its waste spends $35$ votes on average and is wrong in $3.9\%$ of
 votes; the best rule that spends $30$ votes on average is wrong in $0.3\%$.
 
 \paragraph{Move along it.} On the frontier the only freedom is the price of a vote: how
 many votes one wrong call is worth. The level follows from it. The price is a choice of
-values, and a statistical quorum makes the community state it. \pending{the main rule against the frontier: votes against wrong
+values, and a statistical quorum makes the community state it. One fixed level for the
+whole vote is close to the frontier and not on it: under random order, stopping when the
+exact credibility reaches $90\%$ spends $9.5$ votes on average where $9.1$ suffice for the
+same wrong calls, and the gap is under one vote at every level from $60\%$ to $99.9\%$. \pending{the main rule against the frontier: votes against wrong
 calls as the level moves, and why the rule stands where it does.}
 
-\paragraph{Push it outward.} Better information about the silent members moves the whole
-frontier, so that a community gets more reliability for the same attention. The clock of
-Section~\ref{sec:deadline} is one such signal. In Figure~\ref{fig:frontier}b, where one
-side may be up to twice as eager to vote as the other, a rule that is told which side is
-eager is wrong in $1.5\%$ of votes at $22$ votes, against $4.2\%$ for the best rule we
-found that sees only the tally. A delegate's vote, read as a prediction of
-how a silent member would have voted, is another, and is the subject of a separate paper.
-The condition is that the information is right. A rule built on a false belief need not
-be on the frontier of the true one, and it sits at a point that its own accounts
-misstate, as the one-clock rule did on Wikipedia. Only a calibrated rule sits where it
-says it sits.
+\paragraph{Push it outward.} Better information about the silent members never moves the
+frontier inward, and it can move it far outward. In Figure~\ref{fig:frontier}b, where one side may be up to twice
+as eager to vote as the other, a rule that is told which side is eager is wrong in $1.5\%$
+of votes at $22$ votes, against $4.2\%$ for the best rule we found that sees only the
+tally. A delegate's vote, read as a prediction of how a silent member would have voted,
+may be such a signal, and is the subject of a separate paper. The clock of
+Section~\ref{sec:deadline} did something else on Wikipedia. It did not change which
+results the rule was surest of: the $377$ first-day calls of the two-clock rule hold $2$
+wrong calls, and so do the $377$ most confident calls of the one-clock rule. It changed
+what the rule states. A rule built on a false belief need not be on the frontier of the
+true one, and it sits at a point that its own accounts misstate. Only a calibrated rule
+sits where it says it sits.
 
 \paragraph{Many questions.} \pending{decisiveness against reliability and against
 fairness on a fixed budget, with the main rule: how many of $20$ proposals are decided at
@@ -865,8 +871,7 @@ incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
 \citep{maniquet2015}. This literature fixes the quorum in advance and studies behaviour
 under it. We make the reading of abstention quantitative, a distribution or a bound on the
 gap between voters and silent members, from which the rule, its error rate and its
-participation property follow. The approval quorum is the corner of the framework with no
-assumption.
+participation property follow.
 
 \paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
 rules from Bayesian inference about non-voters with a uniform prior and arrival that does
@@ -884,9 +889,8 @@ assumption the data only bound the population quantity \citep{manski1989}; tippi
 analysis reports how different the missing outcomes must be to overturn a conclusion
 \citep{liublinska2014}; and \citet{meng2018} expresses the error of a self-selected sample
 through the correlation between responding and the answer, with large surveys that were
-confidently wrong as examples \citep{bradley2021}. \citet{leininger2017} estimate what
-full turnout would change from Swiss surveys that asked non-voters how they would have
-voted. We use these ideas for a decision rule on a vote in progress.
+confidently wrong as examples \citep{bradley2021}. We use these ideas for a decision rule
+on a vote in progress.
 
 \paragraph{Deciding from a partial tally.} Computational social choice studies the winner
 under missing votes that are unconstrained, as in the necessary winner problem
@@ -896,9 +900,9 @@ case between the two, votes that are constrained but not random. Risk-limiting a
 \citep{waudbysmith2020,howard2021} and always-valid inference \citep{johari2022} control
 the error of a decision taken from a growing random sample at any stopping time.
 Theorem~\ref{thm:every} applies that machinery and claims no novelty for it. That the best
-sequential rules stop at a level of the posterior probability goes back to
-\citet{wald1945} and \citet{arrow1949}; Section~\ref{sec:frontier} uses it to place quorum
-rules.
+sequential rules stop when the remaining risk is no longer worth another observation goes
+back to \citet{wald1945}, \citet{wald1948} and \citet{arrow1949};
+Section~\ref{sec:frontier} uses it to place quorum rules.
 
 \paragraph{Deployed rules and attention.} Online governance already uses hand-chosen
 rules of the kind we derive: Polkadot's adaptive quorum biasing is a curve on our map,

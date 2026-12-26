@@ -521,7 +521,7 @@ def draw_frontier(data: dict, path: str | Path):
     ax.text(1.2, 0.3, "2  price\nof a vote", color=INK, fontsize=small, ha="left", va="bottom",
             linespacing=1.05)
     ax.text(71, 9.6, "achievable", color=SOFT, fontsize=small, ha="right", va="top", style="italic")
-    ax.set_title("Onto the frontier, and along it", loc="left", color=INK)
+    ax.set_title("Toward the frontier, and along it", loc="left", color=INK)
     ax.set_ylabel("wrong calls (%)")
 
     # Panel b: one side up to twice as eager.  The frontier from the tally alone, and with better information.
@@ -535,7 +535,7 @@ def draw_frontier(data: dict, path: str | Path):
         y1 = 100 * frontier_wrong(known, x)
         ax.add_patch(FancyArrowPatch((x, y0 - 0.25), (x, y1 + 0.3), color=INK, zorder=6, **arrow))
     ax.text(31.5, 3.0, "3  better information", color=INK, fontsize=small, ha="left", va="bottom")
-    ax.text(25, 6.9, "frontier from\nthe tally alone", color=SOFT, fontsize=small, ha="left", va="bottom",
+    ax.text(25, 6.9, "from the\ntally alone", color=SOFT, fontsize=small, ha="left", va="bottom",
             linespacing=1.05)
     ax.add_patch(FancyArrowPatch((24.5, 7.2), (16.6, 6.6), color=SOFT, arrowstyle="-", lw=0.5, shrinkA=0, shrinkB=0))
     ax.text(1.2, 0.3, "told which\nside is\neager", color=SOFT, fontsize=small, ha="left", va="bottom",

@@ -81,3 +81,29 @@ def test_frontier_figure_numbers(story):
     # better information never hurts: the second frontier lies on or below the first
     alone, told = front["eager: frontier, best rules found"], front["eager: frontier with better information"]
     assert all(fig_story.frontier_wrong(told, v) <= fig_story.frontier_wrong(alone, v) + 1e-12 for v in range(1, 49))
+
+
+def test_fixed_level_is_near_the_frontier_not_on_it(story):
+    front = story["frontier"]
+    exact = front["random: frontier"]
+    votes, first = np.unique(exact["votes"], return_index=True)
+    wrong = exact["wrong"][first]
+    fixed = front["random: random-sample rule"]          # the exact credibility under random order
+    needed = np.interp(fixed["wrong"], wrong[::-1], votes[::-1])
+    gap = fixed["votes"] - needed
+    assert (gap > -1e-9).all() and gap.max() < 1.0
+    k = int(np.flatnonzero(np.isclose(fixed["parameter"], 0.9))[0])
+    assert (round(float(fixed["votes"][k]), 1), round(float(needed[k]), 1)) == (9.5, 9.1)
+
+
+def test_two_clocks_change_what_is_stated_not_which_calls_are_surest():
+    import csv
+    with open(fig_story.TABLES / "rfa_call_credibilities.csv") as fh:
+        rows = [r for r in csv.DictReader(fh) if float(r["tau"]) == 0.7 and float(r["day"]) == 1.0]
+    held = np.array([r["held"] == "True" for r in rows])
+    one = np.array([float(r["one"]) for r in rows])
+    two = np.array([float(r["two"]) for r in rows])
+    calls = two >= fig_story.LEVEL
+    assert (int(calls.sum()), int((~held[calls]).sum())) == (377, 2)
+    surest = np.argsort(-one, kind="stable")[:377]
+    assert int((~held[surest]).sum()) == 2
