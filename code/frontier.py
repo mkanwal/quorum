@@ -535,18 +535,21 @@ def decided_against_hearing(table: np.ndarray, budget: int, J: int = 20, reps: i
 
 def decided_by_level(N: int = 100, c: float = 10.0, budget: int = 600, J: int = 20,
                      alphas=(0.02, 0.05, 0.10, 0.20, 0.30), reps: int = 20000, seed: int = 0,
-                     tau: float = 0.5) -> list:
+                     tau: float = 0.5, C: np.ndarray | None = None, table_of=None) -> list:
     """Simulation. Rows (alpha, mean number decided, mean number decided wrongly) when
-    attention is spread evenly over J proposals and settled ones are closed."""
+    attention is spread evenly over J proposals and settled ones are closed. ``C`` is the
+    credibility to stop on (the rule with constant ``c`` if omitted) and ``table_of(C,
+    alpha)`` the rule's calls (``level_table`` if omitted)."""
     rng = np.random.default_rng(seed)
     M = rng.integers(0, N + 1, size=reps * J)
     votes = (rng.random((reps * J, N)).argsort(1) < M[:, None]).astype(int)
     yes = np.cumsum(votes, axis=1)
     truth = np.where(M > tau * N + EPS, ACCEPT, REJECT)
-    C = credibility(N, c, tau)
+    C = credibility(N, c, tau) if C is None else C
+    N = C.shape[0] - 1
     rows = []
     for alpha in alphas:
-        table = level_table(C, alpha)
+        table = (table_of or level_table)(C, alpha)
         T = stopping_times(table, votes)
         y = yes[np.arange(reps * J), T - 1]
         call = np.where(T < N, table[y, np.minimum(T, N) - y], truth)

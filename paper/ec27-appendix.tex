@@ -1,3 +1,4 @@
+\ifdefined\narrativeversion\providecommand{\oursname}{Discount}\else\providecommand{\oursname}{Ours}\fi
 % Appendix of the submission version. Appendices D and E are the full sections on
 % arrivals and attention, shared with the long working paper.
 
@@ -137,15 +138,16 @@ voting-eligible population (United States; two-candidate popular vote, shown onl
 illustration of scale). ``To overturn'' columns give the non-voters' yes share, the gap,
 the correlation between voting and opinion, and the early bloc (as a share of all members)
 at which the full result would flip. Credibility is the probability of acceptance in full
-under the rule of Definition~\ref{def:rule} with $c=10$ (``Ours) and under the
-random-sample rule (``Sample).}
+under the rule of Definition~\ref{def:rule} with $c=10$ (``\oursname'') and under the
+random-sample rule (``Sample'').}
 \label{tab:tipping}
 \small
+\ifdefined\narrativeversion\setlength{\tabcolsep}{5pt}\fi
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
  & & & \multicolumn{4}{c}{To overturn the result} & \multicolumn{2}{c}{Credibility}\\
 \cmidrule(lr){4-7}\cmidrule(l){8-9}
-Tally & Turnout & Yes share & $\xU^{*}$ & $\delta^{*}$ & $\rho^{*}$ & $\kappa^{*}$ & Ours & Sample\\
+Tally & Turnout & Yes share & $\xU^{*}$ & $\delta^{*}$ & $\rho^{*}$ & $\kappa^{*}$ & \oursname{} & Sample\\
 \midrule
 35 to 0   & 35.0\% & 100.0\% & 0.231 & 0.769 & 0.734 & 0.350 & 0.998 & 1.0000\\
 15 to 5   & 20.0\% & 75.0\%  & 0.438 & 0.313 & 0.250 & 0.111 & 0.775 & 0.993\\
@@ -269,7 +271,7 @@ $\alpha$. A wrong call requires $\pi_t(M)\le\alpha\,\pi_0(M)$ at the time of the
 \caption{Exact probability of a wrong call and mean number of votes at the call, for a
 community of $100$ with $M$ members in favour, simple majority, $\alpha=0.1$, the tally
 checked after every vote. ``Sample'' is the random-sample rule, which stops when the
-credibility under random arrival is at least $0.9$ or at most $0.1$; ``Ours'' does the
+credibility under random arrival is at least $0.9$ or at most $0.1$; ``\oursname'' does the
 same with the rule of Definition~\ref{def:rule}, $c=10$; ``Audit'' is the rule of
 Theorem~\ref{thm:every}. If a
 rule never calls, the full count decides and is counted as correct. Values below $1\%$
@@ -282,7 +284,7 @@ Computed by dynamic programming.}
 \toprule
  & \multicolumn{3}{c}{Wrong call (\%)} & \multicolumn{3}{c}{Mean votes at call}\\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-$M$ & Sample & Ours & Audit & Sample & Ours & Audit\\
+$M$ & Sample & \oursname{} & Audit & Sample & \oursname{} & Audit\\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Random arrival}}\\
 30 & 3.4 & 0.00 & 0.05 & 8.3 & 38.4 & 26.6\\
@@ -483,8 +485,15 @@ All numbers and figures are produced by the code in the anonymous supplementary 
 The module \texttt{statquorum.py} computes credibilities, curves and tipping points
 ($21$ tests); \texttt{paper\_tables.py} computes Tables~\ref{tab:tipping} and~\ref{tab:live}, the
 participation checks and the counterexamples of Remark~\ref{rem:legacy}, all exact up to
-double precision; \texttt{fig\_story.py} computes and draws
+double precision; \ifdefined\narrativeversion
+\texttt{whole\_rule.py} computes the rule with an allowance, Tables~\ref{tab:allow}
+and~\ref{tab:real} and the replay of the two records, and \texttt{fig\_whole.py} computes
+and draws Figures~\ref{fig:idea} to~\ref{fig:frontier} ($9$ tests of the numbers behind
+them); \texttt{frontier.py} computes the frontiers of Section~\ref{sec:frontier};
+\else
+\texttt{fig\_story.py} computes and draws
 Figures~\ref{fig:idea} to~\ref{fig:attention} ($5$ tests of the numbers behind them);
+\fi
 \texttt{arrivals.py} and its companions replay the Wikipedia record ($36$ tests); and
 \texttt{attention.py} computes Appendix~\ref{sec:att} ($10$ tests). The national figures
 are from \citet{brexitresults,usaresults1,usaresults2}.
