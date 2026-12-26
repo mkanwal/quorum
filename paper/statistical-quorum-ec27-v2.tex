@@ -191,8 +191,8 @@ quorum by the probability that a partial body decides as the full body would goe
 Bayesian election audit \citep{rivest2012,vora2019} and the baseline belief of Bhatt et
 al. What we add starts where random order ends: voters may not be typical of the
 community. An accounting identity puts every quorum rule on one map. The allowance places
-a known sensitivity parameter, the ratio of the two sides' propensities to vote
-\citep{wallenius1963,magder2003}, inside a sequential rule for votes. Every rule's wrong
+a known parameter, the ratio of the two sides' propensities to vote
+\citep{wallenius1963,rodgers1985,magder2003}, inside a sequential rule for votes. Every rule's wrong
 calls are set against the confidence it stated, in exact computations and on two public
 records, where the rule without an allowance is overconfident. The attention results and
 the frontier say what a quorum costs and which rules are best under a belief. Proofs are
@@ -910,30 +910,34 @@ abstainers want, and \citet{zwart2010} studies how a turnout quorum must be set 
 outcome to match the population's preference. Participation quorums create perverse
 incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
 \citep{maniquet2015}. \citet{rodgers1985} and \citet{felsenthal1991} judge a quorum as we do, by the
-probability that the body present decides as the full body would. We condition it on the
-running tally and let those present be untypical.
+probability that the body present decides as the full body would. They compute it
+forward from a known split of the full body, and Rodgers et al.\ also let one side be
+likelier to attend, a model they credit to \citet{gehrlein1978}. We infer it from the
+running tally, with those odds unknown.
 
 \paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
-rules from Bayesian inference about non-voters with a uniform prior and arrival that does
-not depend on the vote, solve optimal stopping with a deadline, and calibrate
+rules from Bayesian inference about non-voters under a uniform prior and vote-independent
+arrival, solve optimal stopping with a deadline, and calibrate
 on Polkadot referenda. Their baseline belief is our clean rule, and so is the stopping
 rule of a Bayesian election audit \citep{rivest2012,vora2019}, which ends once the
 probability that the reported winner won passes a set level.
 \citet{vora2019} shows that this level is an average over possible tallies and that the
 error rate of a close contest can be several times larger \citep[see also][]{glazer2020};
-our wrong calls stated and made, and the audit rule of Theorem~\ref{thm:every}, restate
+our stated and made wrong calls and Theorem~\ref{thm:every} restate
 this for votes. Auditors draw ballots at random, and voters select themselves. Bhatt et al.\ observe that early participation is unrepresentative,
 absorb it in a calibrated parameter, and leave asymmetric arrival to future work. We
-put selection inside the rule as an allowance, check calibration on two records, and
+put selection inside the rule, check calibration on two records, and
 model asymmetric arrival (Appendix~\ref{sec:deadline}).
 
 \paragraph{Non-voters as missing data.} Statistics treats those who did not respond as
 missing data, and the answer then rests on an assumption the data cannot test
 \citep{manski1989,liublinska2014,meng2018}; large surveys that were confidently wrong are
-the standard warning \citep{bradley2021}. Our eagerness is such a parameter: a fixed ratio between the chances that a member of each side comes next is the
-biased urn of \citet{wallenius1963}, and the ratio of response probabilities is a
-sensitivity parameter for missing binary outcomes \citep{magder2003}. We put a prior on
-that ratio inside a sequential rule and test it on real votes.
+the standard warning \citep{bradley2021}. Our eagerness is such a parameter. A fixed ratio
+between the chances that a member of each side comes next is the biased urn of
+\citet{wallenius1963}. \citet{magder2003} varies the ratio of the two sides' final
+response rates, which agrees with it at low turnout, as the sensitivity parameter for
+missing binary outcomes, and suggests a prior on it. What we add is the ratio inside a
+sequential rule for votes and its test on real votes.
 
 \paragraph{Deciding from a partial tally.} Computational social choice studies the winner
 when the missing votes are unconstrained \citep{xia2011} or drawn uniformly at random
@@ -946,26 +950,24 @@ statistical quorum. That the best sequential rules stop when the
 remaining risk is no longer worth another observation goes back to \citet{wald1945},
 \citet{wald1948} and \citet{arrow1949}; Section~\ref{sec:frontier} builds on it.
 
-\paragraph{Deployed rules and attention.} Online governance uses hand-chosen
-rules of this kind: Polkadot's adaptive quorum biasing is a curve on our map,
-and fixed approval quorums are common in token-based
-organisations \citep{messias2023}. Choosing where the next vote goes resembles budget
-allocation in crowdsourcing \citep{chen2013} and the thresholding bandit
-\citep{locatelli2016}, but an unsettled proposal stays open.
+\paragraph{Deployed rules and attention.} Polkadot's adaptive quorum biasing is a
+hand-chosen curve on our map, and fixed approval quorums are common in token-based
+organisations \citep{messias2023}. Steering votes between proposals resembles the
+thresholding bandit \citep{locatelli2016}, but an unsettled proposal stays open.
 
 \section{Limitations and conclusion}\label{sec:conclusion}
 
 \paragraph{Limitations.} The allowance is a choice and not an estimate. We picked $8$ after seeing two
-records, no single value was calibrated on both, and one way of fitting the belief to a
-community's past votes failed its test. The rule has no participation floor: a few
-unanimous early votes settle a proposal at any community size. On both records the
-community is those who voted by the end. No voting record shows how members who never
-vote would have voted, so the calibration of the full-membership credibility cannot be
+records, no single value was calibrated on both, and one way of fitting the belief to
+past votes failed its test. The rule has no participation floor: a few
+unanimous early votes settle a proposal at any size. On both records the
+community is those who voted by the end. No record shows how members who never
+vote would have voted, so the full-membership credibility cannot be
 tested where part of the membership stays silent, which is the case the rule is for.
 Surveys that ask non-voters, as in Switzerland \citep{leininger2017}, are the natural
 source. We assume that a member's vote does not depend on when it is cast. With a public
-running tally this can fail: voters may wait for the last minute or follow the interim
-majority \citep{yaish2024,zou2015}, and a rule that closes votes early changes those
+running tally this can fail: voters may wait or follow the interim
+majority \citep{yaish2024,zou2015}, and closing votes early changes those
 incentives. Our participation result concerns whether to vote and not when, and it is
 proved for the clean rule and only computed with an allowance. The evidence is two
 communities, and the attention results assume that closing one proposal does not change
