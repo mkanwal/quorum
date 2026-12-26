@@ -119,4 +119,5 @@ def test_fine_grid_of_eagerness():
     C = fc.selection_credibility(N, grid)
     assert fc.credibility_is_monotone(C)
     votes, stated, made = fc.stated_and_made(fc.calibrated_table(C, 0.10), C, grid)
-    assert (votes, stated, made) == pytest.approx((14.4, 0.0760, 0.0695), abs=2e-3 * np.array([50, 1, 1]))
+    assert votes == pytest.approx(14.4, abs=0.1)
+    assert (stated, made) == pytest.approx((0.0760, 0.0695), abs=2e-4)
