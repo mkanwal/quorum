@@ -63,3 +63,21 @@ def test_average_error_under_random_order_against_the_level(story):
     assert round(100 * float(live["audit_random_wrong"].mean()), 1) == 0.3
     assert round(100 * float(live["ours_random_wrong"].mean()), 1) == 0.3
     assert [round(float(live[f"{r}_random_votes"].mean())) for r in ("typical", "audit", "ours")] == [9, 31, 40]
+
+
+def test_frontier_figure_numbers(story):
+    front = story["frontier"]
+    exact = front["random: frontier"]
+    assert [round(100 * fig_story.frontier_wrong(exact, v), 2) for v in (10, 20, 30)] == [6.39, 1.89, 0.31]
+    quorum, lean = front["random: fixed quorum"], front["random: fixed quorum without waste"]
+    for q, votes, wrong in ((30, 21.0, 5.98), (50, 34.8, 3.92)):
+        k = int(np.flatnonzero(quorum["parameter"] == q)[0])
+        assert quorum["votes"][k] == q
+        assert round(float(lean["votes"][k]), 1) == votes
+        assert round(100 * float(quorum["wrong"][k]), 2) == round(100 * float(lean["wrong"][k]), 2) == wrong
+    ours = front["random: current rule"]
+    k = int(np.flatnonzero(np.isclose(ours["parameter"], fig_story.LEVEL))[0])
+    assert (round(float(ours["votes"][k]), 1), round(100 * float(ours["wrong"][k]), 2)) == (39.8, 0.31)
+    # better information never hurts: the second frontier lies on or below the first
+    alone, told = front["eager: frontier, best rules found"], front["eager: frontier with better information"]
+    assert all(fig_story.frontier_wrong(told, v) <= fig_story.frontier_wrong(alone, v) + 1e-12 for v in range(1, 49))

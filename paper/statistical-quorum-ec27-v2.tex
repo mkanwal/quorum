@@ -67,7 +67,7 @@ voters, and it places fixed quorums, absolute majorities and deployed rules on o
 We judge rules by four quantities, attention, reliability, decisiveness and fairness of
 attention, and describe the frontier between them. For any belief, the rules that waste
 neither votes nor reliability stop when the credibility reaches a level. A fixed quorum
-lies inside the frontier, the level moves a community along it, and better information
+lies inside the frontier, the price put on a vote moves a community along it, and better information
 about the silent members moves it outward. One such piece of information is the clock. On
 $615$ Wikipedia adminship votes, at their $70\%$ threshold, a rule that gives supporters
 and opponents one clock makes ten times the wrong first-day calls that its stated
@@ -158,18 +158,17 @@ as a summary of the paper.
   early. \pending{numbers for the main rule.}
 \item \emph{Time} (Section~\ref{sec:deadline}, Figure~\ref{fig:time}). With a deadline
   the target becomes the members who will have voted by it, and the clock replaces
-  turnout. Who votes early is not random. In $615$ Wikipedia adminship votes opposition
-  arrives later than support. At the $70\%$ threshold of adminship, a rule that gives
-  both sides one clock gets $24$ of $560$ first-day calls wrong, ten times what its own
-  stated confidence implies. A rule that gives each side its own clock gets $2$ of $377$
-  wrong, fewer than its confidence implies.
+  turnout. Who votes early is not random: in $615$ Wikipedia adminship votes opposition
+  arrives later than support. A rule that gives both sides one clock gets $24$ of $560$
+  first-day calls wrong, ten times what its stated confidence implies; a rule that gives
+  each side its own clock gets $2$ of $377$ wrong, fewer than its confidence implies.
 \item \emph{Many questions, and the frontier} (Sections~\ref{sec:attention}
-  and~\ref{sec:frontier}, Figure~\ref{fig:attention}). With many proposals open, closing
+  and~\ref{sec:frontier}, Figures~\ref{fig:attention} and~\ref{fig:frontier}). With many proposals open, closing
   settled votes early passes the votes saved to the proposals still in doubt. The
   intuitive way to steer attention, toward the closest question, makes a community wait
   longer; steering toward the question nearest to settled shortens the wait, and the
   near ties pay for it. The four quantities trade off along a frontier. A fixed quorum
-  lies inside it, the credibility level moves a community along it, and better
+  lies inside it, the price put on a vote moves a community along it, and better
   information about the silent members, such as the clock, moves it outward.
 \end{enumerate}
 
@@ -597,15 +596,9 @@ Let votes be scores in $[0,1]$, let yes lead by $m = \xbar - \tau > 0$ after $n$
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-(i) With $k$ late votes of mean $\xbar_L$, the deadline result exceeds $\tau$ if and only if $n\xbar + k\xbar_L > \tau(n+k)$, that is $k(\tau - \xbar_L) < n m$.
-This holds for every $k$ when $\xbar_L \ge \tau$; otherwise the binding case is the smallest admissible late mean, $\xbar_L = \xbar - \bar\delta$, for which $\tau - \xbar_L = \bar\delta - m$.
-(ii) Put $\bar\delta = \xbar = Y/n$ in (i); at $\tau = \tfrac12$, $(Y - n/2)/\tfrac12 = Y - Z$.
-(iii) The distribution of $K_D$ is Proposition~\ref{prop:arr:forecast}.
-Since $Y - Z \le n$, the probability is at most $\Prob(K_D < n)$, which is the probability of at least $n$ successes in $2n - 1$ trials of success probability $g$; this is $\tfrac12$ at $g = \tfrac12$ and increasing in $g$.
-\end{proof}
 
-Part~(ii) gives a rule with no assumption about how late voters vote: its credibility is
+The proof is a few lines (Appendix~\ref{app:late}). Part~(ii) gives a rule with no
+assumption about how late voters vote: its credibility is
 the probability, from the arrival curve, that fewer votes are still to come than the
 current lead. Part~(iii) is a participation floor that this rule produces without being
 told to. Under a simple majority and with one arrival curve it calls no result, on any
@@ -694,23 +687,20 @@ on average, and the two-clock weighting reduces that to $0.4$.
 
 Figure~\ref{fig:time}b and~c replay the later candidacies against the threshold of $70\%$
 support near which adminship is conventionally granted. After one day the one-clock rule
-calls $560$ of the $615$ results at the $90\%$ level and is wrong on $24$. The two-clock
+calls $560$ of the $615$ results at the $90\%$ level and is wrong on $24$; the two-clock
 rule calls $377$ and is wrong on $2$. The count of wrong calls alone does not say which
 rule to trust. The test is whether a rule is wrong as often as it said it would be. The
 credibilities that the one-clock rule attached to its $560$ calls add up to $2.5$ expected
 wrong calls, and it made $24$: at this threshold it is overconfident roughly tenfold.
-Those of the two-clock rule add up to $11.6$, and it made $2$, about a sixth of what it
-stated: it errs on the safe side. The difference lies in $183$ results. Every two-clock
-call is also a one-clock call, $22$ of the $24$ wrong calls are among the $183$ that the
-two-clock rule declines to make, and those $183$ held $88\%$ of the time, which is below
-the level. A rule that bounds the gap by its $95$th percentile
-in past candidacies calls $383$ and is wrong on $4$. The rule with no assumption about
-how late voters vote makes no call on the first day and no wrong call on any day, and its calls
-begin in earnest on day five. Group by group the picture is the same: of the $506$ results that the
-one-clock rule puts above $0.99$ after one day, $97.0\%$ hold, and the two-clock
-credibilities are not overconfident in any range and are somewhat cautious in the middle. Speed is again bought with an assumption, and here the record says which
-assumption is false. Appendix~\ref{sec:arr} reports the data handling, the calibration
-and the treatment of bursts of votes.
+Those of the two-clock rule add up to $11.6$, and it made $2$: it errs on the safe side.
+The difference lies in $183$ results. Every two-clock call is also a one-clock call, $22$
+of the $24$ wrong calls are among the $183$ that the two-clock rule declines to make, and
+those $183$ held $88\%$ of the time, which is below the level. The rule with no assumption
+about how late voters vote makes no call on the first day and no wrong call on any day,
+and its calls begin in earnest on day five. Speed is again bought with an assumption, and
+here the record says which assumption is false. Appendix~\ref{sec:arr} reports the data
+handling, the calibration by range of credibility, a rule that bounds the gap between
+early and late voters, and the treatment of bursts of votes.
 
 \section{Attention across many proposals}\label{sec:attention}
 
@@ -755,10 +745,8 @@ fall exactly evenly.
 \input{ec27-attention-theorem}
 
 In words, part~(b) says that on the same votes the statistical quorum decides every
-proposal that the fixed quorum decides with the rule's backing, none of them later. The
-votes that the fixed quorum would have spent on proposals after they were settled pass to
-the proposals still in doubt. The fixed quorum decides those proposals too, at $n_q$
-votes, but at a credibility below the level the community asked for.
+proposal that the fixed quorum decides with the rule's backing, none of them later, and
+the votes saved pass to the proposals still in doubt.
 
 The result does not say that a statistical quorum decides more proposals. It says the
 votes go where the evidence is thin. In a community of $100$ with $20$ proposals whose
@@ -770,41 +758,43 @@ backs $9.0$, and gets $1.2$ wrong where the rule gets fewer than $0.01$ wrong.
 
 \paragraph{How much steering could add.} A platform could go further and choose which
 open proposal a member is shown next. Measured by the average wait until a proposal is
-decided, spreading attention evenly with early closing is within a factor of two of any
-steering, including one that knows every cost in advance
-(Proposition~\ref{prop:att:wait}); this is the classical comparison of round robin with
-shortest job first \citep{motwani1994}. In simulation part of the factor is recovered,
-and the direction is the opposite of the usual advice in active learning. Uncertainty
-sampling sends the next observation to the least settled question, which is right when
-every question must be answered when the budget ends. Here an unsettled proposal simply
-stays open, so votes should go first to the proposal nearest to being settled, and a near
-tie is a sink for attention. In simulations of the setting above, even spreading has an average wait of
-$556$ votes, steering to the proposal nearest to settled brings it to $385$, steering to
-the most uncertain raises it to $655$, and knowing every cost in advance gives $300$.
-Steering also changes who votes on a proposal, which is the selection that the rest of
-the paper is about, so these gains hold only as long as the rule's assumption survives
-the steering.
+decided, even spreading with early closing is within a factor of two of any steering,
+including one that knows every cost in advance (Proposition~\ref{prop:att:wait}; this is
+round robin against shortest job first, \citealp{motwani1994}). The direction of the gain
+is the opposite of the usual advice in active learning, which sends the next observation
+to the least settled question. Here an unsettled proposal simply stays open, so votes
+should go first to the proposal nearest to being settled, and a near tie is a sink for
+attention. In simulations of the setting above the average wait is $556$ votes under even
+spreading, $385$ when votes go to the proposal nearest to settled, $655$ when they go to
+the most uncertain, and $300$ when every cost is known in advance. Steering also changes
+who votes on a proposal, which is the selection that the rest of the paper is about, so
+these gains hold only as long as the rule's assumption survives the steering.
 
 \section{The frontier: three ways to do better}\label{sec:frontier}
 
 Return to the four quantities of Section~\ref{sec:quantities}. Which rules are on the
 frontier depends on what is believed about the silent members. Given a belief, the answer
-is simple. Say that a rule \emph{wastes votes} if at some point the call it will make is
-the same whatever the remaining votes are and in whatever order they come, and it has not
-called.
+is simple. The theorem below is about one proposal and the first two quantities, attention
+and reliability; decisiveness and fairness enter at the end of the section, where many
+proposals share a budget. Say that a rule \emph{wastes votes} if at some point the call it
+will make is the same whatever the remaining votes are and in whatever order they come,
+and it has not called.
 
 \begin{theorem}[The frontier]\label{thm:frontiermain}
 \leavevmode
 \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
 \item \emph{Onto the frontier.} If a rule wastes votes, the rule that calls as soon as
-  its call is determined makes the same call in every case and uses fewer votes. A fixed
-  quorum of two or more votes wastes votes.
+  its call is determined makes the same call in every case, never uses more votes, and
+  uses fewer whenever such a point is reached. A fixed quorum of two or more votes wastes
+  votes.
 \item \emph{Along the frontier.} Fix a belief about the community and the order of
-  voting, with credibility $C$. Over all rules, the achievable pairs of expected attention
+  voting, with credibility $C$. Over all rules, including rules that toss coins and rules
+  that look at the whole history of the vote, the achievable pairs of expected attention
   and probability of a wrong call form a convex set. Every rule on its frontier calls the
   side that is more likely under the belief, and stops as soon as the chance of being
   wrong, $\min(C,1-C)$, is at most a level: the price of one more vote, in wrong calls,
-  plus the risk that will remain after it.
+  plus the risk that will remain after it. The level may differ from one history to the
+  next.
 \item \emph{Outward.} Under one belief, the frontier of the rules that see the votes and
   a further signal lies on or below the frontier of the rules that see only the votes.
 \end{enumerate}
@@ -812,30 +802,54 @@ called.
 
 Part~(b) is the classical result on sequential tests \citep{wald1945,arrow1949}, stated
 for a vote; the proofs are in Appendix~\ref{app:frontier}. The theorem gives a community
-three ways to do better.
+three ways to do better (Figure~\ref{fig:frontier}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/story_6_frontier.png}
+\caption{\textbf{Three ways to do better.} Votes spent before the call against wrong
+calls, in a community of $100$ at simple majority, every number of members in favour
+equally likely. The shaded region is what some rule achieves, and its edge is the
+frontier. \textbf{(a)} Votes arrive in random order. A fixed quorum (dashed; $30\%$ and
+$50\%$ marked) keeps collecting votes after its call is determined. (1)~Dropping those
+votes moves it left at no cost, from $30$ votes to $21$ and from $50$ to $35$. It is still
+inside the frontier, on which rules stop at a credibility; (2)~the price of a vote decides
+where on the frontier a community stands. Our rule at the $90\%$ level (dot) spends $40$
+votes and is wrong in $0.3\%$ of votes, where $30$ votes suffice on the frontier.
+\pending{why the main rule stands where it does.} An absolute majority is never wrong and
+takes $70$ votes. \textbf{(b)} One side is up to twice as eager to vote as the other.
+(3)~A rule told which side is eager, and by how much, reaches the dotted frontier: at $22$
+votes its wrong calls are $1.5\%$ against $4.2\%$. The solid curve joins the best rules we
+found among rules that see only the tally; better ones may exist.}
+\label{fig:frontier}
+\end{figure}
 
 \paragraph{Get onto the frontier.} This move costs nothing and holds whatever one
 believes. A $30\%$ quorum in a community of $100$ accepts at $16$ votes to none in exactly
 the cases in which it would have accepted at $30$ votes, so the last $14$ votes buy
 nothing. Removing the waste takes the $30\%$ quorum from $30$ votes to $21$ on average and
 the $50\%$ quorum from $50$ to $35$, with identical decisions. A quorum without its waste
-is still inside the frontier, because it stops at a number of votes and not at a
+need not be on the frontier, because it stops at a number of votes and not at a
 credibility. When votes arrive in random order and every community is equally likely, the
 $50\%$ quorum without its waste spends $35$ votes on average and is wrong in $3.9\%$ of
 votes; the best rule that spends $30$ votes on average is wrong in $0.3\%$.
 
-\paragraph{Move along it.} On the frontier the only freedom is the level: how many votes
-one wrong call is worth. That is a choice of values, and a statistical quorum makes the
-community state it. \pending{the main rule against the frontier: votes against wrong
+\paragraph{Move along it.} On the frontier the only freedom is the price of a vote: how
+many votes one wrong call is worth. The level follows from it. The price is a choice of
+values, and a statistical quorum makes the community state it. \pending{the main rule against the frontier: votes against wrong
 calls as the level moves, and why the rule stands where it does.}
 
 \paragraph{Push it outward.} Better information about the silent members moves the whole
 frontier, so that a community gets more reliability for the same attention. The clock of
-Section~\ref{sec:deadline} is one such signal. A delegate's vote, read as a prediction of
+Section~\ref{sec:deadline} is one such signal. In Figure~\ref{fig:frontier}b, where one
+side may be up to twice as eager to vote as the other, a rule that is told which side is
+eager is wrong in $1.5\%$ of votes at $22$ votes, against $4.2\%$ for the best rule we
+found that sees only the tally. A delegate's vote, read as a prediction of
 how a silent member would have voted, is another, and is the subject of a separate paper.
-The condition is that the information is right. A rule built on a false belief is not on
-any frontier; it sits at a point that its own accounts misstate, as the one-clock rule
-did on Wikipedia. Only a calibrated rule sits where it says it sits.
+The condition is that the information is right. A rule built on a false belief need not
+be on the frontier of the true one, and it sits at a point that its own accounts
+misstate, as the one-clock rule did on Wikipedia. Only a calibrated rule sits where it
+says it sits.
 
 \paragraph{Many questions.} \pending{decisiveness against reliability and against
 fairness on a fixed budget, with the main rule: how many of $20$ proposals are decided at
@@ -914,9 +928,7 @@ tally this can fail: voters may wait for the last minute or follow the interim m
 Our participation result concerns whether to vote and not when. The empirical evidence is
 one community with a seven-day convention. The arrival results need a history of
 comparable votes, and the attention results assume that closing one proposal does not
-change who votes on another. Vote delegation, where a delegate's vote is a prediction of
-how a silent member would have voted, fits the framework by replacing the common belief
-about silent members with an individual one, and is left to a separate paper.
+change who votes on another.
 
 \paragraph{Conclusion.} A quorum is a claim that the members who voted can speak for
 those who did not. The identity of Section~\ref{sec:two} says exactly what that claim
@@ -929,8 +941,18 @@ proposals that need it.
 \appendix
 \input{ec27-appendix}
 
+\section{Proof of Theorem~\ref{thm:late}}\label{app:late}
+
+\begin{proof}[Proof of Theorem~\ref{thm:late}]
+(i) With $k$ late votes of mean $\xbar_L$, the deadline result exceeds $\tau$ if and only if $n\xbar + k\xbar_L > \tau(n+k)$, that is $k(\tau - \xbar_L) < n m$.
+This holds for every $k$ when $\xbar_L \ge \tau$; otherwise the binding case is the smallest admissible late mean, $\xbar_L = \xbar - \bar\delta$, for which $\tau - \xbar_L = \bar\delta - m$.
+(ii) Put $\bar\delta = \xbar = Y/n$ in (i); at $\tau = \tfrac12$, $(Y - n/2)/\tfrac12 = Y - Z$.
+(iii) The distribution of $K_D$ is Proposition~\ref{prop:arr:forecast}.
+Since $Y - Z \le n$, the probability is at most $\Prob(K_D < n)$, which is the probability of at least $n$ successes in $2n - 1$ trials of success probability $g$; this is $\tfrac12$ at $g = \tfrac12$ and increasing in $g$.
+\end{proof}
+
 \section{The frontier}\label{app:frontier}
-\pending{proofs of Theorem~\ref{thm:frontiermain}, from the frontier note.}
+\input{ec27-frontier}
 
 \input{bibliography}
 

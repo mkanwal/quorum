@@ -1,4 +1,4 @@
-"""The five storyboard figures of the paper.
+"""The storyboard figures of the paper.
 
 Each figure states one sentence of the story:
 
@@ -7,10 +7,12 @@ Each figure states one sentence of the story:
 3. live watching   calling early is cheap when voters are typical and wrong when not
 4. time            opposition arrives late, and a rule that knows it stops erring
 5. attention       the same votes, spent where the evidence is thin
+6. the frontier    three ways to do better: stop wasting votes, choose a price, learn more
 
 ``compute()`` returns every number the figures draw (exact, by dynamic programming,
-except the Wikipedia tables, which are read from ``paper/tables/arrivals``).
-``draw_all(folder)`` writes the five PNG files.  Run ``python fig_story.py [folder]``.
+except the Wikipedia tables, read from ``paper/tables/arrivals``, and the frontier,
+read from ``paper/tables/frontier/closing_figure.csv``, which ``frontier_closing_data.py``
+writes).  ``draw_all(folder)`` writes the PNG files.  Run ``python fig_story.py [folder]``.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ SOFT = "#6B6B6B"
 
 HERE = Path(__file__).resolve().parent
 TABLES = HERE.parent / "paper" / "tables" / "arrivals"
+FRONTIER_TABLE = HERE.parent / "paper" / "tables" / "frontier" / "closing_figure.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -157,6 +160,33 @@ def wikipedia() -> dict[str, np.ndarray]:
     return out
 
 
+def frontier() -> dict[str, dict[str, np.ndarray]]:
+    """Votes before the call against wrong calls, in a community of 100 at simple majority.
+
+    Two worlds: votes in random order, and one side up to twice as eager to vote.  Each
+    series is returned as arrays ``votes``, ``wrong`` and ``parameter`` (the level, or the
+    quorum in votes), sorted by votes for the frontiers and by parameter otherwise.
+    """
+    short = {"random order": "random", "one side up to twice as eager": "eager"}
+    rows: dict[tuple[str, str], list[tuple[float, float, float]]] = {}
+    with open(FRONTIER_TABLE, newline="") as f:
+        for r in csv.DictReader(f):
+            par = float(r["parameter"]) if r["parameter"] else math.nan
+            rows.setdefault((short[r["world"]], r["series"]), []).append((par, float(r["votes"]), float(r["wrong"])))
+    out: dict[str, dict[str, np.ndarray]] = {}
+    for (world, series), values in rows.items():
+        a = np.array(values)
+        a = a[np.argsort(a[:, 1] if series.startswith("frontier") else a[:, 0], kind="stable")]
+        out[f"{world}: {series}"] = {"parameter": a[:, 0], "votes": a[:, 1], "wrong": a[:, 2]}
+    return out
+
+
+def frontier_wrong(curve: dict[str, np.ndarray], votes: float) -> float:
+    """Wrong calls on a frontier at a given mean number of votes (straight lines between points)."""
+    v, i = np.unique(curve["votes"], return_index=True)
+    return float(np.interp(votes, v, curve["wrong"][i]))
+
+
 def idea() -> dict[str, dict]:
     """The two tallies of Figure 1 and what would overturn each."""
     out = {}
@@ -171,7 +201,7 @@ def idea() -> dict[str, dict]:
 
 def compute() -> dict[str, dict]:
     return {"idea": idea(), "map": map_curves(), "live": live(),
-            "fixed": fixed_quorum(), "wikipedia": wikipedia()}
+            "fixed": fixed_quorum(), "wikipedia": wikipedia(), "frontier": frontier()}
 
 
 # ---------------------------------------------------------------------------
@@ -450,6 +480,77 @@ def draw_attention(live_data: dict, fixed: dict, path: str | Path):
     return fig
 
 
+def draw_frontier(data: dict, path: str | Path):
+    """Figure 6: the frontier of votes against wrong calls, and the three ways to do better."""
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.7), sharey=True)
+    fig.subplots_adjust(left=0.095, right=0.985, top=0.86, bottom=0.17, wspace=0.12)
+    small = plt.rcParams["legend.fontsize"]
+    arrow = dict(arrowstyle="-|>", mutation_scale=7, lw=0.9, shrinkA=0, shrinkB=0)
+
+    def region(ax, curve):
+        v, i = np.unique(curve["votes"], return_index=True)
+        ax.fill_between(np.append(v, 72.0), np.append(100 * curve["wrong"][i], 0.0), 12, color=SILENT,
+                        alpha=0.35, lw=0, zorder=0)
+        ax.plot(v, 100 * curve["wrong"][i], color=INK, lw=2.2, solid_capstyle="round", zorder=4)
+
+    # Panel a: random order.  Fixed quorums, the same without their waste, the frontier, our rule.
+    ax = axes[0]
+    region(ax, data["random: frontier"])
+    quorum, lean = data["random: fixed quorum"], data["random: fixed quorum without waste"]
+    even = quorum["parameter"] % 2 == 0
+    ax.plot(quorum["votes"][even], 100 * quorum["wrong"][even], color=FIXED, lw=1.4, ls=(0, (4, 2)), zorder=2)
+    for q in (30, 50):
+        k = int(np.flatnonzero(quorum["parameter"] == q)[0])
+        x0, x1, y = quorum["votes"][k], lean["votes"][k], 100 * quorum["wrong"][k]
+        ax.plot([x0], [y], marker="D", ms=4, color=FIXED, mec="white", mew=0.5, zorder=5)
+        ax.plot([x1], [y], marker="D", ms=4, mfc="white", mec=_darker(FIXED), mew=0.9, zorder=5)
+        ax.add_patch(FancyArrowPatch((x0 - 1.4, y), (x1 + 1.6, y), color=_darker(FIXED), zorder=3, **arrow))
+        ax.text(x0 - 0.5, y - 0.4, f"{q}%", color=SOFT, fontsize=small, ha="right", va="top")
+    ours = data["random: current rule"]
+    ax.plot(ours["votes"], 100 * ours["wrong"], color=OURS, lw=1.4, zorder=3)
+    k = int(np.flatnonzero(np.isclose(ours["parameter"], LEVEL))[0])
+    ax.plot([ours["votes"][k]], [100 * ours["wrong"][k]], marker="o", ms=4, color=OURS, zorder=5)
+    ax.text(41.5, 1.0, "our rule", color=OURS, fontsize=small, ha="left", va="bottom", fontweight="bold")
+    majority = data["random: absolute majority"]
+    ax.plot(majority["votes"], 100 * majority["wrong"], marker="s", ms=4, color=NOTHING, zorder=5, clip_on=False)
+    ax.text(69.5, 0.55, "absolute\nmajority", color=SOFT, fontsize=small, ha="center", va="bottom", linespacing=1.0)
+    ax.text(32.5, 6.15, "1  drop wasted votes", color=INK, fontsize=small, ha="left", va="bottom")
+    ax.text(71, 4.25, "fixed quorums", color=SOFT, fontsize=small, ha="right", va="bottom")
+    ax.add_patch(FancyArrowPatch((4.6, 7.6), (14.6, 2.3), connectionstyle="arc3,rad=0.2", color=INK, zorder=6,
+                                 arrowstyle="<|-|>", mutation_scale=7, lw=0.9, shrinkA=0, shrinkB=0))
+    ax.text(1.2, 0.3, "2  price\nof a vote", color=INK, fontsize=small, ha="left", va="bottom",
+            linespacing=1.05)
+    ax.text(71, 9.6, "achievable", color=SOFT, fontsize=small, ha="right", va="top", style="italic")
+    ax.set_title("Onto the frontier, and along it", loc="left", color=INK)
+    ax.set_ylabel("wrong calls (%)")
+
+    # Panel b: one side up to twice as eager.  The frontier from the tally alone, and with better information.
+    ax = axes[1]
+    region(ax, data["eager: frontier, best rules found"])
+    known = data["eager: frontier with better information"]
+    v, i = np.unique(known["votes"], return_index=True)
+    ax.plot(v, 100 * known["wrong"][i], color=INK, lw=1.6, ls=(0, (1, 1.6)), dash_capstyle="round", zorder=4)
+    for x in (16.0, 22.0, 28.0):
+        y0 = 100 * frontier_wrong(data["eager: frontier, best rules found"], x)
+        y1 = 100 * frontier_wrong(known, x)
+        ax.add_patch(FancyArrowPatch((x, y0 - 0.25), (x, y1 + 0.3), color=INK, zorder=6, **arrow))
+    ax.text(31.5, 3.0, "3  better information", color=INK, fontsize=small, ha="left", va="bottom")
+    ax.text(25, 6.9, "frontier from\nthe tally alone", color=SOFT, fontsize=small, ha="left", va="bottom",
+            linespacing=1.05)
+    ax.add_patch(FancyArrowPatch((24.5, 7.2), (16.6, 6.6), color=SOFT, arrowstyle="-", lw=0.5, shrinkA=0, shrinkB=0))
+    ax.text(1.2, 0.3, "told which\nside is\neager", color=SOFT, fontsize=small, ha="left", va="bottom",
+            linespacing=1.05)
+    ax.text(71, 9.6, "achievable", color=SOFT, fontsize=small, ha="right", va="top", style="italic")
+    ax.set_title("Outward", loc="left", color=INK)
+    for a, letter in zip(axes, "ab"):
+        a.set_xlim(0, 72); a.set_ylim(0, 10); a.set_xticks([0, 20, 40, 60]); a.set_yticks([0, 2, 4, 6, 8, 10])
+        a.set_xlabel("votes before the call, of 100")
+        _clean(a)
+    _letter(axes[0], "a", dx=-0.2, dy=1.05); _letter(axes[1], "b", dx=-0.06, dy=1.05)
+    fig.savefig(path)
+    return fig
+
+
 def draw_all(folder: str | Path = ".") -> list[Path]:
     folder = Path(folder)
     data = compute()
@@ -458,7 +559,8 @@ def draw_all(folder: str | Path = ".") -> list[Path]:
             ("story_3_live.png", lambda p: draw_live(data["live"], p)),
             ("story_4_time.png", lambda p: draw_time(data["wikipedia"], p, stated=False)),
             ("story_4_time_stated.png", lambda p: draw_time(data["wikipedia"], p)),
-            ("story_5_attention.png", lambda p: draw_attention(data["live"], data["fixed"], p))]
+            ("story_5_attention.png", lambda p: draw_attention(data["live"], data["fixed"], p)),
+            ("story_6_frontier.png", lambda p: draw_frontier(data["frontier"], p))]
     paths = []
     for name, job in jobs:
         plt.close(job(folder / name))

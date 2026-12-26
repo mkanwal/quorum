@@ -24,3 +24,21 @@ The first version (statistical-quorum-ec27.tex, commit d6b68c0) stays untouched 
 
 ## Space
 The body is at 18 pages with the pending notes and without figure 6. To make room: cut related work to one page, shorten "Bounds in between" and the size paragraph in Section 4, and move the attention theorem's proof sketch to the appendix.
+
+## State on 2026-12-26, 01:55 UTC
+
+- The fitted-belief rule failed its test, so the main rule is NOT switched. Max's choice
+  (keep the current rule with the frontier as yardstick, or whole votes with a fixed
+  allowance) is open; seven `\pending{}` notes in the draft wait for it.
+- Done without the rule: Figure 4 panel c shows wrong calls stated against made
+  (`figures/story_4_time_stated.png`; the current paper keeps `story_4_time.png`);
+  Figure 6, the closing frontier figure (`figures/story_6_frontier.png`, data
+  `tables/frontier/closing_figure.csv`); frontier proofs in `ec27-frontier.tex`
+  (Appendix G); the frontier thread's check of Section 8 applied; related work shortened;
+  Wald (1945) and Arrow, Blackwell and Girshick (1949) cited for part (b) of the frontier
+  theorem (DOIs checked, papers not read for this); proof of the late-votes theorem moved
+  to Appendix F.
+- Body: 18 pages with all six figures. Shared files (`bibliography.tex`,
+  `ec27-attention-theorem.tex`) change only where `\narrativeversion` is defined, so the
+  current paper builds as before (46 pages, body 16).
+- Still owed: the rule-dependent passages, then the independent check of the whole draft.
