@@ -748,8 +748,8 @@ current rule ($c=10$) & $12.4$ & $4$ & $1.0$ & $0$ & $28.5$ & $44.1$ & $47.1$\\
 \end{tabular}
 \caption{Rules replayed on real votes that were not used to fit them. Stated and made
 are numbers of wrong calls; a dash means the rule never gets that reliable. The fitted
-belief is far too confident; the current rule is never too confident; at equal wrong
-calls the rules use nearly the same share of the votes.}\label{tab:fitted}
+belief is far too confident; on these later halves the current rule is cautious or
+exact; at equal wrong calls the rules use nearly the same share of the votes.}\label{tab:fitted}
 \end{table}
 
 \paragraph{C1, calibration: fails.} The fitted rule is the least honest rule in
@@ -795,13 +795,59 @@ needed. On full-term Wikipedia candidacies it gives $2.8$ and is too confident a
 ($5.5$ stated, $13$ made). So a community with a long and stable record can set one
 number this way; a short or changing record cannot carry it.
 
-\paragraph{What held up.} Two things. Whole votes with a fixed allowance of $4$ is close
-to calibrated on both data sets without any fitting. And the current rule is the only
-rule here that never states fewer wrong calls than it makes: on Wikipedia $83$ stated
-and $29$ made at $90\%$, $6.5$ and $6$ at $99\%$; on Polkadot $12.4$ and $4$, $1.0$ and
-$0$. Its distance from the frontier in the idealised model is the price of asking for a
-share of the community before a few early voters can settle anything, and on real votes,
-where the first voters are not typical, that price is small.
+\paragraph{What held up, and how far.} At equal wrong calls the current rule needs about
+$0$ to $5$ votes in $100$ more than the whole-vote rules on Wikipedia, with a $95\%$
+interval of about $4$ either way; Polkadot is too small to say. That is well short of the
+$10$ of the idealised comparison. No rule kept its stated confidence everywhere.
+Table~\ref{tab:honest} counts all votes, both halves. The current rule is cautious at
+$90\%$ and exact at $99\%$ on Wikipedia, and too confident at $99\%$ on Polkadot, where
+all six of its wrong calls fall in the earlier half ($1.2$ stated there). An allowance of
+$4$ is too confident at $99\%$ on both. An allowance of $8$ is cautious on Wikipedia and
+about right on Polkadot.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Wikipedia, all $1{,}891$} & \multicolumn{4}{c}{Polkadot, all $282$}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$} & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$}\\
+ & stated & made & stated & made & stated & made & stated & made\\
+\midrule
+current rule ($c=10$) & $165$ & $63$ & $13.0$ & $13$ & $25.5$ & $15$ & $2.2$ & $6$\\
+whole votes, allowance $4$ & $160$ & $149$ & $11.8$ & $26$ & $23.0$ & $33$ & $1.9$ & $8$\\
+whole votes, allowance $8$ & $142$ & $74$ & $10.2$ & $4$ & $22.7$ & $22$ & $1.4$ & $3$\\
+\bottomrule
+\end{tabular}
+\caption{Wrong calls stated and made over all votes of each data set, with no fitting.}
+\label{tab:honest}
+\end{table}
+
+\paragraph{The independent check of this section.} Every number above was reproduced
+with separate code. The verdict does not depend on the data choices: with other random
+thinnings, with no thinning, and on full-term candidacies only, the fitted rule on
+Wikipedia stays $7$ to $14$ standard deviations over at $90\%$ and $13$ to $23$ at
+$99\%$. The check adds five things. \emph{(a) Why the fit fails.} On Wikipedia
+supporters are $2.2$ times as eager as opponents among the first five votes, $1.6$ times
+among votes six to ten and $1.2$ times after the fortieth; failed candidacies open at
+$68\%$ in favour and close at $42\%$. One ratio for the whole vote is the wrong model,
+and the fitted split compounds it: after two opening votes in favour the fitted belief
+says $91\%$ pass, the fitting half itself shows $85\%$ and the later half $76\%$. With
+the fitted split no allowance up to $64$ is calibrated at $90\%$. \emph{(b) The
+backtested number} is stable on Wikipedia ($4.8$ in both halves, bootstrap interval
+$4.0$ to $5.7$); on Polkadot the change between halves is real, and the recipe erred on
+the safe side there. So one number can be read off a long and stable record; a belief
+about the split cannot. \emph{(c) The number of unanimous votes that settles} tends to a
+constant as the community grows: $9$, $11$, $11$, $12$, $12$ for $100$ to $100{,}000$
+members where votes are usually close, and $18$, $24$, $26$, $27$, $27$ with an allowance
+of $4$ added. \emph{(d) Two disclosures.} Of the $1{,}891$ candidacies $127$ run more
+than ten days from first to last vote, because a candidate's candidacies of the same year
+and result are merged, and $191$ run under five days. And the size of the community is
+the final number of voters, known only in hindsight, on which the current rule leans far
+more than the whole-vote rules do. \emph{(e) The criteria.} A perfectly calibrated rule
+fails C1 in about one half in ten; C2 at $1\%$ and $2\%$ on Polkadot rests on one to
+three wrong calls; and C3's belief of random order was known to give few votes. None of
+these changes a result that is $13$ standard deviations out.
 
 \section{Pushing the frontier outward}\label{sec:outward}
 
@@ -964,22 +1010,25 @@ changed. It has been revised twice: after the independent check
   vote counted in full, and a bar on the probability. When the belief holds, the bar
   means what it says and no rule does better (Theorem~\ref{thm:frontier},
   Section~\ref{sec:calibrated}). A fixed quorum is inside every frontier.
-\item \emph{Why not simply stand on it.} Because the belief cannot be read off a
-  community's own history (Section~\ref{sec:fitted}): a belief fitted to past votes was
-  wrong two to nine times as often as it said, and under every belief of this kind a
-  handful of unanimous first votes settles a proposal, however large the community. The
-  first voters are not typical, and no fitted number captured that.
+\item \emph{Why not simply stand on it.} Because the belief is hard to get right
+  (Section~\ref{sec:fitted}): a belief fitted to a community's past votes was wrong two
+  to nine times as often as it said on Wikipedia, and under every belief of this kind a
+  fixed number of unanimous first votes settles a proposal, however large the community.
+  The first voters are not typical. One number tuned by a backtest can absorb that where
+  the record is long and stable, and not otherwise.
 \item \emph{Our suggestion.} Keep the current rule as the main rule and use the frontier
   as the yardstick. Say what the rule pays: about $10$ votes in $100$ against the
   frontier of the idealised model, and $0$ to $5$ on real votes. Say what it buys: it
-  asks for a share of the community before early voters can settle anything, and it
-  never overstated its confidence on Wikipedia or Polkadot. The constant $c$ is the
+  asks for a share of the community before early voters can settle anything. On
+  Wikipedia it was cautious at $90\%$ and exact at $99\%$; on Polkadot's earlier votes it
+  was too confident at $99\%$, as was every rule but the most cautious. The constant $c$ is the
   community's own setting, as in the 2018 draft; a community with a record can check it
   by a backtest, and should accept only settings whose stated wrong calls are not below
   those made.
-\item \emph{The alternative on the frontier} is whole votes with a fixed allowance of
-  $4$. It is close to calibrated on both data sets, but about ten unanimous first votes
-  settle a proposal at the $99\%$ bar and four at the $90\%$ bar, at any size.
+\item \emph{The alternative on the frontier} is whole votes with a fixed allowance. An
+  allowance of $4$ is too confident at $99\%$ on both data sets; an allowance of $8$ is
+  cautious or about right, and then $6$ unanimous first votes settle a proposal at the
+  $90\%$ bar and $24$ at $99\%$, at any size.
 \item \emph{Either way} the paragraph ``What our rule is for'' needs rewording: its
   claim of robustness holds at equal stated level, not at equal attention, and the
   calibration paragraph should say that the rule is cautious at $90\%$ and about right
