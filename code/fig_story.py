@@ -340,8 +340,11 @@ def draw_live(data: dict, path: str | Path):
     return fig
 
 
-def draw_time(data: dict, path: str | Path):
-    """Figure 4: late opposition on Wikipedia and what it does to early calls."""
+def draw_time(data: dict, path: str | Path, stated: bool = True):
+    """Figure 4: late opposition on Wikipedia and what it does to early calls.
+
+    With ``stated`` the third panel sets the wrong calls each rule's credibilities stated beside those it made.
+    """
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.4))
     fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.2, wspace=0.5)
     tick = plt.rcParams["xtick.labelsize"]
@@ -370,16 +373,38 @@ def draw_time(data: dict, path: str | Path):
     ax.text(2.2, 53, "two clocks", color=OURS, fontsize=tick, ha="left", va="center", fontweight="bold")
     ax.text(3.95, 19, "no assumption", color=NOTHING, fontsize=tick, ha="right", va="center")
 
-    ax = axes[2]
-    for rule in ("one", "two"):
-        label, colour, ls, lw = styles[rule]
-        ax.plot(data["call_day"], 100 * data[f"{rule}_wrong"] / data[f"{rule}_calls"], color=colour,
-                lw=lw, ls=ls, marker="o", ms=2.6, solid_capstyle="round")
-    ax.set_xlim(0.7, 6.3); ax.set_ylim(0, 5); ax.set_xticks(range(1, 7)); ax.set_yticks([0, 1, 2, 3, 4, 5])
-    ax.set_xlabel("day of the call"); ax.set_ylabel("calls that were wrong (%)")
-    ax.set_title("Wrong calls", loc="left", color=INK)
-    ax.text(2.35, 3.45, "one clock", color=_darker(TYPICAL), fontsize=tick, ha="left", va="center")
-    ax.text(1.0, 1.3, "two clocks", color=OURS, fontsize=tick, ha="left", va="center", fontweight="bold")
+    if stated:
+        # Panel c: wrong calls that each rule's own credibilities stated (open) and made (filled).
+        ax = axes[2]
+        for rule, shift in (("one", -0.13), ("two", 0.13)):
+            label, colour, ls, lw = styles[rule]
+            x = data["call_day"] + shift
+            made = 100 * data[f"{rule}_wrong"] / data[f"{rule}_calls"]
+            said = 100 * data[f"{rule}_expected_wrong"] / data[f"{rule}_calls"]
+            ax.vlines(x, said, made, color=colour, lw=1.0, zorder=2)
+            ax.plot(x, said, ls="none", marker="o", ms=3.4, mfc="white", mec=colour, mew=0.9, zorder=3)
+            ax.plot(x, made, ls="none", marker="o", ms=3.4, mfc=colour, mec=colour, mew=0.9, zorder=3,
+                    clip_on=False)
+        ax.set_xlim(0.5, 6.5); ax.set_ylim(0, 5); ax.set_xticks(range(1, 7)); ax.set_yticks([0, 1, 2, 3, 4, 5])
+        ax.set_xlabel("day of the call"); ax.set_ylabel("wrong calls (% of calls)")
+        ax.set_title("Stated and made", loc="left", color=INK)
+        ax.text(1.12, 4.62, "one clock", color=_darker(TYPICAL), fontsize=tick, ha="left", va="center")
+        ax.text(3.95, 3.5, "two clocks", color=OURS, fontsize=tick, ha="right", va="center", fontweight="bold")
+        ax.plot([4.75], [4.62], ls="none", marker="o", ms=3.4, mfc="white", mec=SOFT, mew=0.9)
+        ax.text(5.0, 4.62, "stated", color=SOFT, fontsize=tick, ha="left", va="center")
+        ax.plot([4.75], [4.1], ls="none", marker="o", ms=3.4, mfc=SOFT, mec=SOFT, mew=0.9)
+        ax.text(5.0, 4.1, "made", color=SOFT, fontsize=tick, ha="left", va="center")
+    else:  # the earlier panel: wrong calls made, as lines
+        ax = axes[2]
+        for rule in ("one", "two"):
+            label, colour, ls, lw = styles[rule]
+            ax.plot(data["call_day"], 100 * data[f"{rule}_wrong"] / data[f"{rule}_calls"], color=colour,
+                    lw=lw, ls=ls, marker="o", ms=2.6, solid_capstyle="round")
+        ax.set_xlim(0.7, 6.3); ax.set_ylim(0, 5); ax.set_xticks(range(1, 7)); ax.set_yticks([0, 1, 2, 3, 4, 5])
+        ax.set_xlabel("day of the call"); ax.set_ylabel("calls that were wrong (%)")
+        ax.set_title("Wrong calls", loc="left", color=INK)
+        ax.text(2.35, 3.45, "one clock", color=_darker(TYPICAL), fontsize=tick, ha="left", va="center")
+        ax.text(1.0, 1.3, "two clocks", color=OURS, fontsize=tick, ha="left", va="center", fontweight="bold")
     for a, letter in zip(axes, "abc"):
         _clean(a); _letter(a, letter, dx=-0.36, dy=1.05)
     fig.savefig(path)
@@ -431,7 +456,8 @@ def draw_all(folder: str | Path = ".") -> list[Path]:
     jobs = [("story_1_idea.png", lambda p: draw_idea(data["idea"], p)),
             ("story_2_map.png", lambda p: draw_map(data["map"], p)),
             ("story_3_live.png", lambda p: draw_live(data["live"], p)),
-            ("story_4_time.png", lambda p: draw_time(data["wikipedia"], p)),
+            ("story_4_time.png", lambda p: draw_time(data["wikipedia"], p, stated=False)),
+            ("story_4_time_stated.png", lambda p: draw_time(data["wikipedia"], p)),
             ("story_5_attention.png", lambda p: draw_attention(data["live"], data["fixed"], p))]
     paths = []
     for name, job in jobs:

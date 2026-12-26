@@ -22,9 +22,15 @@ calls it.
 \end{enumerate}
 \end{theorem}
 
+\ifdefined\narrativeversion
+The proof counts rounds (Appendix~\ref{sec:att}). The theorem holds for every quorum rule
+and every order in which votes arrive, with no probability in it: it needs only that
+closing a proposal does not change who votes on the others.
+\else
 The proof counts rounds (Appendix~\ref{sec:att}). Every open proposal receives its $n$th
 vote before any receives its $(n+1)$th, so the first $n$ rounds take
 $\sum_j\min(T_j,n)$ votes and a proposal of cost $n$ is decided in round $n$; the budget
 completes rounds $1$ to $\ell$. The theorem holds for every quorum rule and every order
 in which votes arrive, with no probability in it: it needs only that closing a proposal
 does not change who votes on the others.
+\fi

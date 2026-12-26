@@ -41,8 +41,10 @@
 \newif\ifsubmission
 \submissiontrue
 
-% Marks text that waits for the new main rule (fitted belief). Remove before submission.
-\newcommand{\pending}[1]{\textbf{[Pending the new main rule: #1]}}
+% Marks text that waits for the choice of main rule. Remove before submission.
+% Tells shared files that this is the narrative version (extra references, short proof idea).
+\newcommand{\narrativeversion}{}
+\newcommand{\pending}[1]{\textbf{[Pending the choice of main rule: #1]}}
 
 \title{Statistical Quorum:\\ Deciding from a Partial Vote Whether the Whole Community Would Agree}
 \author{Submission number: to be assigned}
@@ -61,7 +63,7 @@ voted, and call a vote settled when the probability that the full membership wou
 the same decision is high enough: a \emph{statistical quorum}. An accounting identity
 shows that every quorum rule is a belief about how the silent members differ from the
 voters, and it places fixed quorums, absolute majorities and deployed rules on one map.
-\pending{one sentence on the rule: a community fits its belief to its own past votes.}
+\pending{one sentence on the main rule.}
 We judge rules by four quantities, attention, reliability, decisiveness and fairness of
 attention, and describe the frontier between them. For any belief, the rules that waste
 neither votes nor reliability stop when the credibility reaches a level. A fixed quorum
@@ -108,7 +110,7 @@ proposals in a community of $100$ with the same turnout (dark: in favour; open: 
 grey: not yet voted). A quorum of $35$ treats the two tallies alike. The bars show what
 the $65$ silent members would have to do to overturn each result: the unanimous tally
 flips only if at most $23\%$ of them are in favour ($15$ of $65$), the split one if at
-most $49\%$ are ($32$ of $65$). \pending{the two probabilities under the new rule; under
+most $49\%$ are ($32$ of $65$). \pending{the two probabilities under the main rule; under
 the present rule they are $99.8\%$ and $52\%$.}}
 \label{fig:idea}
 \end{figure}
@@ -147,13 +149,13 @@ as a summary of the paper.
   Figure~\ref{fig:map}). Drawn as the share in favour needed at each turnout, every rule
   is a curve. An absolute majority assumes nothing about the silent members, a random
   sample assumes they are like the voters, and a fixed quorum is a vertical line.
-  \pending{the rule: a community fits its belief to its past votes, how close its votes
-  end and how early voters differ from late ones; a vote against never helps a proposal.}
+  \pending{one sentence on the main rule; under the present rule a vote against never
+  helps a proposal.}
 \item \emph{Calling a vote while it runs} (Section~\ref{sec:live},
   Figure~\ref{fig:live}). A rule that is checked after every vote has many chances to be
   wrong, and its wrong calls are to be judged against the confidence it stated. No rule
   short of an absolute majority is safe when one side votes early without a bound on how
-  early. \pending{numbers for the new rule.}
+  early. \pending{numbers for the main rule.}
 \item \emph{Time} (Section~\ref{sec:deadline}, Figure~\ref{fig:time}). With a deadline
   the target becomes the members who will have voted by it, and the clock replaces
   turnout. Who votes early is not random. In $615$ Wikipedia adminship votes opposition
@@ -657,17 +659,19 @@ votes, or from a stated bound.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/story_4_time.png}
+\includegraphics[width=\textwidth]{figures/story_4_time_stated.png}
 \caption{\textbf{Opposition arrives late, and a rule that knows it stops being
 overconfident.}
 Wikipedia requests for adminship. \textbf{(a)} Share of a candidacy's eventual support and
 oppose votes cast by each day, averaged over the $281$ earlier candidacies with at least ten votes on each side, from which the two
 curves are learned: after one day $46\%$ of the support is in and $34\%$ of the opposition.
-\textbf{(b, c)} Early calls on $615$ later candidacies, at a threshold of $70\%$ support
-and the $90\%$ level. With one clock for both sides the rule calls $560$ results after one
-day and gets $24$ wrong ($4.3\%$). With a clock for each side it calls $377$ and gets $2$
-wrong ($0.5\%$). By their own stated credibilities the two rules expected $2.5$ and $11.6$
-wrong calls, so the first is overconfident and the second errs on the safe side. The rule with no assumption about how late voters vote is never wrong and has
+\textbf{(b)} Results called on $615$ later candidacies, at a threshold of $70\%$ support
+and the $90\%$ level. \textbf{(c)} Wrong calls as a share of the calls made on each day:
+those the rule's own credibilities stated (open circles) and those it made (filled). With
+one clock for both sides the rule calls $560$ results after one day, states $2.5$ wrong calls
+($0.4\%$) and makes $24$ ($4.3\%$): it is overconfident about tenfold. With a clock for each
+side it calls $377$, states $11.6$ ($3.1\%$) and makes $2$ ($0.5\%$): it errs on the safe
+side. The rule with no assumption about how late voters vote is never wrong and has
 called only $49$ results by day four.}
 \label{fig:time}
 \end{figure}
@@ -806,8 +810,9 @@ called.
 \end{enumerate}
 \end{theorem}
 
-The proof of part~(b) is the standard argument for sequential tests, and all three are in
-Appendix~\ref{app:frontier}. The theorem gives a community three ways to do better.
+Part~(b) is the classical result on sequential tests \citep{wald1945,arrow1949}, stated
+for a vote; the proofs are in Appendix~\ref{app:frontier}. The theorem gives a community
+three ways to do better.
 
 \paragraph{Get onto the frontier.} This move costs nothing and holds whatever one
 believes. A $30\%$ quorum in a community of $100$ accepts at $16$ votes to none in exactly
@@ -821,8 +826,8 @@ votes; the best rule that spends $30$ votes on average is wrong in $0.3\%$.
 
 \paragraph{Move along it.} On the frontier the only freedom is the level: how many votes
 one wrong call is worth. That is a choice of values, and a statistical quorum makes the
-community state it. \pending{the new rule's frontier: votes against wrong calls as the
-level moves, and where a community's fitted belief puts it.}
+community state it. \pending{the main rule against the frontier: votes against wrong
+calls as the level moves, and why the rule stands where it does.}
 
 \paragraph{Push it outward.} Better information about the silent members moves the whole
 frontier, so that a community gets more reliability for the same attention. The clock of
@@ -833,22 +838,21 @@ any frontier; it sits at a point that its own accounts misstate, as the one-cloc
 did on Wikipedia. Only a calibrated rule sits where it says it sits.
 
 \paragraph{Many questions.} \pending{decisiveness against reliability and against
-fairness on a fixed budget, with the new rule: how many of $20$ proposals are decided at
+fairness on a fixed budget, with the main rule: how many of $20$ proposals are decided at
 each level, and what a guaranteed hearing for every open question costs.}
 
 \section{Related work}\label{sec:related}
 
-\paragraph{Quorum rules in referendums.} That no yes/no rule can represent the membership
-under abstention without restricting what abstainers want is argued axiomatically by
-\citet{cortereal2004}; \citet{zwart2010} studies how a turnout quorum would have to be set
-for the outcome to match the population's preference. The perverse incentives of
-participation quorums are analysed by \citet{herrera2010} and \citet{aguiar2010}, and
-\citet{maniquet2015} show that approval quorums avoid them. This literature treats the
-quorum as a threshold fixed in advance and studies behaviour under it. Our contribution
-to it is quantitative: the reading of abstention is a distribution or a bound on the gap
-between voters and silent members, and the rule, its error rate and its participation
-property follow from it. The approval quorum is one corner of the framework, the rule
-under no assumption.
+\paragraph{Quorum rules in referendums.} \citet{cortereal2004} argue axiomatically that
+no yes/no rule can represent the membership under abstention without restricting what
+abstainers want, and \citet{zwart2010} studies how a turnout quorum must be set for the
+outcome to match the population's preference. Participation quorums create perverse
+incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
+\citep{maniquet2015}. This literature fixes the quorum in advance and studies behaviour
+under it. We make the reading of abstention quantitative, a distribution or a bound on the
+gap between voters and silent members, from which the rule, its error rate and its
+participation property follow. The approval quorum is the corner of the framework with no
+assumption.
 
 \paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
 rules from Bayesian inference about non-voters with a uniform prior and arrival that does
@@ -861,36 +865,36 @@ object, give guarantees conditional on a bound on it, prove that a vote against 
 helps, and model and measure asymmetric arrival.
 
 \paragraph{Non-voters as missing data.} Statistics treats those who did not respond as
-missing data and concludes that the answer rests on an assumption the data cannot test.
-With no assumption the data only bound the population quantity \citep{manski1989};
-tipping-point analysis reports how different the missing outcomes must be to overturn a
-conclusion \citep{liublinska2014}; and \citet{meng2018} expresses the error of a
-self-selected sample through the correlation between responding and the answer, with
-large surveys that were confidently wrong as examples \citep{bradley2021}. Political
-scientists have estimated what full turnout would change, in the Swiss case from surveys
-that asked non-voters how they would have voted \citep{leininger2017}. We use these ideas
-for a decision rule on a vote in progress.
+missing data, and the answer then rests on an assumption the data cannot test. With no
+assumption the data only bound the population quantity \citep{manski1989}; tipping-point
+analysis reports how different the missing outcomes must be to overturn a conclusion
+\citep{liublinska2014}; and \citet{meng2018} expresses the error of a self-selected sample
+through the correlation between responding and the answer, with large surveys that were
+confidently wrong as examples \citep{bradley2021}. \citet{leininger2017} estimate what
+full turnout would change from Swiss surveys that asked non-voters how they would have
+voted. We use these ideas for a decision rule on a vote in progress.
 
 \paragraph{Deciding from a partial tally.} Computational social choice studies the winner
-under missing votes with the missing votes either unconstrained, as in the necessary
-winner problem \citep{xia2011}, or drawn uniformly at random, as in winner prediction
-from samples \citep{dey2015}. Risk-limiting audits \citep{lindeman2012}, confidence
-sequences for sampling without replacement \citep{waudbysmith2020,howard2021} and
-always-valid inference for monitored experiments \citep{johari2022} control the error of
-a decision taken from a growing random sample at any stopping time.
-Theorem~\ref{thm:every} applies that machinery to a vote in progress and claims no
-novelty for it. The case between the two ends, missing votes that are constrained but not
-random, is the one a quorum rule faces.
+under missing votes that are unconstrained, as in the necessary winner problem
+\citep{xia2011}, or drawn uniformly at random \citep{dey2015}; a quorum rule faces the
+case between the two, votes that are constrained but not random. Risk-limiting audits
+\citep{lindeman2012}, confidence sequences for sampling without replacement
+\citep{waudbysmith2020,howard2021} and always-valid inference \citep{johari2022} control
+the error of a decision taken from a growing random sample at any stopping time.
+Theorem~\ref{thm:every} applies that machinery and claims no novelty for it. That the best
+sequential rules stop at a level of the posterior probability goes back to
+\citet{wald1945} and \citet{arrow1949}; Section~\ref{sec:frontier} uses it to place quorum
+rules.
 
 \paragraph{Deployed rules and attention.} Online governance already uses hand-chosen
 rules of the kind we derive: Polkadot's adaptive quorum biasing is a curve on our map,
 and fixed approval quorums in units of voting weight are common in token-based
 organisations \citep{messias2023}. Choosing which proposal the next vote goes to is close
-to the allocation of a labelling budget in crowdsourcing \citep{chen2013,abraham2013} and
-to the thresholding bandit \citep{locatelli2016,tao2019}; spreading attention evenly and
-closing settled votes is the successive-elimination strategy of that literature
-\citep{evendar2006}. In a community the votes are whoever chooses to vote, the community
-is finite, and an unsettled proposal stays open instead of being forced to a label.
+to allocating a labelling budget in crowdsourcing \citep{chen2013,abraham2013} and to the
+thresholding bandit \citep{locatelli2016,tao2019}; spreading attention evenly and closing
+settled votes is successive elimination \citep{evendar2006}. In a community the votes are
+whoever chooses to vote, the community is finite, and an unsettled proposal stays open
+instead of being forced to a label.
 
 \section{Limitations and conclusion}\label{sec:conclusion}
 
