@@ -84,21 +84,50 @@ def test_live(data):
 
 
 def test_real_votes_as_tabulated():
+    """Table 2: averages over the 20 random thinnings, as written by whole_rule.main."""
     path = Path(fig_whole.WHOLE) / "real_votes.csv"
     rows = {(r["community"], r["rule"], float(r["level"])): r for r in csv.DictReader(open(path))}
-    want = {("Wikipedia", 1, 0.9): (141, 241), ("Wikipedia", 1, 0.99): (13, 117),
-            ("Wikipedia", 4, 0.9): (161, 156), ("Wikipedia", 8, 0.9): (142, 74), ("Wikipedia", 8, 0.99): (10, 4),
-            ("Polkadot", 1, 0.9): (19, 56), ("Polkadot", 4, 0.9): (23, 37), ("Polkadot", 8, 0.9): (23, 24),
-            ("Polkadot", 8, 0.99): (1.5, 3)}
+    want = {("Wikipedia", 1, 0.9): (141, 236), ("Wikipedia", 1, 0.99): (13, 113),
+            ("Wikipedia", 4, 0.9): (161, 153), ("Wikipedia", 8, 0.9): (142, 71), ("Wikipedia", 8, 0.99): (10, 4.2),
+            ("Polkadot", 1, 0.9): (19, 57), ("Polkadot", 4, 0.9): (23, 40), ("Polkadot", 8, 0.9): (23, 23),
+            ("Polkadot", 8, 0.99): (1.5, 3.2)}
     for (community, k, level), (stated, made) in want.items():
         r = rows[(community, f"allowance {k}", level)]
+        assert int(r["thinnings"]) == wv.THINNINGS
         assert float(r["stated_wrong"]) == pytest.approx(stated, abs=0.5)
-        assert int(r["made_wrong"]) == made
-    # an allowance of 8 is the smallest of the four that nowhere exceeds what it stated by two sd
-    def within(k):
-        return all(int(r["made_wrong"]) <= float(r["stated_wrong"]) + 2 * float(r["sd_of_stated"])
-                   for key, r in rows.items() if key[1] == f"allowance {k}")
-    assert [within(k) for k in wv.ALLOWANCES] == [False, False, False, True]
+        assert float(r["made_wrong"]) == pytest.approx(made, abs=0.5 if made >= 10 else 0.06)
+    # allowances 1, 2 and 4 exceed what they state by two sd somewhere in every thinning;
+    # an allowance of 8 does so in 7 of 20, each time on Polkadot at the 99% level
+    by_thinning = list(csv.DictReader(open(Path(fig_whole.WHOLE) / "real_votes_by_thinning.csv")))
+    def over(k):
+        hits = {}
+        for r in by_thinning:
+            if r["rule"] == f"allowance {k}" and float(r["made_wrong"]) > float(r["stated_wrong"]) + 2 * float(r["sd_of_stated"]):
+                hits.setdefault(int(r["thinning"]), set()).add((r["community"], float(r["level"])))
+        return hits
+    assert [len(over(k)) for k in wv.ALLOWANCES] == [20, 20, 20, 7]
+    assert set().union(*over(8).values()) == {("Polkadot", 0.99)}
+    r = rows[("Polkadot", "allowance 8", 0.99)]
+    assert (int(r["made_least"]), int(r["made_most"])) == (2, 5)
+
+
+def test_eagerness_by_position_has_intervals():
+    rows = list(csv.DictReader(open(Path(fig_whole.WHOLE) / "eagerness_by_position.csv")))
+    wiki = [r for r in rows if r["community"] == "Wikipedia"]
+    polk = [r for r in rows if r["community"] == "Polkadot"]
+    assert [round(float(r["eagerness_of_supporters"]), 1) for r in wiki] == [2.2, 1.6, 1.6, 1.4, 1.2]
+    assert all(float(r["low"]) > 1 for r in wiki)                          # supporters first throughout
+    below = [float(r["high"]) < 1 for r in polk]                           # opponents first
+    assert below == [True, False, False, True, True]
+
+
+def test_average_over_thinnings():
+    rows = [{"community": "A", "threshold": 0.5, "rule": "r", "level": 0.9, "votes": 10, "calls": 10,
+             "share_of_votes_used": 0.2, "stated_wrong": 1.0, "made_wrong": made, "sd_of_stated": 1.0}
+            for made in (1, 2, 6)]
+    (out,) = wv.average_over_thinnings(rows)
+    assert out["made_wrong"] == pytest.approx(3.0) and (out["made_least"], out["made_most"]) == (1, 6)
+    assert out["thinnings"] == 3 and out["thinnings_over_two_sd"] == 1
 
 
 def test_frontier_figure(data):
@@ -112,3 +141,15 @@ def test_frontier_figure(data):
     assert 100 * wrong == pytest.approx(10.65, abs=0.05)
     votes, wrong = fig_whole.at_level(F["eager: whole votes, allowance 2"])
     assert votes - fig_whole.frontier_votes(F["eager: frontier, best rules found"], wrong) < 1.0
+
+
+def test_the_allowance_is_an_average_not_a_bound():
+    """Wrong calls when supporters are exactly w times as eager (Section 5)."""
+    import frontier as fr
+    import paper_tables as pt
+    rules = {"clean": wv.table(1, 0.10), "audit": pt.decision_tables(100, 0.10)["every population"],
+             "allowance 8": wv.table(8, 0.10)}
+    want = {2: (13.7, 4.0, 1.5), 4: (24.3, 13.9, 6.3), 8: (32.9, 23.4, 16.2)}
+    for w, expected in want.items():
+        got = [100 * fr.evaluate(t, (float(w),))[0][0].mean() for t in rules.values()]
+        assert got == pytest.approx(expected, abs=0.05)

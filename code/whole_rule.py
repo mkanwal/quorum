@@ -15,7 +15,8 @@ computed on ``GRID`` equally spaced values of ``log w`` (``frontier_calibrated``
 
 ``python whole_rule.py wiki-RfA.txt.gz polkadot_calls.pkl`` writes the tables of
 ``paper/tables/whole``: ``allowances.csv`` (the rule at 100 members), ``real_votes.csv``
-(stated and made wrong calls on Wikipedia and Polkadot votes), ``eagerness_by_position.csv``
+(stated and made wrong calls on Wikipedia and Polkadot votes, averaged over ``THINNINGS``
+random thinnings; ``real_votes_by_thinning.csv`` has each one), ``eagerness_by_position.csv``
 and ``many_proposals.txt``.  Without the two data files only the first and last are written.
 """
 
@@ -39,6 +40,8 @@ EXAMPLE = 8                    # the allowance of the paper's worked examples
 GRID = 41
 BARS = (0.10, 0.01)
 SEED = 20261226
+THINNINGS = 20                 # random thinnings of the real votes that the tables average over
+BOOTSTRAP = 500                # resamples of the votes behind the intervals for eagerness
 
 
 def eagerness(k: float) -> tuple:
@@ -139,8 +142,8 @@ def replay(votes: list[dict], tau: float, discount_c: float = 10.0) -> list[dict
     import frontier_fitted as ff
     tables = {}
     for N in sorted({len(v["yes"]) for v in votes}):
-        tables[N] = {f"allowance {k}": fc.selection_credibility(N, eagerness(k), tau=tau) for k in ALLOWANCES}
-        tables[N][f"discount rule, c = {discount_c:g}"] = fr.credibility(N, discount_c, tau)
+        tables[N] = {f"allowance {k}": credibility(k, N, tau) for k in ALLOWANCES}
+        tables[N][f"discount rule, c = {discount_c:g}"] = _discount_credibility(N, discount_c, tau)
     rows = []
     for rule, values in ff.replay(votes, tables, tau, levels=BARS).items():
         for alpha, calls, used, stated, made, sd in values:
@@ -150,30 +153,77 @@ def replay(votes: list[dict], tau: float, discount_c: float = 10.0) -> list[dict
     return rows
 
 
-def eagerness_by_position(votes: list[dict], blocks=((0, 5), (5, 10), (10, 20), (20, 40), (40, None))) -> list[dict]:
+@functools.lru_cache(maxsize=None)
+def _discount_credibility(N: int, c: float, tau: float) -> np.ndarray:
+    return fr.credibility(N, c, tau)
+
+
+def replay_thinnings(wiki_path: str, polkadot_path: str, thinnings: int = THINNINGS) -> list[dict]:
+    """``replay`` on each of ``thinnings`` random thinnings of the two records (seeds
+    ``SEED``, ``SEED + 1``, ...): one row per community, thinning, rule and level."""
+    import frontier_fitted as ff
+    seed, rows = ff.SEED, []
+    try:
+        for i in range(thinnings):
+            ff.SEED = SEED + i
+            for name, (votes, tau) in load_real_votes(wiki_path, polkadot_path).items():
+                rows += [{"community": name, "threshold": tau, "thinning": i, **r} for r in replay(votes, tau)]
+    finally:
+        ff.SEED = seed
+    return rows
+
+
+def average_over_thinnings(rows: list[dict]) -> list[dict]:
+    """Means over the thinnings, the least and most wrong calls made in any of them, and
+    in how many the wrong calls made exceed the wrong calls stated by over two standard
+    deviations of the stated count."""
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        groups.setdefault((r["community"], r["threshold"], r["rule"], r["level"]), []).append(r)
+    out = []
+    for (community, tau, rule, level), g in groups.items():
+        mean = lambda key: float(np.mean([r[key] for r in g]))
+        out.append({"community": community, "threshold": tau, "rule": rule, "level": level,
+                    "votes": g[0]["votes"], "thinnings": len(g), "calls": mean("calls"),
+                    "share_of_votes_used": mean("share_of_votes_used"), "stated_wrong": mean("stated_wrong"),
+                    "made_wrong": mean("made_wrong"), "sd_of_stated": mean("sd_of_stated"),
+                    "made_least": min(r["made_wrong"] for r in g), "made_most": max(r["made_wrong"] for r in g),
+                    "thinnings_over_two_sd": sum(r["made_wrong"] > r["stated_wrong"] + 2 * r["sd_of_stated"] for r in g)})
+    return out
+
+
+def eagerness_by_position(votes: list[dict], blocks=((0, 5), (5, 10), (10, 20), (20, 40), (40, None)),
+                          resamples: int = BOOTSTRAP) -> list[dict]:
     """How many times as likely a supporter was to cast the next vote as an opponent, by
     position in the vote: the value of w that makes the observed order most likely, for
-    the votes cast at each range of positions, over all given votes."""
+    the votes cast at each range of positions, over all given votes.  The interval is the
+    2.5th to 97.5th percentile over ``resamples`` resamples of whole votes."""
+    rng = np.random.default_rng(SEED)
     rows = []
     for lo, hi in blocks:
-        yl, nl, y = [], [], []
-        for v in votes:
+        yl, nl, y, which = [], [], [], []
+        for j, v in enumerate(votes):
             yes = v["yes"].astype(int)
             done = np.concatenate([[0], np.cumsum(yes)[:-1]])
             pos = np.arange(len(yes))
             yes_left = yes.sum() - done
             no_left = (len(yes) - yes.sum()) - (pos - done)
             keep = (pos >= lo) & (pos < (hi if hi is not None else len(yes))) & (yes_left > 0) & (no_left > 0)
-            yl.append(yes_left[keep]); nl.append(no_left[keep]); y.append(yes[keep])
+            yl.append(yes_left[keep]); nl.append(no_left[keep]); y.append(yes[keep]); which.append(np.full(keep.sum(), j))
         yl, nl, y = (np.concatenate(x).astype(float) for x in (yl, nl, y))
+        which = np.concatenate(which)
 
-        def negative(logw):
-            p = np.exp(logw) * yl / (np.exp(logw) * yl + nl)
-            return -(y * np.log(p) + (1 - y) * np.log(1 - p)).sum()
+        def estimate(weight):
+            def negative(logw):
+                p = np.exp(logw) * yl / (np.exp(logw) * yl + nl)
+                return -(weight * (y * np.log(p) + (1 - y) * np.log(1 - p))).sum()
+            return float(math.exp(optimize.minimize_scalar(negative, bounds=(-3, 3), method="bounded").x))
 
-        best = optimize.minimize_scalar(negative, bounds=(-3, 3), method="bounded")
+        draws = [estimate(rng.multinomial(len(votes), np.full(len(votes), 1 / len(votes)))[which].astype(float))
+                 for _ in range(resamples)]
+        low, high = (float(x) for x in np.percentile(draws, [2.5, 97.5])) if resamples else (math.nan, math.nan)
         rows.append({"first_position": lo + 1, "last_position": hi if hi is not None else "", "votes_used": int(len(y)),
-                     "eagerness_of_supporters": float(math.exp(best.x))})
+                     "eagerness_of_supporters": estimate(np.ones(len(y))), "low": low, "high": high})
     return rows
 
 
@@ -223,10 +273,9 @@ def write_csv(rows: list[dict], path: Path) -> None:
 def main(wiki_path: str | None = None, polkadot_path: str | None = None) -> None:
     write_csv(summary(), OUT / "allowances.csv")
     if wiki_path and polkadot_path:
-        rows = []
-        for name, (votes, tau) in load_real_votes(wiki_path, polkadot_path).items():
-            rows += [{"community": name, "threshold": tau, **r} for r in replay(votes, tau)]
-        write_csv(rows, OUT / "real_votes.csv")
+        rows = replay_thinnings(wiki_path, polkadot_path)
+        write_csv(rows, OUT / "real_votes_by_thinning.csv")
+        write_csv(average_over_thinnings(rows), OUT / "real_votes.csv")
         rows = []
         for name, (votes, tau) in load_real_votes(wiki_path, polkadot_path, thin=False).items():
             rows += [{"community": name, "votes": len(votes), **r} for r in eagerness_by_position(votes)]

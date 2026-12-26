@@ -77,8 +77,8 @@ price put on a vote moves a community along it, and better information about the
 members can only move it outward. A rule also has to be where it says it is. On $1{,}891$
 Wikipedia adminship votes and $282$ Polkadot referenda early voters are not typical of
 those who vote later, and the rule without an allowance is overconfident: on Wikipedia it
-makes $241$ wrong calls where its stated confidence implies $141$. An allowance of $8$ is
-the smallest of four that stayed within its stated confidence on both records.
+makes $236$ wrong calls where its stated confidence implies $141$. Of four
+allowances, only $8$ is not clearly overconfident on either record.
 \end{abstract}
 \newpage
 \setcounter{page}{1}
@@ -157,11 +157,10 @@ as a summary of the paper.
   is a curve. An absolute majority assumes nothing about the silent members, a random
   sample assumes they are like the voters, and a fixed quorum is a vertical line.
   Our rule starts from the simplest belief, in which every vote counts as one observation,
-  and adds one number for how much more eager one side may be to vote early. Under the
-  simple belief a vote against never helps a proposal.
+  and adds one number for how much more eager one side may be to vote early.
 \item \emph{Calling a vote while it runs} (Section~\ref{sec:live},
   Figure~\ref{fig:live}). A rule that is checked after every vote has many chances to be
-  wrong, and its wrong calls are to be judged against the confidence it stated. No rule
+  wrong. No rule
   short of an absolute majority is safe when one side votes early without a bound on how
   early. Under random order our rule without an allowance is wrong in $7.1\%$ of votes, as
   it states, and in up to $45\%$ of votes in a close community; with an allowance of $8$ it
@@ -170,9 +169,9 @@ as a summary of the paper.
   Figure~\ref{fig:evidence}). On $1{,}891$ Wikipedia adminship votes supporters are twice
   as eager as opponents among the first five votes; on $282$ Polkadot referenda opponents
   are the eager side. A rule that ignores this is overconfident: without an allowance our
-  rule makes $241$ wrong calls on Wikipedia where it states $141$. No single allowance is
-  calibrated on both records, and $8$ is the smallest of four that did not overstate its
-  confidence on either. The same framework answers a second question, what the result
+  rule makes $236$ wrong calls on Wikipedia where it states $141$. No single allowance is
+  calibrated on both records, and $8$ is the only one of four that is not clearly
+  overconfident on either. The same framework answers a second question, what the result
   will be at the deadline among those who turn up (Appendix~\ref{sec:deadline}).
 \item \emph{Many questions, and the frontier} (Sections~\ref{sec:attention}
   and~\ref{sec:frontier}, Figures~\ref{fig:attention} and~\ref{fig:frontier}). With many proposals open, closing
@@ -478,7 +477,7 @@ not shrink as the community grows. The lead in the 2016 UK referendum is more th
 standard errors, so the clean rule calls it with certainty. Its tipping eagerness is
 $1.17$: the result would not hold for the whole electorate if Leave supporters were more
 than $1.17$ times as eager to vote as Remain supporters. With an allowance of $8$ the
-rule gives the result a credibility of $0.54$, in an electorate of any size.
+rule gives the result a credibility of $0.54$, in any large electorate.
 
 \paragraph{What the rule does not protect against.} Three things should be said plainly.
 First, \emph{a few unanimous early votes settle a proposal, at any community size}
@@ -489,12 +488,13 @@ the community, and so a small group that votes first and together can carry a pr
 community that fears this needs a minimum number of votes, which is a fixed quorum again,
 and the rule does not supply one (Appendix~\ref{app:discount} has a rule that does).
 Second, \emph{the
-stated confidence is an average over communities}, taken as equally likely. In a
-community near an even split the rule is wrong more often than it states
+stated confidence is an average}: over communities, taken as equally likely, and over
+eagerness up to $k$ either way. In a community near an even split, or when one side is as
+eager as the allowance at most allows, the rule is wrong more often than it states
 (Section~\ref{sec:live}). Third, \emph{the allowance is a choice and not an estimate}. Our
 examples use $k=8$. We picked it after seeing the records of Section~\ref{sec:evidence},
-where it is the smallest of $1$, $2$, $4$ and $8$ that did not overstate its confidence,
-so Tables~\ref{tab:allow} and~\ref{tab:real} report all four values.
+where it is the only one of $1$, $2$, $4$ and $8$ that is not clearly overconfident on
+either, so Tables~\ref{tab:allow} and~\ref{tab:real} report all four values.
 
 \subsection{No reward for staying home}\label{sec:stayhome}
 
@@ -560,7 +560,9 @@ states $6.8\%$ at its calls and is wrong in $0.5\%$, after $42.5$ votes; the aud
 wrong in $0.3\%$ after $31$. Under random order both are cautious by a wide margin, and
 the margin is what they hold in reserve against voters who are not a random sample. In
 the world that the allowance assumes, where either side may be up to eight times as
-eager, the rule states $7.4\%$ and is wrong in $5.3\%$ (Table~\ref{tab:allow}). But the
+eager, the rule states $7.4\%$ and is wrong in $5.3\%$ (Table~\ref{tab:allow}; this is
+computed, since with an allowance the order of the votes says more than the tally and the
+theorem does not apply as stated). But the
 average hides the communities that matter. When $45$ of $100$ members favour a proposal,
 the clean rule calls acceptance $21\%$ of the time, and when $51$ do it calls rejection
 $45\%$ of the time (Figure~\ref{fig:live}a). Close votes are where a quorum rule is
@@ -600,20 +602,21 @@ accepts only on an absolute majority.
 Figure~\ref{fig:live}b shows the proposition at work for a mild form of selection, in
 which each supporter is twice as likely as each opponent to cast the next vote. With $45$
 of $100$ in favour, the clean rule calls acceptance in $81\%$ of votes and the audit rule
-in $27\%$, far above their nominal $10\%$. A guarantee is always conditional on a bound on
-selection, and the honest form of a quorum rule states that bound.
+in $27\%$, far above their nominal $10\%$. A guarantee is always conditional on an assumption about
+selection, and the honest form of a quorum rule states it.
 
-\paragraph{What the allowance buys.} Under random order the allowance is pure cost: the
-clean rule is calibrated there, and with an allowance of $8$ the rule waits for $42.5$
-votes on average where the clean rule waits for $9.5$ and the audit rule for $31$. What
+\paragraph{What the allowance buys.} Under random order the allowance is pure cost. What
 it buys is robustness to selection, which is the situation a vote in progress is in. When
 supporters are twice as eager and $45$ of $100$ members are in favour, the rule with an
 allowance of $8$ is wrong in $9.3\%$ of votes, against $27\%$ for the audit rule and
 $81\%$ for the clean rule; at $49$ in favour, in $13\%$ against $64\%$ and $91\%$. It is
-not a cure: selection stronger than the allowance defeats it, as
-Proposition~\ref{prop:impossible} says it must. Whether early voters are in fact
-untypical, and by how much, is an empirical question, and the next section asks it of two
-public records.
+not a cure, and the allowance is not a bound: the stated confidence averages over
+eagerness up to $8$ either way. When supporters are exactly $2$, $4$ or $8$ times as
+eager, the rule is wrong in $1.5\%$, $6.3\%$ and $16\%$ of votes on average over
+communities, against $4\%$, $14\%$ and $23\%$ for the audit rule and $14\%$, $24\%$
+and $33\%$ for the clean rule. At the edge of its own allowance it exceeds the $10\%$ of
+its level, as Proposition~\ref{prop:impossible} says some selection must make it.
+Whether early voters are in fact untypical, and by how much, is an empirical question.
 
 \section{Early voters are not typical}\label{sec:evidence}
 
@@ -631,20 +634,21 @@ online communities, and measure what it does to a rule that ignores it.
 \caption{\textbf{Early voters are not typical, and a rule that ignores it is
 overconfident.} \textbf{(a)} Eagerness of supporters by position in the vote: how many
 times as likely a supporter who has not yet voted is to cast the next vote as an opponent
-who has not yet voted ($1$: the order carries no information). On Wikipedia supporters
-are $2.2$ times as eager among the first five votes and $1.2$ times after the fortieth.
-On Polkadot opponents are the eager side. \textbf{(b, c)} Our rule replayed vote by vote
-at the $90\%$ level with four allowances: the wrong calls that its credibilities stated
-(open) and the wrong calls it made (filled), as shares of its calls. Red marks more wrong
-calls than stated by over two standard deviations. The clean rule (allowance $1$) is
-overconfident on both records. An allowance of $4$ is calibrated on Wikipedia and still
+who has not yet voted ($1$: the order carries no information; bars: $95\%$ intervals).
+On Wikipedia supporters are $2.2$ times as eager among the first five votes and $1.2$
+times after the fortieth. On Polkadot opponents are the eager side among the first five
+votes and after the twentieth. \textbf{(b, c)} Our rule replayed vote by vote at the
+$90\%$ level with four allowances: the wrong calls that its credibilities stated (open)
+and the wrong calls it made (filled), as shares of its calls, averaged over $20$ random
+thinnings. Red marks more wrong calls than stated by over two standard deviations. The clean rule (allowance $1$) is
+overconfident on both records. At this level an allowance of $4$ is calibrated on Wikipedia and still
 overconfident on Polkadot; an allowance of $8$ is calibrated on Polkadot and cautious on
 Wikipedia.}
 \label{fig:evidence}
 \end{figure}
 
 \paragraph{The records.} The first is $1{,}891$ requests for adminship on the English
-Wikipedia between 2003 and 2013 \citep{west2014}, which pass at about $70\%$ in favour.
+Wikipedia between 2005 and 2013 \citep{west2014}, which pass at about $70\%$ in favour.
 The second is $282$ referenda of Polkadot's OpenGov, counted by account at a simple
 majority. Neither community has a member list. So the community of a vote is taken to be
 those who had voted in it by the end, and a wrong call is one that the final count
@@ -656,15 +660,17 @@ eagerness of Definition~\ref{def:allowance} by maximum likelihood
 (Figure~\ref{fig:evidence}a). On Wikipedia supporters come first: they are $2.2$ times as
 eager as opponents among the first five votes, $1.6$ times among votes $6$ to $20$, and
 $1.2$ times after the fortieth. On Polkadot opponents come first, by a factor of $1.6$
-among the first five votes and of $1.3$ to $1.5$ after the twentieth. The two records
-disagree about the direction, which is why the allowance treats both sides alike.
+among the first five votes and of $1.3$ to $1.5$ after the twentieth; in between the
+estimates cannot be told from $1$. The two records disagree about the direction, which is
+why the allowance treats both sides alike.
 
 \begin{table}[t]
 \centering\small
 \caption{Our rule replayed on the two records: the wrong calls that its credibilities
-stated and the wrong calls it made, and the share of a vote's votes cast before the call
-(at the $90\%$ level). Wikipedia: $1{,}891$ votes; Polkadot: $282$. In every row the rule
-called at least $98.6\%$ of the votes before their last vote.}
+stated and the wrong calls it made, averaged over $20$ random thinnings
+(Appendix~\ref{app:replay}), and the share of a vote's votes cast before the call (at the
+$90\%$ level). Wikipedia: $1{,}891$ votes; Polkadot: $282$. In every row the rule called
+at least $98.5\%$ of the votes before their last vote.}
 \label{tab:real}
 \begin{tabular}{@{}l@{\quad}rr@{\quad}rr@{\quad}r@{\qquad}rr@{\quad}rr@{\quad}r@{}}
 \hline
@@ -672,30 +678,31 @@ called at least $98.6\%$ of the votes before their last vote.}
  & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$} & votes & \multicolumn{2}{c}{$90\%$} & \multicolumn{2}{c}{$99\%$} & votes\\
 allowance $k$ & stated & made & stated & made & used & stated & made & stated & made & used\\
 \hline
-$1$ (clean rule) & $141$ & $241$ & $13$ & $117$ & $12\%$ & $19$ & $56$ & $2.0$ & $28$ & $10\%$\\
-$2$ & $161$ & $220$ & $14$ & $83$ & $15\%$ & $21$ & $50$ & $2.0$ & $19$ & $12\%$\\
-$4$ & $161$ & $156$ & $12$ & $32$ & $24\%$ & $23$ & $37$ & $1.9$ & $12$ & $20\%$\\
-$8$ & $142$ & $74$ & $10$ & $4$ & $38\%$ & $23$ & $24$ & $1.5$ & $3$ & $31\%$\\
+$1$ (clean rule) & $141$ & $236$ & $13$ & $113$ & $12\%$ & $19$ & $57$ & $2.0$ & $28$ & $10\%$\\
+$2$ & $161$ & $214$ & $14$ & $79$ & $14\%$ & $21$ & $53$ & $2.0$ & $19$ & $12\%$\\
+$4$ & $161$ & $153$ & $12$ & $26$ & $24\%$ & $23$ & $40$ & $1.9$ & $8.3$ & $19\%$\\
+$8$ & $142$ & $71$ & $10$ & $4.2$ & $38\%$ & $23$ & $23$ & $1.5$ & $3.2$ & $31\%$\\
 \hline
 \end{tabular}
 \end{table}
 
 \paragraph{What ignoring it costs.} The clean rule, replayed at the $90\%$ level, calls a
 Wikipedia vote after $12\%$ of its votes on average. Its credibilities state $141$ wrong
-calls and it makes $241$; at the $99\%$ level it states $13$ and makes $117$
-(Table~\ref{tab:real}). On Polkadot it states $19$ and makes $56$. The rule's arithmetic
+calls and it makes $236$; at the $99\%$ level it states $13$ and makes $113$
+(Table~\ref{tab:real}). On Polkadot it states $19$ and makes $57$. The rule's arithmetic
 is exact. What fails is its belief that early voters are typical.
 
-\paragraph{What the allowance does.} An allowance of $2$ is still overconfident on both
-records. An allowance of $4$ is calibrated on Wikipedia at the $90\%$ level ($161$ stated,
-$156$ made) and overconfident at the $99\%$ level and on Polkadot. An allowance of $8$ is
-cautious on Wikipedia at the $90\%$ level ($142$ stated, $74$ made) and within chance of
-what it states everywhere else. So no single allowance is calibrated everywhere. Our
-examples use $8$ because it is the smallest of the four whose wrong calls nowhere exceed
-what it stated by more than two standard deviations. We chose it after seeing these
-numbers, so they are a fit to two records and not a test of the rule. The price of the
-allowance is attention: the rule then waits for $38\%$ of a Wikipedia vote's votes where
-the clean rule waits for $12\%$.
+\paragraph{What the allowance does.} Allowances of $2$ and $4$ are still overconfident:
+each makes more wrong calls than it states, by over two standard deviations, somewhere in
+every thinning, though $4$ is calibrated on Wikipedia at the $90\%$ level ($161$ stated,
+$153$ made). An allowance of $8$ is cautious on Wikipedia ($142$ stated, $71$ made) and
+calibrated on Polkadot at the $90\%$ level ($23$ and $23$). At the $99\%$ level on
+Polkadot it states $1.5$ wrong calls and makes $2$ to $5$, depending on the thinning,
+which is over two standard deviations in $7$ thinnings of $20$. So no allowance is
+calibrated everywhere, and $8$ is the only one of the four that is not overconfident in
+every thinning. We chose it after seeing these numbers, so they are a fit to two records
+and not a test of the rule. The price of the allowance is attention: the rule then waits
+for $38\%$ of a Wikipedia vote's votes where the clean rule waits for $12\%$.
 
 \paragraph{Can a community read its belief off its own record?} We tested one way of
 fitting the belief to past votes, with the criteria fixed in advance, and it failed. A
@@ -715,8 +722,7 @@ state $2.5$. A rule that gives each side its own clock, learned from earlier vot
 $2$ out of $377$, where it states $11.6$. The second clock buys honest confidence and not
 more reliability: the $377$ first-day calls that the one-clock rule is surest of also
 contain $2$ wrong calls. It needs a timing difference that is stable from vote to vote,
-which Wikipedia has and Polkadot does not: of $225$ referenda, votes against arrive first
-in $28\%$ and votes in favour first in $13\%$.
+which Wikipedia has and Polkadot does not.
 
 \section{Attention across many proposals}\label{sec:attention}
 
@@ -772,7 +778,7 @@ votes go where the evidence is thin. In a community of $100$ with $20$ proposals
 support is spread evenly, on the $1000$ votes of a $50\%$ quorum the rule with an
 allowance of $8$ decides $18.8$ of the $20$ with $836$ votes and gets $0.09$ wrong, where
 the fixed quorum gets $0.78$ wrong. On the $600$ votes of a $30\%$ quorum the rule decides
-$11.5$ and leaves the others open with $52$ votes each; the fixed quorum decides all $20$
+$11.4$ and leaves the others open with $52$ votes each; the fixed quorum decides all $20$
 and gets $1.2$ wrong. Deciding all $20$ takes the rule $851$ votes on average.
 
 \paragraph{How much steering could add.} A platform could go further and choose which
@@ -841,7 +847,7 @@ where $28$ votes suffice on this frontier: under random order the allowance is i
 that is never claimed. An absolute majority is never wrong and takes $70$ votes.
 \textbf{(b)} One side is up to twice as eager to vote as the other. Here the clean rule
 makes $10.7\%$ wrong calls where it states $7.0\%$; an allowance of $2$, which assumes
-nearly this world, is within a vote of the best rules we found; an allowance of $8$
+nearly this world, is within a vote of the best rules we found at the $90\%$ level; an allowance of $8$
 remains cautious. (3)~A rule told which side is eager, and by how much, does better
 (dotted): at $22$ votes its wrong calls are $1.5\%$ against $4.2\%$. Both curves join the
 best rules we found among rules that see only the tally, so each frontier lies on or
@@ -904,9 +910,8 @@ abstainers want, and \citet{zwart2010} studies how a turnout quorum must be set 
 outcome to match the population's preference. Participation quorums create perverse
 incentives \citep{herrera2010,aguiar2010}, and approval quorums avoid them
 \citep{maniquet2015}. This literature fixes the quorum in advance and studies behaviour
-under it. We make the reading of abstention quantitative, a distribution or a bound on the
-gap between voters and silent members, from which the rule, its error rate and its
-participation property follow.
+under it. We make the reading of abstention quantitative: a distribution or a bound on the
+gap between voters and silent members.
 
 \paragraph{Inference about non-voters.} \citet{bhatt2026} derive dynamic majority-quorum
 rules from Bayesian inference about non-voters with a uniform prior and arrival that does
@@ -987,11 +992,18 @@ of Definition~\ref{def:allowance} is
   C_k(Y,Z)=\frac{\sum_{w}\sum_{M>\tau N}P(Y,Z\mid M,w)}{\sum_{w}\sum_{M}P(Y,Z\mid M,w)},
 \]
 with $w$ running over $41$ values equally spaced in $\log w$ between $-\log k$ and
-$\log k$. With $161$ values every entry of Table~\ref{tab:allow} is the same. For $k=1$
+$\log k$. With $161$ values the unanimous counts of Table~\ref{tab:allow} are the same,
+the wrong calls stated and made move by at most $0.1$ of a point, and the average numbers
+of votes are lower by up to half a vote ($42.5$ becomes $42.0$), because some tallies lie
+close to the level: $10$ to $1$ has credibility $0.896$ with $41$ values and $0.900$ with
+$161$. For $k=1$
 the table of calls equals that of the closed form of Definition~\ref{def:clean} at every
 tally. The numbers of Table~\ref{tab:allow} under ``world assumed'' are exact
-probabilities when $M$ and $w$ are drawn as the definition says, and Theorem~\ref{thm:prior}
-applies to them: the wrong calls made are at most the wrong calls stated.
+probabilities when $M$ and $w$ are drawn as the definition says. Theorem~\ref{thm:prior}
+does not cover them: it needs a credibility that conditions on the whole history of the
+vote, and for $k>1$ the order of the votes says more than the tally. In the computation
+the wrong calls made are below the wrong calls stated for $k=2$, $4$ and $8$ at the
+$90\%$ and $99\%$ levels; we have no proof that this holds in general.
 
 \begin{proposition}[The allowance in a large community]\label{prop:large}
 Let a share $m$ of a large community be in favour, and let each member in favour who has
@@ -1013,12 +1025,13 @@ and rate $1$ for members against, and let members vote when their clocks ring. A
 moment the next vote then comes from a given member in favour with $w$ times the
 probability of a given member against, which is the model. At the time when a share $u$
 of the members against have not yet voted, a share $u^{w}$ of the members in favour have
-not, by the law of large numbers; this gives the two equations. Fix $a$, $b$ and $w$. From
+not, by the law of large numbers; this gives the two equations. Fix $b$ and $w$. From
 the second equation $u=1-b/(1-m)$, which decreases in $m$, so $a=m(1-u^{w})$ increases in
 $m$: a larger share in favour, at the same number of votes against, means more votes in
 favour. At $m=\tfrac12$ we get $u=1-2b$ and $a=\tfrac12(1-(1-2b)^{w})$, so $m>\tfrac12$
 exactly when $a$ exceeds this value. It increases in $w$ because $0<1-2b<1$. Solving
-$a=\tfrac12(1-(1-2b)^{k})$ for $k$ gives $k^{*}$.
+$a=\tfrac12(1-(1-2b)^{k})$ for $k$ gives $k^{*}$ when $a<\tfrac12$; at $w=k^{*}$ the full
+result is a tie, and for $a\ge\tfrac12$ the proposal passes at every eagerness.
 \end{proof}
 
 In the same limit a tally fixes $m$ as a function of $w$, and the credibility $C_k$ is
@@ -1033,7 +1046,8 @@ $75$ to $69$ and $150$ to $139$) the credibility for $k=8$ is $0.52$, $0.54$ and
 
 \emph{Wikipedia.} Requests for adminship on the English Wikipedia, 2003 to 2013
 \citep{west2014}: votes in support or opposition with a timestamp, in order of arrival.
-We keep the candidacies with at least $30$ such votes, $1{,}891$ in all, and count one as
+We keep the candidacies with at least $30$ such votes, $1{,}891$ in all, the earliest
+from 2005, and count one as
 passed if more than $70\%$ of those who voted were in favour, which $1{,}345$ were. The
 record identifies a candidacy by candidate, year and result, so repeated candidacies of
 one candidate in one year with the same result are merged; $127$ of the $1{,}891$ span
@@ -1051,18 +1065,23 @@ to the largest of the sizes $30$, $40$, $50$, $60$, $80$, $100$, $125$, $150$, $
 $250$ that it reaches. Each rule is then replayed vote by vote and stops at its first
 call. ``Stated'' is the sum over its calls of the chance of being wrong that the
 credibility gave at the call, and its standard deviation is that of a sum of independent
-calls with those chances. In units of that standard deviation the clean rule's wrong
-calls exceed what it stated by $8.7$ on Wikipedia and $8.9$ on Polkadot at the $90\%$
-level. With an allowance of $8$ the excess is $-6.0$ and $0.2$, and at the $99\%$ level
-$-1.9$ and $1.2$.
+calls with those chances. The thinning is repeated $20$ times, and
+Table~\ref{tab:real} and Figure~\ref{fig:evidence} give averages over the $20$. In
+units of the standard deviation the clean rule's wrong calls exceed what it stated by
+$8.3$ on Wikipedia and $9.0$ on Polkadot at the $90\%$ level, on average. With an allowance
+of $8$ the excess is $-6.2$ and $0.0$, and at the $99\%$ level $-1.9$ and $1.4$. Allowances
+$1$, $2$ and $4$ exceed two standard deviations somewhere in every thinning. An allowance
+of $8$ does so in $7$ of the $20$, each time on Polkadot at the $99\%$ level, where it makes
+$2$ to $5$ wrong calls among about $280$ and states $1.5$.
 
 The eagerness of Figure~\ref{fig:evidence}a is estimated as follows. At each vote of a
 record, with $R_y$ supporters and $R_n$ opponents still to vote, the next vote is in
 favour with probability $wR_y/(wR_y+R_n)$. For each range of positions we take the $w$
 that maximises the likelihood of the votes cast at those positions, over all votes of the
-record. The estimates are $2.20$, $1.59$, $1.55$, $1.36$ and $1.19$ on Wikipedia for
-positions $1$ to $5$, $6$ to $10$, $11$ to $20$, $21$ to $40$ and above $40$, and $0.64$,
-$1.04$, $0.85$, $0.75$ and $0.69$ on Polkadot.
+record, without thinning. The estimates, with intervals from the $2.5$th to the $97.5$th
+percentile over $500$ resamples of whole votes, are $2.20$ ($2.00$ to $2.42$), $1.59$ ($1.46$ to $1.73$), $1.55$ ($1.46$ to $1.65$), $1.36$ ($1.30$ to $1.43$), $1.19$ ($1.16$ to $1.24$) on Wikipedia for
+positions $1$ to $5$, $6$ to $10$, $11$ to $20$, $21$ to $40$ and above $40$, and
+$0.64$ ($0.48$ to $0.82$), $1.04$ ($0.82$ to $1.33$), $0.85$ ($0.71$ to $1.04$), $0.75$ ($0.66$ to $0.88$), $0.69$ ($0.60$ to $0.80$) on Polkadot.
 
 \subsection{Fitting the belief to past votes: a test that failed}\label{app:fitted}
 

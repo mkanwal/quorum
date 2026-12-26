@@ -107,12 +107,15 @@ def evidence() -> dict:
     for r in _read("real_votes.csv"):
         entry = real.setdefault(r["community"], {"votes": int(r["votes"]), "threshold": float(r["threshold"])})
         entry[(r["rule"], round(float(r["level"]), 2))] = {
-            "calls": int(r["calls"]), "used": float(r["share_of_votes_used"]),
-            "stated": float(r["stated_wrong"]), "made": int(r["made_wrong"]), "sd": float(r["sd_of_stated"])}
+            "calls": float(r["calls"]), "used": float(r["share_of_votes_used"]),
+            "stated": float(r["stated_wrong"]), "made": float(r["made_wrong"]), "sd": float(r["sd_of_stated"]),
+            "least": int(r["made_least"]), "most": int(r["made_most"]),
+            "over": int(r["thinnings_over_two_sd"]), "thinnings": int(r["thinnings"])}
     eager: dict[str, list] = {}
     for r in _read("eagerness_by_position.csv"):
         eager.setdefault(r["community"], []).append(
-            (int(r["first_position"]), r["last_position"], float(r["eagerness_of_supporters"])))
+            (int(r["first_position"]), r["last_position"], float(r["eagerness_of_supporters"]),
+             float(r["low"]), float(r["high"])))
     return {"real": real, "eagerness": eager}
 
 
@@ -303,9 +306,10 @@ def draw_evidence(data: dict, path: str | Path):
     for community, ls in (("Wikipedia", "-"), ("Polkadot", (0, (3, 1.5)))):
         rows = data["eagerness"][community]
         x = np.arange(len(rows))
+        ax.vlines(x, [r[3] for r in rows], [r[4] for r in rows], color=INK, lw=0.8, zorder=2)
         ax.plot(x, [r[2] for r in rows], color=INK, lw=1.8, ls=ls, marker="o", ms=3.2, clip_on=False)
     ax.set_yscale("log")
-    ax.set_xticks(x); ax.set_xticklabels([f"{a}–{b}" if b else f"{a}+" for a, b, _ in rows])
+    ax.set_xticks(x); ax.set_xticklabels([f"{r[0]}–{r[1]}" if r[1] else f"{r[0]}+" for r in rows])
     ax.set_xlim(-0.4, len(rows) - 0.6); ax.set_ylim(0.4, 2.6)
     ax.set_yticks([0.5, 1, 2]); ax.set_yticklabels(["½", "1", "2"]); ax.minorticks_off()
     ax.set_xlabel("position in the vote"); ax.set_ylabel("eagerness of supporters")
@@ -318,7 +322,7 @@ def draw_evidence(data: dict, path: str | Path):
         for i, k in enumerate(wv.ALLOWANCES):
             r = real[(f"allowance {k}", LEVEL)]
             said, made = 100 * r["stated"] / r["calls"], 100 * r["made"] / r["calls"]
-            colour = ALARM if made > said + 2 * 100 * r["sd"] / r["calls"] else OURS
+            colour = ALARM if 2 * r["over"] > r["thinnings"] else OURS    # over two sd in most thinnings
             ax.vlines(i, said, made, color=colour, lw=1.0, zorder=2)
             ax.plot([i], [said], ls="none", marker="o", ms=3.6, mfc="white", mec=colour, mew=0.9, zorder=3)
             ax.plot([i], [made], ls="none", marker="o", ms=3.6, mfc=colour, mec=colour, mew=0.9, zorder=3)
