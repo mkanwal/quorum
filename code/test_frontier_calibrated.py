@@ -111,3 +111,12 @@ def test_equal_reliability_outside_the_base_world(belief):
     coins = fc.split_prior(N, np.inf)
     assert rb.made(plain, rb.EAGER["<=2x"], coins)[1] < rb.made(current, rb.EAGER["<=2x"], coins)[1]
     assert rb.made(plain, rb.EAGER["supp 4x"], base)[1] > rb.made(current, rb.EAGER["supp 4x"], base)[1]
+
+
+def test_fine_grid_of_eagerness():
+    grid = fc.eagerness_grid(2.0)
+    assert len(grid) == 41 and grid[0] == pytest.approx(0.5) and grid[-1] == pytest.approx(2.0)
+    C = fc.selection_credibility(N, grid)
+    assert fc.credibility_is_monotone(C)
+    votes, stated, made = fc.stated_and_made(fc.calibrated_table(C, 0.10), C, grid)
+    assert (votes, stated, made) == pytest.approx((14.4, 0.0760, 0.0695), abs=2e-3 * np.array([50, 1, 1]))

@@ -36,6 +36,24 @@ LEVELS = (0.4, 0.3, 0.2, 0.15, 0.1, 0.07, 0.05, 0.03, 0.02, 0.01, 0.005, 0.002, 
           0.0001, 0.00003, 0.00001)
 
 
+def eagerness_grid(k: float, values: int = 41) -> tuple:
+    """Eagerness ratios evenly spaced in the logarithm between 1/k and k: the belief
+    "one side may be up to k times as eager" on a grid fine enough to stand for an even
+    spread. The tables of the note use the five- and seven-value grids in ``BELIEFS``."""
+    return tuple(float(x) for x in np.exp(np.linspace(-np.log(k), np.log(k), values)))
+
+
+def credibility_is_monotone(C: np.ndarray, tol: float = 1e-12) -> bool:
+    """A vote against never raises the credibility and a vote in favour never lowers it."""
+    N = C.shape[0] - 1
+    for n in range(N - 1):
+        y = np.arange(n + 1)
+        here = C[y, n - y]
+        if np.nanmax(C[y, n - y + 1] - here) > tol or np.nanmax(here - C[y + 1, n - y]) > tol:
+            return False
+    return True
+
+
 def _walk(table: np.ndarray, eagerness):
     """Yield (n, reach[w, M, Y]) for n = 0..N-1: the probability of arriving at each tally
     after n votes without an earlier call, one vote at a time (nothing is stored)."""
